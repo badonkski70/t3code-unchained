@@ -84,7 +84,7 @@ import {
   formatReadToolLabel,
   formatSearchToolLabel,
 } from "@t3tools/shared/toolActivityCopy";
-import { claudeResumeCompactionAge } from "@t3tools/shared/claudeCompaction";
+import { resumeCompactionAge } from "@t3tools/shared/resumeCompaction";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
 import { truncate } from "@t3tools/shared/String";
 import type { HtmlRenderReference } from "@t3tools/shared/htmlRender";
@@ -480,7 +480,7 @@ export function threadFeedCompactionLabels(
       }
       for (const activity of entry.activities) {
         const age = activity.workEntry.questionAnswer
-          ? claudeResumeCompactionAge(activity.workEntry.questionAnswer)
+          ? resumeCompactionAge(activity.workEntry.questionAnswer)
           : null;
         if (age !== null) pendingResumeAgeByRunId.set(entry.runId, age);
       }
@@ -492,7 +492,7 @@ export function threadFeedCompactionLabels(
 function isResumeCompactionAnswerGroup(entry: ThreadFeedActivityGroup): boolean {
   return entry.activities.every((activity) => {
     const answer = activity.workEntry.questionAnswer;
-    return answer !== undefined && claudeResumeCompactionAge(answer) !== null;
+    return answer !== undefined && resumeCompactionAge(answer) !== null;
   });
 }
 

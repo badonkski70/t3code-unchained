@@ -436,7 +436,6 @@ import {
   resolveThreadMetadataUpdateForNextTurn,
   resolveSendEnvMode,
   startNewThreadForProject,
-  codexArtifactTemplatePromptToAppend,
   shouldRefocusComposerOnWindowFocus,
   hasCompactableConversation,
 } from "./ChatView.logic";
@@ -488,7 +487,6 @@ const ACTIVE_RUN_STATUSES: ReadonlySet<string> = new Set([
 ]);
 const EMPTY_PROVIDER_MODELS: ServerProvider["models"] = [];
 const EMPTY_USAGE_LIMIT_SOURCES: UsageLimitSourceSnapshots = [];
-import type { CodexArtifactTemplate } from "@t3tools/shared/codexArtifactTemplates";
 
 const EMPTY_FEEDBACK_SUBMISSIONS: ReadonlyArray<CodexFeedbackSubmission> = [];
 const EMPTY_PROVIDER_SKILLS: ServerProvider["skills"] = [];
@@ -2303,23 +2301,6 @@ export default function ChatView(props: ChatViewProps) {
     () => (embedded || poppedOut ? undefined : subscribeSnapShotComposerFocus(focusComposerStable)),
     [embedded, poppedOut, focusComposerStable],
   );
-  const insertArtifactTemplate = (template: CodexArtifactTemplate) => {
-    const composer = composerRef.current;
-    if (!composer) return;
-
-    const currentDraft = composer.getSendContext().prompt;
-    const prompt = codexArtifactTemplatePromptToAppend(currentDraft, template);
-    if (prompt !== null && !composer.insertTextAtEnd(prompt, { ensureLeadingBoundary: true })) {
-      toastManager.add({
-        type: "error",
-        title: gt`Unable to add to chat`,
-        description: gt`The composer is busy; try again once it is ready.`,
-      });
-      return;
-    }
-    scheduleComposerFocusStable();
-  };
-  const insertArtifactTemplateStable = useStableCallback(insertArtifactTemplate);
   const sendAppMessage = async (text: string) => {
     if (!isServerThread || activeThreadId === null) {
       throw new Error(gt`Messages from apps need a started thread.`);
@@ -4295,7 +4276,6 @@ export default function ChatView(props: ChatViewProps) {
                   threadStartCheckpointAvailable={threadStartCheckpointAvailable}
                   availableRevertTurnCounts={availableRevertTurnCounts}
                   onRevertToTurnCount={onRevertTimelineTurnStable}
-                  onUseArtifactTemplate={insertArtifactTemplateStable}
                   onSendAppMessage={sendAppMessageStable}
                   isRevertingCheckpoint={isRevertingCheckpoint}
                   onImageExpand={onExpandTimelineImageStable}

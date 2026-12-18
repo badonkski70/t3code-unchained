@@ -5,7 +5,6 @@ import remarkRehype from "remark-rehype";
 import { type PluggableList, unified } from "unified";
 import { describe, expect, it } from "vite-plus/test";
 
-import { remarkCodexDirectives } from "./codexMarkdownDirectives.ts";
 import {
   expandIndentedCodeTabs,
   remarkNormalizeListItemIndentation,
@@ -13,11 +12,7 @@ import {
 
 const processor = unified()
   .use(remarkParse)
-  .use([
-    remarkGfm,
-    remarkNormalizeListItemIndentation,
-    remarkCodexDirectives,
-  ] satisfies PluggableList)
+  .use([remarkGfm, remarkNormalizeListItemIndentation] satisfies PluggableList)
   .use(remarkRehype, { allowDangerousHtml: true });
 
 function renderMarkdown(markdown: string): string {

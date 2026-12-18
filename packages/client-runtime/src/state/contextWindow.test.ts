@@ -8,9 +8,9 @@ import {
   type ServerSettings,
 } from "@t3tools/contracts";
 import {
-  CLAUDE_RESUME_COMPACTION_NEVER_ANSWER,
-  formatClaudeResumeCompactionQuestion,
-} from "@t3tools/shared/claudeCompaction";
+  RESUME_COMPACTION_NEVER_ANSWER,
+  formatResumeCompactionQuestion,
+} from "@t3tools/shared/resumeCompaction";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -133,10 +133,10 @@ function sendInput(
               kind: "user_input",
               status: "resolved",
               answers: {
-                [formatClaudeResumeCompactionQuestion({
+                [formatResumeCompactionQuestion({
                   ageMinutes: 90,
                   estimatedTokens: 250_000,
-                })]: CLAUDE_RESUME_COMPACTION_NEVER_ANSWER,
+                })]: RESUME_COMPACTION_NEVER_ANSWER,
               },
             },
           ]

@@ -83,7 +83,7 @@ export interface AgentControlGroups {
     readonly path: string;
     /** Undefined for a process several threads share. */
     readonly threadId: string | undefined;
-    /** What launched it, such as `claude` or `codex`. */
+    /** What launched it, such as the CLI command that started the agent. */
     readonly agent: string;
   }>;
 }

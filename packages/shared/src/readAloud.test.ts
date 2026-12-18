@@ -78,12 +78,6 @@ it("reads file chips as they show, and bare addresses as a person would say them
   expect(readAloudSourceAtShown(reply, reply, reply.indexOf("不要"))).toBe(reply.indexOf("不要"));
   const arabic = "تحميل https://example.com/api/v2؟لا تثبت الإصدار القديم.";
   expect(readAloudSourceAtShown(arabic, arabic, arabic.indexOf("لا"))).toBe(arabic.indexOf("لا"));
-  expect(
-    readAloudText(
-      'See :codex-file-citation{path="/repo/src/app.ts" line_range_start=12}, then :codex-followup[run the tests]{prompt="Run the tests"}.',
-      true,
-    ),
-  ).toBe("See app.ts line 12, then run the tests.");
 });
 
 it("reads shortcut symbols as key names, leaving arrows in prose to the voice", () => {

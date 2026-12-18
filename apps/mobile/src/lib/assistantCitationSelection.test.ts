@@ -10,8 +10,8 @@ import { EnvironmentId, ThreadId, MessageId } from "@t3tools/contracts";
 it("offers distinct source choices within a block and maps recursive folds without merging occurrences", () => {
   const paragraph = `${"x".repeat(40)}**quote**${"x".repeat(40)}`;
   const markdown = `${paragraph}\n\n<details><summary>Outer</summary>\n\n<details><summary>Inner</summary>\n\n${paragraph}\n\n</details>\n\n</details>`;
-  const [first] = collectMobileAssistantTextSelectors(markdown, "0:0", "quote");
-  const [second] = collectMobileAssistantTextSelectors(markdown, "1/1/0:0", "quote");
+  const [first] = collectMobileAssistantTextSelectors(markdown, "0", "quote");
+  const [second] = collectMobileAssistantTextSelectors(markdown, "1/1/0", "quote");
   expect([first?.index, first?.count, second?.index, second?.count]).toEqual([0, 2, 1, 2]);
   const rendered = `${"x".repeat(40)}quote${"x".repeat(40)} ${"x".repeat(40)}quote${"x".repeat(40)}`;
   expect(second?.selector.start).toBe(rendered.lastIndexOf("quote"));
@@ -32,27 +32,27 @@ it("offers distinct source choices within a block and maps recursive folds witho
   );
   const [reference] = collectMobileAssistantTextSelectors(
     "before [label][id] after\n\n<details><summary>More</summary>\n\n[id]: https://example.com\n\n</details>",
-    "0:0",
+    "0",
     "before label after",
   );
   expect(reference?.selector.text).toBe("before label after");
   const sameBlock = collectMobileAssistantTextSelectors(
     "first **quote** then **quote** last",
-    "0:0",
+    "0",
     "quote",
   );
   expect(sameBlock[1]?.selector.start).toBe(17);
   expect(sameBlock[1]?.selector.prefix).toBe("first quote then ");
   const [leadingSpace] = collectMobileAssistantTextSelectors(
     "x\n\n<details><summary>More</summary>\n\n` quote`\n\n</details>",
-    "1/0:0",
+    "1/0",
     "quote",
   );
   expect(leadingSpace?.selector.start).toBe(2);
   expect(leadingSpace?.count).toBe(1);
   const codeChoices = collectMobileAssistantTextSelectors(
     "quote\n\n```text\nquote\n```\n\nquote",
-    "0:0",
+    "0",
     "quote",
   );
   expect(codeChoices.map((choice) => [choice.index, choice.count])).toEqual([
@@ -61,15 +61,15 @@ it("offers distinct source choices within a block and maps recursive folds witho
     [2, 3],
   ]);
   for (const { source, path } of [
-    { source: "![before](image.png)\n\nquote quote\n\n![after](image.png)", path: "0:0" },
+    { source: "![before](image.png)\n\nquote quote\n\n![after](image.png)", path: "0" },
     {
       source: 'quote\n\n```mermaid\nflowchart TD\nA["quote"]\n```\n\nquote',
-      path: "0:0",
+      path: "0",
     },
     {
       source:
         "![before](image.png)\n\n<details><summary>More</summary>\n\nquote quote\n\n</details>\n\n![after](image.png)",
-      path: "1/0:0",
+      path: "1/0",
     },
   ]) {
     const selectors = collectMobileAssistantTextSelectors(source, path, "quote");

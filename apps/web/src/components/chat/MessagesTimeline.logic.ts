@@ -17,13 +17,12 @@ import {
 } from "@t3tools/client-runtime/state/subagentRuntime";
 import * as Equal from "effect/Equal";
 import { shallow } from "zustand/vanilla/shallow";
-import { claudeResumeCompactionAge } from "@t3tools/shared/claudeCompaction";
+import { resumeCompactionAge } from "@t3tools/shared/resumeCompaction";
 import {
   IDLE_COMPACTING_LABELS,
   IDLE_COMPACTION_TITLES,
 } from "@t3tools/client-runtime/user-message";
 import type { HandoffTimelineRun } from "@t3tools/client-runtime/handoff";
-import { renderCodexDirectivesForCopy } from "~/markdown/markdownText";
 import {
   commandDisplayText,
   commandProgramName,
@@ -814,7 +813,7 @@ export function resolveAssistantMessageCopyState({
   const hasText = text !== null && text.trim().length > 0;
   const visible = showCopyButton && hasText && !streaming;
   return {
-    text: hasText ? (visible ? renderCodexDirectivesForCopy(text) : text) : null,
+    text: hasText ? text : null,
     visible,
   };
 }
@@ -2273,7 +2272,7 @@ export function deriveMessagesTimelineRows(
         }
       }
       const age = entry.entry.questionAnswer
-        ? claudeResumeCompactionAge(entry.entry.questionAnswer)
+        ? resumeCompactionAge(entry.entry.questionAnswer)
         : null;
       if (age !== null) pendingResumeCompactionAgeByRunId.set(entry.entry.runId, age);
     }
@@ -2508,7 +2507,7 @@ export function deriveMessagesTimelineRows(
       timelineEntry.entry.runId != null &&
       compactedRunIds.has(timelineEntry.entry.runId) &&
       timelineEntry.entry.questionAnswer !== undefined &&
-      claudeResumeCompactionAge(timelineEntry.entry.questionAnswer) !== null
+      resumeCompactionAge(timelineEntry.entry.questionAnswer) !== null
     ) {
       continue;
     }

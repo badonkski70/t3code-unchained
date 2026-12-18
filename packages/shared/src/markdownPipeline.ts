@@ -17,7 +17,6 @@ import {
   remarkEnableLeadingWhitespace,
   remarkKeepLeadingWhitespace,
 } from "./markdownLeadingWhitespace.ts";
-import { remarkCodexDirectives } from "./codexMarkdownDirectives.ts";
 import { absoluteFilePathMatches } from "./markdownLinks.ts";
 import { remarkEndAutolinksAtScriptPunctuation } from "./markdownScriptPunctuationAutolinks.ts";
 import { isWindowsAbsolutePath, isWindowsDrivePath } from "./path.ts";
@@ -138,7 +137,6 @@ export const CHAT_MARKDOWN_REMARK_PLUGINS: PluggableList = [
   remarkKeepOrderedListNumbers,
   remarkNormalizeListItemIndentation,
   remarkLinkAbsoluteFilePaths,
-  remarkCodexDirectives,
   remarkBreakAroundImageLines,
   remarkPreserveCodeMeta,
   remarkNormalizeLinksAndTagInlineCode,
@@ -157,7 +155,6 @@ export const CHAT_MARKDOWN_REMARK_PLUGINS_WITH_BREAKS: PluggableList = [
   remarkKeepOrderedListNumbers,
   remarkNormalizeListItemIndentation,
   remarkLinkAbsoluteFilePaths,
-  remarkCodexDirectives,
   remarkBreakAroundImageLines,
   remarkBreaks,
   remarkPreserveCodeMeta,

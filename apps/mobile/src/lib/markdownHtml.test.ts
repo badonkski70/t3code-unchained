@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vite-plus/test";
-import { renderCodexInlineDirectivesAsMarkdown } from "@t3tools/shared/codexMarkdownDirectives";
 import {
   markdownForNativeParsing,
   markdownForNativeRendering,
@@ -17,30 +16,6 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { parseEnrichedMarkdown as parseMarkdown } from "./parseEnrichedMarkdown.test-support";
 
 describe("HTML in native Markdown", () => {
-  it.each([
-    [":codex-followup[# Draft]", ["# Draft"]],
-    ["Intro<br>:codex-followup[# Draft]", ["Intro", "# Draft"]],
-    [":codex-followup[   ## Draft]", ["## Draft"]],
-    [":codex-followup[---]", ["---"]],
-    [":codex-followup[***]", ["***"]],
-    [":codex-followup[ _ _ _]", ["_ _ _"]],
-  ])("keeps a Codex follow-up label literal in %j", async (directive, expectedText) => {
-    const source = `${directive}{prompt="Draft it"}`;
-    const markdown = renderCodexInlineDirectivesAsMarkdown(source);
-    for (const native of [
-      markdownForNativeRendering(markdown, ENRICHED_INLINE_FILE_LINK_REGEX),
-      markdownForNativeParsing(markdown),
-    ]) {
-      const tree = await parseMarkdown(native);
-      expect(tree.children?.map(({ type }) => type)).toEqual(["Paragraph"]);
-      expect(
-        tree.children?.[0]?.children
-          ?.filter(({ type }) => type === "Text")
-          .map(({ content }) => content),
-      ).toEqual(expectedText);
-    }
-  });
-
   it("preserves screenshot URLs and captions from GitHub HTML image embeds", () => {
     expect(
       markdownHtmlContent(

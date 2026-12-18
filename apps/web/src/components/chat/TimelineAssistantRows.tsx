@@ -103,7 +103,6 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
               lineBreaks={shouldPreserveAssistantLineBreaks(messageText)}
               skills={ctx.skills}
               headingLevelOffset={MESSAGE_HEADING_LEVEL}
-              onUseArtifactTemplate={ctx.onUseArtifactTemplate}
               onRunShellCommand={ctx.onRunShellCommand}
               onImageExpand={ctx.onImageExpand}
               mediaSizes={row.message.mediaSizes}
@@ -178,7 +177,6 @@ export function SentMessageTimelineRow({
           lineBreaks={shouldPreserveAssistantLineBreaks(row.text)}
           skills={ctx.skills}
           headingLevelOffset={MESSAGE_HEADING_LEVEL}
-          onUseArtifactTemplate={ctx.onUseArtifactTemplate}
           onRunShellCommand={ctx.onRunShellCommand}
           onImageExpand={ctx.onImageExpand}
         />

@@ -119,8 +119,6 @@ import {
 import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
 import { ComposerContextSheet } from "../../components/ComposerContextSheet";
 import { writeComposerContextClipboard } from "../../lib/composerContextClipboard";
-import type { CodexArtifactTemplate } from "@t3tools/shared/codexArtifactTemplates";
-import { codexArtifactTemplatePresentationLabel } from "@t3tools/shared/codexArtifactTemplatesCopy";
 import { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
@@ -137,15 +135,10 @@ import {
   resolveViewedImageAsset,
   viewedImageMarkdownSource,
 } from "@t3tools/client-runtime/work-log/presentation";
-import {
-  renderCodexInlineDirectivesAsMarkdown,
-  splitCodexArtifactTemplateMarkdown,
-} from "@t3tools/shared/codexMarkdownDirectives";
 import { CHAT_LIST_ANCHOR_OFFSET, resolveChatListAnchoredEndSpace } from "@t3tools/shared/chatList";
 import { imageMimeType } from "@t3tools/shared/image";
 import { videoMimeType } from "@t3tools/shared/video";
-import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
-import { textDirection } from "@t3tools/shared/textDirection";
+import { SymbolView } from "../../components/ui/AppSymbol";
 import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
 import { useNativeWorkspaceColumnsSupported } from "../../native/NativeWorkspaceColumns";
 import { useDeviceType } from "../../native/native-layout-metrics";
@@ -513,7 +506,6 @@ export interface ThreadFeedProps {
   readonly onHeaderMaterialVisibilityChange?: (visible: boolean) => void;
   readonly onIsAtEndChange?: (isAtEnd: boolean) => void;
   readonly skills?: ReadonlyArray<SelectableMarkdownSkill>;
-  readonly onUseArtifactTemplate?: (template: CodexArtifactTemplate) => void;
   readonly onCiteAssistantText?: (citation: AssistantCitation) => void;
   readonly onAttachPreviewFile?: AttachPreviewFile | undefined;
 }
@@ -1403,62 +1395,6 @@ interface MarkdownStyleSet {
   readonly nativeTextStyle: NativeMarkdownTextStyle;
 }
 
-const ARTIFACT_TEMPLATE_SYMBOL_BY_KIND: Record<
-  CodexArtifactTemplate["artifactKind"],
-  AppSymbolName
-> = {
-  document: "doc.text",
-  presentation: "chart.bar.xaxis",
-  spreadsheet: "chart.bar.xaxis",
-  site: "safari",
-  "google-docs": "doc.text",
-  "google-slides": "chart.bar.xaxis",
-  "google-sheets": "chart.bar.xaxis",
-  image: "camera",
-  email: "text.bubble",
-  slack: "text.bubble",
-};
-
-function ArtifactTemplateCard(props: {
-  readonly template: CodexArtifactTemplate;
-  readonly onUse?: ((template: CodexArtifactTemplate) => void) | undefined;
-}) {
-  const gt = useGT();
-  const messages = useMessages();
-  const direction = textDirection(props.template.displayName);
-  return (
-    <View
-      className="my-2 min-w-0 flex-row items-center gap-3 rounded-2xl border border-border bg-card px-3 py-3"
-      style={direction ? { direction } : undefined}
-    >
-      <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-subtle">
-        <SymbolView
-          name={ARTIFACT_TEMPLATE_SYMBOL_BY_KIND[props.template.artifactKind]}
-          size={20}
-          tintColorClassName="accent-foreground-muted"
-          type="monochrome"
-        />
-      </View>
-      <View className="min-w-0 flex-1">
-        <Text className="font-t3-bold text-sm text-foreground" numberOfLines={1}>
-          {props.template.displayName}
-        </Text>
-        <Text className="text-xs text-foreground-muted">
-          {codexArtifactTemplatePresentationLabel(props.template.artifactKind, messages)}
-        </Text>
-      </View>
-      {props.onUse ? (
-        <Button
-          label={gt`Use template`}
-          tone="secondary"
-          accessibilityLabel={gt`Use ${{ name: props.template.displayName }} template`}
-          onPress={() => props.onUse?.(props.template)}
-        />
-      ) : null}
-    </View>
-  );
-}
-
 const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
   readonly markdown: string;
   readonly environmentId: EnvironmentId;
@@ -1468,7 +1404,6 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
   readonly markdownStyles: MarkdownStyleSet;
   readonly linkHandlers: MarkdownLinkHandlers;
   readonly reply?: MarkdownLinkReply | undefined;
-  readonly onUseArtifactTemplate?: ((template: CodexArtifactTemplate) => void) | undefined;
   readonly renderImage: MarkdownImageRenderer;
   readonly skills?: ReadonlyArray<SelectableMarkdownSkill> | undefined;
   /** The read-aloud button's id for this reply; its text is `markdown`. */
@@ -1547,7 +1482,6 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
         }
         markdownStyles={props.markdownStyles}
         linkHandlers={linkHandlers}
-        onUseArtifactTemplate={props.onUseArtifactTemplate}
         renderImage={props.renderImage}
         skills={props.skills}
         models={models}
@@ -1596,7 +1530,6 @@ function AssistantMarkdownBlocks(props: {
   readonly definitions?: ReadonlyArray<string> | undefined;
   readonly markdownStyles: MarkdownStyleSet;
   readonly linkHandlers: MarkdownLinkHandlers;
-  readonly onUseArtifactTemplate?: ((template: CodexArtifactTemplate) => void) | undefined;
   readonly renderImage: MarkdownImageRenderer;
   readonly skills?: ReadonlyArray<SelectableMarkdownSkill> | undefined;
   readonly models: ReturnType<typeof useModelMentions>;
@@ -1606,14 +1539,10 @@ function AssistantMarkdownBlocks(props: {
 }) {
   const m = useMessages();
   const { blocks, definitions } = useMemo(() => {
-    const blocks = splitMarkdownDetails(props.markdown, m).map((block) =>
-      block.kind === "details"
-        ? block
-        : { ...block, segments: splitCodexArtifactTemplateMarkdown(block.markdown) },
-    );
+    const blocks = splitMarkdownDetails(props.markdown, m);
     const [first] = blocks;
     // A reply rendered as one document resolves its own references; skip the extra parse.
-    const whole = blocks.length === 1 && first?.kind === "markdown" && first.segments.length === 1;
+    const whole = blocks.length === 1 && first?.kind === "markdown";
     return {
       blocks,
       definitions: props.definitions ?? (whole ? [] : markdownReferenceDefinitions(props.markdown)),
@@ -1636,43 +1565,28 @@ function AssistantMarkdownBlocks(props: {
         </MarkdownDetailsFold>
       );
     }
-    return block.segments.map((segment, segmentIndex) => {
-      const offset = block.sourceOffset + segment.sourceOffset;
-      if (segment.kind === "artifact-template") {
-        return (
-          <ArtifactTemplateCard
-            key={`artifact-template:${offset}`}
-            template={segment.template}
-            onUse={props.onUseArtifactTemplate}
-          />
-        );
-      }
-      if (segment.markdown.trim().length === 0) return null;
-      const markdownProps = {
-        markdown: renderCodexInlineDirectivesAsMarkdown(
-          withReferenceDefinitions(segment.markdown, definitions),
-        ),
-        skills: props.skills,
-        models: props.models,
-        textStyle: props.markdownStyles.nativeTextStyle,
-        onCopyThought: props.onCopyThought,
-        onCiteText: props.onCiteText
-          ? (text: string) =>
-              props.onCiteText?.(text, `${props.citationPath ?? ""}${blockIndex}:${segmentIndex}`)
-          : undefined,
-        ...props.linkHandlers,
-        renderImage: props.renderImage,
-      };
-      return props.readAloud ? (
-        <ReadAloudMarkdownText
-          key={`markdown:${offset}`}
-          {...markdownProps}
-          readAloud={props.readAloud}
-        />
-      ) : (
-        <SelectableMarkdownText key={`markdown:${offset}`} {...markdownProps} />
-      );
-    });
+    if (block.markdown.trim().length === 0) return null;
+    const markdownProps = {
+      markdown: withReferenceDefinitions(block.markdown, definitions),
+      skills: props.skills,
+      models: props.models,
+      textStyle: props.markdownStyles.nativeTextStyle,
+      onCopyThought: props.onCopyThought,
+      onCiteText: props.onCiteText
+        ? (text: string) => props.onCiteText?.(text, `${props.citationPath ?? ""}${blockIndex}`)
+        : undefined,
+      ...props.linkHandlers,
+      renderImage: props.renderImage,
+    };
+    return props.readAloud ? (
+      <ReadAloudMarkdownText
+        key={`markdown:${block.sourceOffset}`}
+        {...markdownProps}
+        readAloud={props.readAloud}
+      />
+    ) : (
+      <SelectableMarkdownText key={`markdown:${block.sourceOffset}`} {...markdownProps} />
+    );
   });
 }
 
@@ -2174,7 +2088,6 @@ type AssistantMessageRowProps = {
   readonly renderMarkdownImage: MarkdownImageRenderer;
   readonly skills?: ReadonlyArray<SelectableMarkdownSkill>;
   readonly onCiteAssistantText?: (citation: AssistantCitation) => void;
-  readonly onUseArtifactTemplate?: (template: CodexArtifactTemplate) => void;
   readonly onPressPreview: (source: FilePreviewSource) => void;
   readonly onPlaybackStart: () => void;
   readonly onCancelPendingWorkRowCopy: () => void;
@@ -2224,7 +2137,6 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
             markdownStyles={props.markdownStyles}
             linkHandlers={props.markdownLinkHandlers}
             reply={message.projectedItem}
-            onUseArtifactTemplate={props.onUseArtifactTemplate}
             renderImage={props.renderMarkdownImage}
             skills={props.skills}
             readAloudId={readAloudId}
@@ -2300,7 +2212,6 @@ function renderFeedEntry(
     | "detailRef"
     | "environmentId"
     | "onOpenAgents"
-    | "onUseArtifactTemplate"
     | "onCiteAssistantText"
     | "skills"
     | "dispatchingMessageId"
@@ -2497,7 +2408,6 @@ function renderFeedEntry(
             onCiteAssistantText={props.onCiteAssistantText}
             markdownStyles={markdownStyles.assistant}
             linkHandlers={props.markdownLinkHandlers}
-            onUseArtifactTemplate={props.onUseArtifactTemplate}
             renderImage={props.renderMarkdownImage}
             skills={props.skills}
           />
@@ -3099,7 +3009,6 @@ function renderFeedEntry(
         renderMarkdownImage={props.renderMarkdownImage}
         skills={props.skills}
         onCiteAssistantText={props.onCiteAssistantText}
-        onUseArtifactTemplate={props.onUseArtifactTemplate}
         onPressPreview={props.onPressPreview}
         onPlaybackStart={props.onPlaybackStart}
         onCancelPendingWorkRowCopy={props.onCancelPendingWorkRowCopy}
@@ -5273,7 +5182,6 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             onOpenSetupDetails: openSetupDetails,
             onEditPendingMessage: props.onEditPendingMessage,
             onOpenAgents: props.onOpenAgents,
-            onUseArtifactTemplate: props.onUseArtifactTemplate,
             onCiteAssistantText: props.onCiteAssistantText,
             threadId: props.threadId,
             copiedRowId,

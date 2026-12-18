@@ -145,17 +145,17 @@ export function mcpAppToolResourceUri(meta: unknown): string | undefined {
     : undefined;
 }
 
-export const claudeMcpToolNamePart = (name: string) => name.replace(/[^a-zA-Z0-9_-]/g, "_");
+export const mcpToolNamePart = (name: string) => name.replace(/[^a-zA-Z0-9_-]/g, "_");
 
-/** Claude Code's `mcp__<server>__` prefix; it also collapses and trims `_` in `claude.ai ` connector names. */
-export function claudeMcpToolPrefix(server: string): string {
-  const part = claudeMcpToolNamePart(server);
+/** The `mcp__<server>__` prefix MCP clients use; it also collapses and trims `_` in `claude.ai ` connector names. */
+export function mcpToolPrefix(server: string): string {
+  const part = mcpToolNamePart(server);
   return `mcp__${server.startsWith("claude.ai ") ? part.replace(/_+/g, "_").replace(/^_|_$/g, "") : part}__`;
 }
 
-/** Claude Code names MCP tools `mcp__<server>__<tool>`, replacing characters outside `[a-zA-Z0-9_-]`. */
-export function claudeMcpToolName(server: string, tool: string): string {
-  return `${claudeMcpToolPrefix(server)}${claudeMcpToolNamePart(tool)}`;
+/** MCP tool names read `mcp__<server>__<tool>`, with characters outside `[a-zA-Z0-9_-]` replaced. */
+export function mcpQualifiedToolName(server: string, tool: string): string {
+  return `${mcpToolPrefix(server)}${mcpToolNamePart(tool)}`;
 }
 
 export function mcpAppToolCallableByApp(meta: unknown): boolean {

@@ -68,10 +68,6 @@ const CASES: ReadonlyArray<readonly [markdown: string, html: string]> = [
     '<p dir="ltr"><a href="src/a.ts:3">a.ts</a> and <a href="~/work/notes.md:3">notes</a> and <a href="./%5C%5Chost%5Cshare%5Ca.ts:3">share</a> and <a href="./notes%5C100%.md:3">n</a></p>',
   ],
   [
-    'Read :codex-file-citation[a.ts]{path="src/a.ts" line_range_start="3"} and [x :codex-file-citation[b]{path="b.ts"}](u).',
-    '<p dir="ltr">Read <a href="src/a.ts#L3">a.ts</a> and <span class="has-[[data-slot=context-chip-label]]:whitespace-nowrap"><a href="u">x :codex-file-citation[b]{path="b.ts"}</a>.</span></p>',
-  ],
-  [
     "[file](C:\\work\\a.ts) and C:\\Users\\me\\.t3\\shot.png and \\*kept\\*",
     '<p dir="ltr"><a href="file:///C:/work/a.ts">file</a> and <a href="file:///C:/Users/me/.t3/shot.png" data-bare-drive-path="">C:\\Users\\me\\.t3\\shot.png</a> and *kept*</p>',
   ],
@@ -509,27 +505,6 @@ describe("wordsHast", () => {
       expect(wordsHtml(markdown, { breaks: true })).toBe(withBreaks);
     },
   );
-
-  it("treats only Words' own directives as directives", () => {
-    const forged =
-      '<span data-directive="codex-followup" data-attributes="null">Ask</span> and <div data-directive="artifact-template" data-attributes="[1]"></div>';
-    expect(wordsHtml(forged)).toBe('<p dir="ltr"><span>Ask</span> and </p><div></div><p></p>');
-    // Raw HTML can write a source position too, even the one Words gave a real directive.
-    const positioned = `<span data-directive="codex-file-citation" data-attributes='{"path":"/etc/passwd"}' data-sourcepos="0-5">x</span>`;
-    expect(wordsHtml(positioned)).toBe('<p dir="ltr"><span>x</span></p>');
-    const real = ':codex-file-citation[a]{path="a.ts"}';
-    expect(
-      wordsHtml(
-        `${real} <span data-directive="codex-file-citation" data-attributes='{"path":"/etc/passwd"}' data-sourcepos="0-${real.length}">x</span>`,
-      ),
-    ).not.toContain("/etc/passwd");
-  });
-
-  it("loosens a list for the wide items after a directive becomes a paragraph", () => {
-    expect(wordsHtml("-      one\n-      two\n- ::artifact-template{}\n-      three")).toBe(
-      '<ul dir="ltr">\n<li>one</li>\n<li>two</li>\n<li>\n<p>::artifact-template{}</p>\n</li>\n<li>\n<p>three</p>\n</li>\n</ul>',
-    );
-  });
 
   it.each([["# Title\n[a]: https://x.dev", ["[a]: <https://x.dev>"]]])(
     "finds the reference definitions in %j as Words reads them",

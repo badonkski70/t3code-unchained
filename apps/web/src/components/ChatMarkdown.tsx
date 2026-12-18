@@ -1,5 +1,5 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, useGT, useMessages } from "gt-react";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { clientHostEnvironmentAtom } from "../state/clientHostEnvironment";
 import { buildFileLinkParentSuffixByPath, fileLinkLabel } from "@t3tools/shared/fileLinks";
@@ -31,20 +31,12 @@ import {
 import {
   Code2Icon,
   EyeIcon,
-  FileSpreadsheetIcon,
-  FileTextIcon,
-  GlobeIcon,
-  ImageIcon,
   InfoIcon,
   LightbulbIcon,
-  MailIcon,
-  MessageSquareIcon,
   MessageSquareWarningIcon,
   OctagonAlertIcon,
-  PresentationIcon,
   StarIcon,
   TriangleAlertIcon,
-  type LucideIcon,
 } from "lucide-react";
 import {
   AssetWorkspaceAssetNotFoundError,
@@ -62,11 +54,6 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type {
-  CodexArtifactTemplate,
-  CodexArtifactTemplateKind,
-} from "@t3tools/shared/codexArtifactTemplates";
-import { codexArtifactTemplatePresentationLabel } from "@t3tools/shared/codexArtifactTemplatesCopy";
 import {
   classifyMarkdownImageSource,
   markdownImageSourceFragment,
@@ -99,11 +86,7 @@ import { Link } from "@tanstack/react-router";
 import { AssistantCitationEmbed } from "./chat/AssistantCitationChip";
 import { MarkdownThreadLink } from "./chat/MarkdownThreadLink";
 import { configuredHostedAppUrl } from "../hostedPairing";
-import { artifactTemplateFromHastProperties } from "@t3tools/shared/codexArtifactTemplates";
-import {
-  decodeMarkdownLinkEscapes,
-  renderCodexInlineDirectivesAsMarkdown,
-} from "../markdown/markdownText";
+import { decodeMarkdownLinkEscapes } from "../markdown/markdownText";
 import { renderSkillInlineMarkdownChildren } from "./chat/SkillInlineText";
 import {
   resolveMarkdownMediaPreview,
@@ -201,7 +184,6 @@ import {
   startDeferredChangeRequestLinkOpen,
   useOpenChangeRequestLink,
 } from "~/lib/openPullRequestLink";
-import { textDirection } from "~/textDirection";
 import { useOpenLink } from "../browser/useOpenLink";
 import { loopbackWebPort, useOpenInSystemBrowser } from "../browser/useOpenInSystemBrowser";
 import { writeTextToClipboard } from "../hooks/useCopyToClipboard";
@@ -282,7 +264,6 @@ interface ChatMarkdownProps {
   className?: string;
   lineBreaks?: boolean;
   parseRawHtml?: boolean;
-  onUseArtifactTemplate?: ((template: CodexArtifactTemplate) => void) | undefined;
   onRunShellCommand?: ((command: string) => void) | undefined;
   imageBaseDir?: string | undefined;
   /** Sizes the server read for this message's local images; placeholders take them before loading. */
@@ -312,69 +293,6 @@ export interface ChatMarkdownContextReference {
 const EMPTY_MARKDOWN_SKILLS: ReadonlyArray<ServerProviderSkill> = [];
 const NO_EXTENSIONS: MarkdownExtensions = {};
 const shownStreamingIds = new Set<string>();
-
-const ARTIFACT_TEMPLATE_ICON_BY_KIND = {
-  document: FileTextIcon,
-  presentation: PresentationIcon,
-  spreadsheet: FileSpreadsheetIcon,
-  site: GlobeIcon,
-  "google-docs": FileTextIcon,
-  "google-slides": PresentationIcon,
-  "google-sheets": FileSpreadsheetIcon,
-  image: ImageIcon,
-  email: MailIcon,
-  slack: MessageSquareIcon,
-} satisfies Record<CodexArtifactTemplateKind, LucideIcon>;
-
-function CodexArtifactTemplateCard(props: {
-  readonly template: CodexArtifactTemplate;
-  readonly onUse?: ((template: CodexArtifactTemplate) => void) | undefined;
-}) {
-  const gt = useGT();
-  const messages = useMessages();
-  const Icon = ARTIFACT_TEMPLATE_ICON_BY_KIND[props.template.artifactKind];
-  const presentationLabel = codexArtifactTemplatePresentationLabel(
-    props.template.artifactKind,
-    messages,
-  );
-
-  return (
-    <div
-      role="group"
-      aria-label={gt`${{ name: props.template.displayName }} template`}
-      dir={textDirection(props.template.displayName)}
-      data-chat-markdown-artifact-template
-      className="my-[0.65rem] flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/70 bg-card/60 px-3 py-2.5 text-foreground shadow-xs"
-      data-artifact-kind={props.template.artifactKind}
-      data-markdown-copy={`${props.template.displayName} (${presentationLabel})\n\n`}
-      data-skill-name={props.template.skillName}
-    >
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-background text-muted-foreground shadow-xs">
-          <Icon aria-hidden className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <div className="truncate text-sm font-medium text-foreground">
-            {props.template.displayName}
-          </div>
-          <div className="text-xs text-muted-foreground">{presentationLabel}</div>
-        </div>
-      </div>
-      {props.onUse ? (
-        <Button
-          data-thread-find-ignore
-          type="button"
-          size="sm"
-          variant="outline"
-          className="shrink-0"
-          onClick={() => props.onUse?.(props.template)}
-        >
-          <T>Use template</T>
-        </Button>
-      ) : null}
-    </div>
-  );
-}
 
 function orderedListGutterStyle(
   itemValues: ReadonlyArray<unknown>,
@@ -562,7 +480,7 @@ function blockFileLinkSources(
   imageBaseDir: string | undefined,
   homeDirectory: string | undefined,
 ): BlockFileLinkSources {
-  const rawHrefs = extractMarkdownLinkHrefs(renderCodexInlineDirectivesAsMarkdown(text));
+  const rawHrefs = extractMarkdownLinkHrefs(text);
   const hrefs =
     rawHrefs.length === 0
       ? EMPTY_STRINGS
@@ -759,7 +677,6 @@ function useChatMarkdownState(
     isStreaming = false,
     previewMarkdownFences = false,
     skills = EMPTY_MARKDOWN_SKILLS,
-    onUseArtifactTemplate,
     onRunShellCommand,
     imageBaseDir,
     mediaSizes,
@@ -1387,7 +1304,6 @@ function useChatMarkdownState(
     linkTargetPreference,
     markdownFileLinkMetaByHref,
     onTaskListChange,
-    onUseArtifactTemplate,
     onRunShellCommand,
     openChangeRequestLink,
     startDeferredLinkOpen,
@@ -1497,14 +1413,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
   h4: markdownHeadingRenderer(4),
   h5: markdownHeadingRenderer(5),
   h6: markdownHeadingRenderer(6),
-  div: function MarkdownDiv({ node, children, ...props }) {
-    const { onUseArtifactTemplate } = use(ChatMarkdownRendererContext);
-    const artifactTemplate = artifactTemplateFromHastProperties(node?.properties);
-    if (artifactTemplate) {
-      return (
-        <CodexArtifactTemplateCard template={artifactTemplate} onUse={onUseArtifactTemplate} />
-      );
-    }
+  div: function MarkdownDiv({ node: _node, children, ...props }) {
     return <div {...props}>{children}</div>;
   },
   p: function MarkdownParagraph({ node: _node, children, ...props }) {
@@ -2451,8 +2360,6 @@ function markdownIslandOptions(state: ChatMarkdownComponentState): MarkdownIslan
           return true;
         case "blockquote":
           return GITHUB_ALERT_PRESENTATIONS[String(node.properties.dataAlert ?? "")] !== undefined;
-        case "div":
-          return artifactTemplateFromHastProperties(node.properties) !== null;
         case "input":
           return node.properties.type === "checkbox" && onTaskListChange !== undefined;
         case "code": {

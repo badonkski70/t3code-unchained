@@ -513,9 +513,9 @@
       "types": "./src/commandOutput.ts",
       "import": "./src/commandOutput.ts"
     },
-    "./claudeCompaction": {
-      "types": "./src/claudeCompaction.ts",
-      "import": "./src/claudeCompaction.ts"
+    "./resumeCompaction": {
+      "types": "./src/resumeCompaction.ts",
+      "import": "./src/resumeCompaction.ts"
     },
     "./nodeSqliteClient": {
       "types": "./src/nodeSqliteClient.ts",
@@ -580,18 +580,6 @@
     "./oauthCallback": {
       "types": "./src/oauthCallback.ts",
       "import": "./src/oauthCallback.ts"
-    },
-    "./codexArtifactTemplates": {
-      "types": "./src/codexArtifactTemplates.ts",
-      "import": "./src/codexArtifactTemplates.ts"
-    },
-    "./codexFileCitations": {
-      "types": "./src/codexFileCitations.ts",
-      "import": "./src/codexFileCitations.ts"
-    },
-    "./codexMarkdownDirectives": {
-      "types": "./src/codexMarkdownDirectives.ts",
-      "import": "./src/codexMarkdownDirectives.ts"
     },
     "./markdownGithubAlerts": {
       "types": "./src/markdownGithubAlerts.ts",
@@ -720,10 +708,6 @@
     "./orchestrationTimingCopy": {
       "types": "./src/orchestrationTimingCopy.ts",
       "import": "./src/orchestrationTimingCopy.ts"
-    },
-    "./codexArtifactTemplatesCopy": {
-      "types": "./src/codexArtifactTemplatesCopy.ts",
-      "import": "./src/codexArtifactTemplatesCopy.ts"
     },
     "./toolActivityCopy": {
       "types": "./src/toolActivityCopy.ts",

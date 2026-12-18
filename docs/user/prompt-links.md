@@ -20,7 +20,7 @@ https://app.t3.codes/new?pr=owner/name/123&prompt=Fix%20the%20failing%20check
 | ---------- | ----------------------------------------------------------------- |
 | `prompt`   | Draft text (up to 8,000 characters). Required unless `pr` is set. |
 | `repo`     | Repository: `owner/name` on GitHub, or a repository URL.          |
-| `provider` | Provider ID (e.g. `opencode`, `grok`).                             |
+| `provider` | Provider ID (e.g. `opencode`, `grok`).                            |
 | `model`    | Model ID or name for that provider.                               |
 | `pr`       | Pull request: `owner/name/123` on GitHub, or a pull request URL.  |
 

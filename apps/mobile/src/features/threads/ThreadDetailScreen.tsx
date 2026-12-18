@@ -62,10 +62,6 @@ import type {
   RunId,
 } from "@t3tools/contracts";
 import {
-  appendCodexArtifactTemplateUsePrompt,
-  type CodexArtifactTemplate,
-} from "@t3tools/shared/codexArtifactTemplates";
-import {
   declinePendingApprovals,
   sendApprovalFeedback,
   type ApprovalResponder,
@@ -148,7 +144,6 @@ import type { ComposerEditorHandle } from "../../components/ComposerEditor";
 import type { StatusTone } from "../../components/StatusPill";
 import {
   captureComposerDraftInsertion,
-  getComposerDraftSnapshot,
   setFreshSessionPending,
   insertComposerDraftText,
 } from "../../state/use-composer-drafts";
@@ -1640,17 +1635,6 @@ function ThreadDetailBody(
     composerEditorRef.current?.focus();
   };
 
-  const handleUseArtifactTemplate = (template: CodexArtifactTemplate) => {
-    const draftMessage =
-      props.composerDraftKey === null ? "" : getComposerDraftSnapshot(props.composerDraftKey).text;
-    const nextDraft = appendCodexArtifactTemplateUsePrompt(draftMessage, template);
-    if (nextDraft !== draftMessage) props.onChangeDraftMessage(nextDraft);
-    requestAnimationFrame(() => {
-      composerEditorRef.current?.focus();
-      composerEditorRef.current?.setSelection({ start: nextDraft.length, end: nextDraft.length });
-    });
-  };
-
   const handleScrollToEnd = () => {
     void Haptics.selectionAsync();
     void scrollMessageToEnd({ animated: !reduceMotion, closeKeyboard: false }).catch(() => {
@@ -1801,7 +1785,6 @@ function ThreadDetailBody(
       props.composerDraftKey !== null
         ? props.onAttachPreviewFile
         : undefined,
-    onUseArtifactTemplate: handleUseArtifactTemplate,
   } satisfies Omit<ComponentProps<typeof ThreadFeed>, "feed">;
 
   return (

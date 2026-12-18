@@ -10,7 +10,7 @@ import {
   type HtmlRenderReference,
 } from "./htmlRender.ts";
 import {
-  claudeMcpToolName,
+  mcpQualifiedToolName,
   MCP_APP_OUTPUT_KEY,
   readMcpAppReference,
   type McpAppReference,
@@ -354,7 +354,7 @@ export function mcpAppFromToolItem(item: {
   const app = compactDynamicToolOutput(item.output)?.[MCP_APP_OUTPUT_KEY];
   return app !== undefined &&
     (toolName === `${app.server}.${app.tool}` ||
-      toolName === claudeMcpToolName(app.server, app.tool))
+      toolName === mcpQualifiedToolName(app.server, app.tool))
     ? app
     : undefined;
 }

@@ -7,8 +7,6 @@ import {
 import wordsWasm from "@pierre/words/wasm";
 import { decodeHTML, decodeHTMLAttribute } from "entities";
 import { find, html as htmlSchema, svg as svgSchema } from "property-information";
-import { resolveCodexArtifactTemplate } from "@t3tools/shared/codexArtifactTemplates";
-import { resolveCodexFileCitationLink } from "@t3tools/shared/codexFileCitations";
 import type { ReferenceAutolink } from "@t3tools/client-runtime/source-control-clients";
 import { expandGithubEmojiAliases } from "@t3tools/client-runtime/pull-request-markdown";
 import { resolveChangeRequestMediaUrl } from "@t3tools/client-runtime/pull-request-references";
@@ -75,7 +73,7 @@ export interface WordsHastOptions {
   readonly extensions: MarkdownExtensions;
 }
 
-const CODEX_DIRECTIVES = ["codex-file-citation", "codex-followup", "artifact-template"];
+const DIRECTIVES: ReadonlyArray<string> = [];
 
 const RAW_HEADING = /<h[12][\s/>]/i;
 const HEADING = /^h[1-6]$/;
@@ -677,62 +675,12 @@ const textOf = (node: ElementContent): string =>
       ? node.children.map(textOf).join("")
       : "";
 
-/** A directive's attributes, as strings; anything else Words would never write reads as none. */
-function directiveAttributes(node: Element): Record<string, string> {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(String(node.properties.dataAttributes ?? "{}"));
-  } catch {
-    return {};
-  }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return {};
-  return Object.fromEntries(
-    Object.entries(parsed).filter(
-      (entry): entry is [string, string] => typeof entry[1] === "string",
-    ),
-  );
-}
-
-/** remarkCodexDirectives: what a directive Words parsed becomes, as the remark plugin builds it. */
-function codexDirective(node: Element, walk: Walk, inLink: boolean): ElementContent {
-  const name = node.properties.dataDirective;
-  const attributes = directiveAttributes(node);
-  const asText = (): ElementContent => {
-    const value: ElementContent = { type: "text", value: sourceOf(node, walk.source) };
-    return node.tagName === "div"
-      ? { type: "element", tagName: "p", properties: {}, children: [value] }
-      : value;
-  };
-  if (name === "codex-file-citation") {
-    const citation = resolveCodexFileCitationLink(attributes);
-    if (!citation || inLink) return asText();
-    return {
-      type: "element",
-      tagName: "a",
-      properties: { href: citation.href },
-      children: [{ type: "text", value: citation.label }],
-      ...(node.position ? { position: node.position } : {}),
-    };
-  }
-  if (name === "codex-followup") {
-    if (!attributes.prompt?.trim() || !node.children.map(textOf).join("").trim()) return asText();
-    return { type: "element", tagName: "span", properties: {}, children: node.children };
-  }
-  const template = resolveCodexArtifactTemplate(attributes);
-  if (!template) return asText();
-  return {
-    type: "element",
-    tagName: "div",
-    properties: {
-      dataCodexArtifactTemplate: "true",
-      dataArtifactKind: template.artifactKind,
-      dataDisplayName: template.displayName,
-      ...(template.galleryKind === undefined ? {} : { dataGalleryKind: template.galleryKind }),
-      dataSkillDirectory: template.skillDirectory,
-      dataSkillName: template.skillName,
-    },
-    children: [],
-  };
+/** A directive with no registered handler shows as the text it was written as. */
+function directiveAsText(node: Element, walk: Walk): ElementContent {
+  const value: ElementContent = { type: "text", value: sourceOf(node, walk.source) };
+  return node.tagName === "div"
+    ? { type: "element", tagName: "p", properties: {}, children: [value] }
+    : value;
 }
 
 const INLINE_PREFIX = "t3-markdown-inline-prefix ";
@@ -906,7 +854,7 @@ function transform(node: Root | Element, walk: Walk, inLink: boolean, inCode: bo
     if (child.type !== "element") continue;
     // Words gives what it generates a source position; raw HTML that copies its attributes has none.
     if (child.properties.dataDirective !== undefined && child.position) {
-      children[index] = codexDirective(child, walk, inLink);
+      children[index] = directiveAsText(child, walk);
       index--;
       continue;
     }
@@ -1576,7 +1524,7 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
     leadingWhitespace: extensions.leadingWhitespace === true,
     windowsPaths: true,
     codeMeta: true,
-    directives: CODEX_DIRECTIVES,
+    directives: DIRECTIVES,
     // Previews and inert Markdown drop raw HTML, as their remark plugins dropped html nodes.
     ...(extensions.preview?.html === "text"
       ? { escapeHtml: true }
@@ -1626,81 +1574,6 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
   addTextDirection(hast as never);
   groupChipPunctuation(hast as never);
   return hast;
-}
-
-export interface CodexDirectiveSource {
-  readonly name: string;
-  readonly attributes: Record<string, string>;
-  /** UTF-16 offsets of the whole directive in the source. */
-  readonly start: number;
-  readonly end: number;
-  /** The label's text as written. */
-  readonly label: string;
-  /** Inside a link, where a file citation stays text. */
-  readonly inLink: boolean;
-}
-
-/** The Codex directives in `markdown`, as Words reads them. */
-export function codexDirectiveSources(markdown: string): CodexDirectiveSource[] {
-  const found: CodexDirectiveSource[] = [];
-  const visit = (node: Root | Element, inLink: boolean) => {
-    for (const child of node.children) {
-      if (child.type !== "element") continue;
-      const name = child.properties.dataDirective;
-      if (typeof name === "string" && child.position) {
-        const { start, end } = child.position;
-        const attributes = directiveAttributes(child);
-        const hasLabel = textOf(child).trim().length > 0;
-        found.push({
-          name,
-          attributes,
-          start: start.offset!,
-          end: end.offset!,
-          label: hasLabel ? directiveLabel(markdown, child) : "",
-          inLink,
-        });
-        if (name === "codex-followup" && (!hasLabel || !attributes.prompt?.trim())) continue;
-      }
-      visit(child, inLink || child.tagName === "a");
-    }
-  };
-  visit(
-    parse(markdown, {
-      windowsPaths: true,
-      autolinkBoundaries: true,
-      directives: CODEX_DIRECTIVES,
-    }),
-    false,
-  );
-  return found;
-}
-
-/** The label of a directive as written, `:name[label]{…}`: brackets nest in it, and `\` escapes. */
-function directiveLabel(markdown: string, directive: Element): string {
-  const written = markdown.slice(directive.position!.start.offset, directive.position!.end.offset);
-  const open = written.indexOf("[");
-  if (open < 0) return "";
-  // A nested link's destination can hold `]`, so skip each positioned descendant whole.
-  const childEnds = new Map<number, number>();
-  const offset = directive.position!.start.offset!;
-  const collect = (node: Element) => {
-    for (const child of node.children) {
-      if (child.type !== "element") continue;
-      if (!child.position) collect(child);
-      else
-        childEnds.set(child.position.start.offset! - offset, child.position.end.offset! - offset);
-    }
-  };
-  collect(directive);
-  let depth = 0;
-  for (let index = open; index < written.length; index++) {
-    const character = written[index];
-    if (index > open && childEnds.has(index)) index = childEnds.get(index)! - 1;
-    else if (character === "\\") index++;
-    else if (character === "[") depth++;
-    else if (character === "]" && --depth === 0) return written.slice(open + 1, index);
-  }
-  return "";
 }
 
 /**

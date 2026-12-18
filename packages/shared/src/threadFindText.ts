@@ -5,11 +5,6 @@ import {
   formatProviderSkillDisplayName,
   type InlineSkill,
 } from "./inlineSkills.ts";
-import { renderCodexInlineDirectivesAsMarkdown } from "./codexMarkdownDirectives.ts";
-import {
-  artifactTemplateFromHastProperties,
-  codexArtifactTemplatePresentationLabel,
-} from "./codexArtifactTemplates.ts";
 import { buildFileLinkParentSuffixByPath, fileLinkLabel } from "./fileLinks.ts";
 import {
   classifyMarkdownImageSource,
@@ -116,7 +111,7 @@ interface TextTree {
 }
 
 // Any character or line-boundary pattern that could trigger CommonMark, GFM autolinks/tables,
-// file-path autolinking, HTML/entities, Codex directives, insights, skill mentions (`\p{Sc}`),
+// file-path autolinking, HTML/entities, insights, skill mentions (`\p{Sc}`),
 // or line-whitespace trimming.
 const PLAIN_TEXT_DISQUALIFIER =
   /[\u0000-\u0009\u000B-\u001F\u007F\uFEFF*_`~[\]{}<>&\\/|@★\p{Sc}]|(?:^|\n)(?: |[#>=+:-]|\d{1,9}[.)](?:[ \n]|$))| (?=\n|$)|:[A-Za-z:]|\bwww\.|\b(?:mailto|xmpp):/iu;
@@ -187,8 +182,8 @@ function markdownThreadFindText(
     });
   const paths = [
     ...resolvedPaths(
-      extractMarkdownLinkHrefs(renderCodexInlineDirectivesAsMarkdown(markdown, { gfm: true })).map(
-        (href) => encodeMarkdownLinkBoundaryWhitespace(decodeMarkdownLinkEscapes(href), true),
+      extractMarkdownLinkHrefs(markdown).map((href) =>
+        encodeMarkdownLinkBoundaryWhitespace(decodeMarkdownLinkEscapes(href), true),
       ),
     ),
     // Inline `C:\x` that chat keeps as code is not a chip, so it takes no part in naming.
@@ -285,15 +280,6 @@ function markdownThreadFindText(
     // Text only screen readers get, such as the footnotes heading, is not shown, so find skips it.
     const { className } = node.properties ?? {};
     if (Array.isArray(className) && className.includes("sr-only")) return;
-    const template = artifactTemplateFromHastProperties(node.properties);
-    if (template) {
-      flush();
-      segments.push(
-        template.displayName,
-        codexArtifactTemplatePresentationLabel(template.artifactKind),
-      );
-      return;
-    }
     const block = THREAD_FIND_BLOCK_TAGS.has(node.tagName ?? "");
     if (block) flush();
     if (node.type === "text" || (userMessage && node.type === "raw")) {

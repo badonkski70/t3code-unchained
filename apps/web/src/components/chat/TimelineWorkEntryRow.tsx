@@ -26,7 +26,7 @@ import {
   turnItemDetailRevision,
   turnItemNeedsDetailFetch,
 } from "@t3tools/client-runtime/work-log/item-detail";
-import { claudeSkillInvocation, commandNotificationLabel } from "@t3tools/shared/toolActivity";
+import { skillInvocation, commandNotificationLabel } from "@t3tools/shared/toolActivity";
 import { msg, T, useGT, useMessages, Var, select, part } from "gt-react";
 import { memo, use, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
@@ -321,7 +321,6 @@ function ReasoningTraceEntry({
           isStreaming={isStreaming}
           streamingId={entry.id}
           headingLevelOffset={MESSAGE_HEADING_LEVEL}
-          onUseArtifactTemplate={ctx.onUseArtifactTemplate}
           onImageExpand={ctx.onImageExpand}
           lineBreaks
         />
@@ -614,9 +613,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       />
     ) : null;
   const skill =
-    payload?.type === "dynamic_tool"
-      ? claudeSkillInvocation(payload.toolName, payload.input)
-      : undefined;
+    payload?.type === "dynamic_tool" ? skillInvocation(payload.toolName, payload.input) : undefined;
   const fileRead = toolGroupAction(workEntry) === "read";
   const plainOutput = fileRead
     ? workEntryReadOutput(workEntry, workspaceRoot)

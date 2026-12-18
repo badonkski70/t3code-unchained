@@ -1,10 +1,6 @@
 import { type M, mSource } from "gt-react-native";
 import { markdownMathRanges } from "@t3tools/shared/markdownMath";
 import { createAssistantTextSelector } from "@t3tools/shared/assistantCitations";
-import {
-  splitCodexArtifactTemplateMarkdown,
-  renderCodexInlineDirectivesAsMarkdown,
-} from "@t3tools/shared/codexMarkdownDirectives";
 import { splitMarkdownDetails } from "./markdownDetails";
 import {
   markdownReferenceDefinitions,
@@ -71,20 +67,12 @@ function citationSegments(
   return splitMarkdownDetails(markdown, m).flatMap((block, index) => {
     if (block.kind === "details")
       return citationSegments(block.body, `${path}${index}/`, definitions, m);
-    return splitCodexArtifactTemplateMarkdown(block.markdown).flatMap((segment, segmentIndex) =>
-      segment.kind === "markdown"
-        ? [
-            {
-              path: `${path}${index}:${segmentIndex}`,
-              text: citationText(
-                renderCodexInlineDirectivesAsMarkdown(
-                  withReferenceDefinitions(segment.markdown, definitions),
-                ),
-              ),
-            },
-          ]
-        : [],
-    );
+    return [
+      {
+        path: `${path}${index}`,
+        text: citationText(withReferenceDefinitions(block.markdown, definitions)),
+      },
+    ];
   });
 }
 

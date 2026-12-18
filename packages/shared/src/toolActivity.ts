@@ -62,7 +62,7 @@ export function fileChangeOperation(
   }
 }
 
-export function claudeSkillInvocation(
+export function skillInvocation(
   toolName: string | null | undefined,
   input: unknown,
 ): { readonly name: string; readonly args: string | undefined } | undefined {
@@ -115,7 +115,7 @@ export function describeDynamicToolTitle(
       ? { kind: "computer-use" }
       : { kind: "run-javascript" };
   }
-  const skill = claudeSkillInvocation(toolName, input);
+  const skill = skillInvocation(toolName, input);
   return skill === undefined ? undefined : { kind: "skill", name: skill.name };
 }
 
