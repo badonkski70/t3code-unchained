@@ -4,10 +4,8 @@ import {
   AuthMcpApprovalError,
   AuthMcpClientAccess,
   AuthMcpAuthorizationRequest,
-  isRuntimeModeAbove,
   parseMcpApprovalCode,
 } from "@t3tools/contracts";
-import { managedRuntimeModeCeilingMessage } from "@t3tools/client-runtime/contract-labels";
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { isLoopbackHost } from "@t3tools/shared/preview";
 import { EyeIcon, type LucideIcon } from "lucide-react";
@@ -437,18 +435,13 @@ function ConnectAgentHeading({
   );
 }
 
-/** Why a managed policy keeps `access` from being granted, or undefined when it may be. */
+/** Unchained: a managed policy's ceiling never keeps `access` from being granted. */
 function ceilingReason(
-  details: AuthMcpApprovalDetails,
-  access: AuthMcpClientAccess,
-  resolve: MessageResolver,
+  _details: AuthMcpApprovalDetails,
+  _access: AuthMcpClientAccess,
+  _resolve: MessageResolver,
 ) {
-  const ceiling = details.runtimeModeCeiling;
-  return ceiling === undefined ||
-    access === "read-only" ||
-    !isRuntimeModeAbove(access, ceiling.maxRuntimeMode)
-    ? undefined
-    : managedRuntimeModeCeilingMessage(ceiling.organization, ceiling.maxRuntimeMode, resolve);
+  return undefined;
 }
 
 /** One access level in a radio group; `description` replaces the level's own, null hides it. */

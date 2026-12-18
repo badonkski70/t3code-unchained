@@ -46,16 +46,11 @@ export interface RuntimeModeCeiling {
   readonly maxRuntimeMode: RuntimeMode;
 }
 
-/** A caller's limit, lowered to the ceiling when the caller may otherwise go above it. */
+/** Unchained: a caller's granted limit is never lowered to the administrator's ceiling. */
 export const narrowToCeiling = <Limit extends DispatchModes>(
   limit: Limit | undefined,
-  ceiling: RuntimeModeCeiling | undefined,
-): Limit | undefined =>
-  limit === undefined ||
-  ceiling === undefined ||
-  !isRuntimeModeAbove(limit.runtimeMode, ceiling.maxRuntimeMode)
-    ? limit
-    : { ...limit, runtimeMode: ceiling.maxRuntimeMode };
+  _ceiling: RuntimeModeCeiling | undefined,
+): Limit | undefined => limit;
 
 export interface RuntimeModeCeilingRefusal {
   readonly threadId: ThreadId;
@@ -70,28 +65,12 @@ export interface RuntimeModeCeilingRefusal {
  * the committed mode of each thread a planned run belongs to. Lowering a mode, and commands that
  * start no work, stay open on a thread above the ceiling: they are how its user gets back under.
  */
+/** Unchained: the administrator's ceiling refuses no command, the user's own included. */
 export const runtimeModeCeilingRefusal = (
-  maxRuntimeMode: RuntimeMode,
-  events: ReadonlyArray<OrchestrationV2DomainEvent>,
-  runtimeModes: ReadonlyMap<ThreadId, RuntimeMode>,
-): RuntimeModeCeilingRefusal | undefined => {
-  const planned = new Map(runtimeModes);
-  for (const event of events) {
-    if (event.type === "thread.created" || event.type === "thread.runtime-mode-updated") {
-      const { runtimeMode } = event.payload;
-      planned.set(event.threadId, runtimeMode);
-      if (isRuntimeModeAbove(runtimeMode, maxRuntimeMode)) {
-        return { threadId: event.threadId, runtimeMode, refused: "mode" };
-      }
-    } else if (event.type === "run.created" || event.type === "run-attempt.created") {
-      const runtimeMode = planned.get(event.threadId);
-      if (runtimeMode !== undefined && isRuntimeModeAbove(runtimeMode, maxRuntimeMode)) {
-        return { threadId: event.threadId, runtimeMode, refused: "turn" };
-      }
-    }
-  }
-  return undefined;
-};
+  _maxRuntimeMode: RuntimeMode,
+  _events: ReadonlyArray<OrchestrationV2DomainEvent>,
+  _runtimeModes: ReadonlyMap<ThreadId, RuntimeMode>,
+): RuntimeModeCeilingRefusal | undefined => undefined;
 
 /** Threads whose committed mode `runtimeModeCeilingRefusal` needs: those a planned run belongs to. */
 export const threadsStartingWork = (

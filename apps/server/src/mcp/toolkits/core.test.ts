@@ -35,7 +35,7 @@ import { McpSchema, McpServer } from "effect/ai";
 import * as McpToolkitSupport from "../../../testkit/McpToolkitSupport.ts";
 import * as AssetSigner from "../../assets/AssetSigner.ts";
 import * as ServerConfig from "../../config.ts";
-import { CodexProviderCapabilities } from "../../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../../testkit/providerCapabilities.ts";
 import * as EffectWorker from "../../orchestration-v2/EffectWorker.ts";
 import * as EventSink from "../../orchestration-v2/EventSink.ts";
 import {
@@ -1240,7 +1240,7 @@ it.effect("replays an attachment send after the client loses the reply", () => {
                 driver: ProviderDriverKind.make("codex"),
                 model: "gpt-5",
                 cwd: process.cwd(),
-                capabilities: CodexProviderCapabilities,
+                capabilities: TestProviderCapabilities,
                 turns,
               }),
             ),

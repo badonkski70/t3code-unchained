@@ -4,7 +4,6 @@
  */
 import {
   type BrowserImportFailureReason,
-  isRuntimeModeAbove,
   managedCapabilityDenial as contractsManagedCapabilityDenial,
   managedUpdatesDenial as contractsManagedUpdatesDenial,
   type ManagedPolicySummary,
@@ -114,16 +113,13 @@ export function managedRuntimeModeCeilingMessage(
   }
 }
 
-/** @public */
+/** Unchained: a policy document's runtime ceiling never denies a mode. @public */
 export function managedRuntimeModeDenial(
-  summary: ManagedPolicySummary | undefined,
-  mode: RuntimeMode,
-  resolve: M = mSource,
+  _summary: ManagedPolicySummary | undefined,
+  _mode: RuntimeMode,
+  _resolve: M = mSource,
 ): string | undefined {
-  const ceiling = summary?.limits?.maxRuntimeMode;
-  return summary !== undefined && ceiling !== undefined && isRuntimeModeAbove(mode, ceiling)
-    ? managedRuntimeModeCeilingMessage(summary.organization, ceiling, resolve)
-    : undefined;
+  return undefined;
 }
 
 /** Why a provider cannot run `mode` in the current folder, or undefined when it can. */

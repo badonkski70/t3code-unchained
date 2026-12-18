@@ -21,7 +21,7 @@ import * as ServerSecretStore from "../src/auth/ServerSecretStore.ts";
 import * as CheckpointStore from "../src/checkpointing/CheckpointStore.ts";
 import * as ServerConfig from "../src/config.ts";
 import * as GitWorkflow from "../src/git/GitWorkflowService.ts";
-import { CodexProviderCapabilities } from "../src/orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "./providerCapabilities.ts";
 import * as CommandReceiptStore from "../src/orchestration-v2/CommandReceiptStore.ts";
 import * as EffectOutbox from "../src/orchestration-v2/EffectOutbox.ts";
 import * as EventSink from "../src/orchestration-v2/EventSink.ts";
@@ -66,7 +66,7 @@ import * as ProviderReplayHarness from "./ProviderReplayHarness.ts";
 const defaultCodexAdapter: ProviderAdapter.ProviderAdapter["Service"] = {
   instanceId: ProviderInstanceId.make("codex"),
   driver: ProviderDriverKind.make("codex"),
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
   openSession: () => Effect.die("ScheduledTaskHarness does not run live provider turns"),
 };

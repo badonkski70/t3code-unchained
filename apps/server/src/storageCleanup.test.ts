@@ -59,7 +59,7 @@ import {
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import { storageCleanupPullRequestMerged, storageCleanupThreadIdle } from "./storageCleanup.ts";
-import { CodexProviderCapabilities } from "./orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../testkit/providerCapabilities.ts";
 
 const NOW_MS = Date.parse("2026-06-10T12:00:00.000Z");
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -489,7 +489,7 @@ const cleanupFixture = (
                           status: "ready",
                           cwd: openSessionCwd,
                           model: null,
-                          capabilities: CodexProviderCapabilities,
+                          capabilities: TestProviderCapabilities,
                           createdAt: "2026-06-01T12:00:00.000Z",
                           updatedAt: "2026-06-01T12:00:00.000Z",
                           lastError: null,
@@ -2484,7 +2484,7 @@ describe("deleted thread worktrees", () => {
           status: "stopped",
           cwd,
           model: null,
-          capabilities: CodexProviderCapabilities,
+          capabilities: TestProviderCapabilities,
           createdAt: at(-DAY_MS),
           updatedAt: at(0),
           lastError: null,
@@ -3141,7 +3141,7 @@ describe("storage cleanup reports and local file policies", () => {
             status: "error",
             cwd: wslRoot,
             model: null,
-            capabilities: CodexProviderCapabilities,
+            capabilities: TestProviderCapabilities,
             createdAt: timestamp,
             updatedAt: timestamp,
             lastError: null,

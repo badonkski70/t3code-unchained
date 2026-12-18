@@ -6019,9 +6019,6 @@
   "55f0ea2207e185b2": "Octopus",
   "cef63eba7dc7839b": "Seedling",
   "cac09e9841b2fb51": "Plan preview unavailable.",
-  "16a8f79402aa42c5": "ChatGPT sign-in couldn't finish",
-  "c1301f048c3acc87": "The environment it was for isn't available on this device.",
-  "6e4e458bf87aab2f": "Return to the provider and try again.",
   "6201064c845571c1": "Reconnect to the environment and try again.",
   "973ddef4f49f2163": "Device",
   "8d7d4c2cb1e435e6": ["Retrying provider (", ["progress"], ")"],
@@ -8261,7 +8258,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8270,7 +8271,11 @@
           [
             "term",
             "select",
-            { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "change requests",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -12793,9 +12798,6 @@
   "bf753d700be48474": "The code expired.",
   "1b5edbe56e62bc2c": "Open poke.com/integrations/new.",
   "e9c8f29623ca868e": "Paste the URL and add the integration.",
-  "bf3820a32b27b806": "In Claude, open Customize, then Connectors.",
-  "1c4f80ecded69e28": "Choose Add custom connector and paste the URL.",
-  "da6544f1b2a5ff37": "The Free plan allows one custom connector.",
   "3e471b43f85cfdd0": "Open chatgpt.com/plugins on the web, then + and Add custom MCP server.",
   "70ede01e8b33908a": "Paste the URL. Choose OAuth.",
   "1584ac6104a32261": "Create it as a plugin, then install it.",
@@ -13403,7 +13405,17 @@
   "ec4bf0bce12d6b9c": "Linking...",
   "3e42814d5a07cf27": "Link",
   "2fa87a620c5db1e0": "Link pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " wants to merge into ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wants to merge into ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Could not save maintainer access",
   "0132728080519974": [
     "Failed to copy ",
@@ -15076,7 +15088,14 @@
   "90084d8fffa782d8": "Linked by you",
   "d7ed527e069220cf": "Created from this thread",
   "8f6d43742110dd63": "Linked by the agent",
-  "a3d03da7c8b9912e": ["linked", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "linked",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Found in the stack",
   "edd5611a96a67013": "Dismissed",
   "3d6039f3e56f6448": "Waiting for host state",
@@ -15108,10 +15127,24 @@
   "5f029a6440de2840": "Linked items unavailable",
   "f4c3f09d10b451b3": "The thread's environment is not available.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " linked"], "other": [["count"], " linked"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " linked"],
+        "other": [["count"], " linked"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " open"], "other": [["count"], " open"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " open"],
+        "other": [["count"], " open"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Watching: the agent wakes when checks finish, someone comments, or the branch conflicts",
   "15a560968264b0ed": "Open",
@@ -15493,16 +15526,6 @@
   "357990deea2bcf58": "Agent providers",
   "615119bd425385a3": "Configure non-secret routing. Headers are write-only.",
   "ab5a2a5731282a75": "Disable",
-  "6a2ffa44596f88ca": "Personal",
-  "ec1861cb511607a6": "Add ChatGPT account",
-  "2586a4f199e1b2ab": "Each account has its own Codex instance and sign-in. Choose the other account on the sign-in page.",
-  "0708395b968a9c69": "Codex runtime",
-  "67aa733858141cde": "Preparing managed setup.",
-  "9c239cd8bbce4799": "Account name",
-  "e15b371d6fbeeadd": "Shown in the provider list and model picker.",
-  "47ccc853f0820a36": "e.g. Personal or Work",
-  "512373bedfc9726f": "Adding account…",
-  "dcd0fc3afe1b15d5": "Finish later",
   "05c20e07375e8110": "Route added",
   "ecf6d25bd856417f": "Environment connected",
   "3b10ff2dab001152": [["environment"], " can now be reached over SSH ", ["host"], "."],
@@ -15572,7 +15595,6 @@
   "92dc35c84197a455": "Accent color",
   "a32bedfa7112003e": "Optional marker shown in the picker.",
   "a48b34d1adb829b6": "Adding...",
-  "2d83ef9a9653d5cc": "Sign in to Codex",
   "90678cefd1e1704a": "Continue to sign-in",
   "8e7ed4a9fd24edb6": "Add instance",
   "7d7b55d8d56519b0": [
@@ -15583,7 +15605,6 @@
     },
     "."
   ],
-  "ad7e13b5449c0e58": "Connect a ChatGPT account instead",
   "87885e38700e366f": "Or choose from ACP Registry",
   "2b69552f9e747c4e": "Search registry",
   "9588289bb956e0d6": "Docs",
@@ -15591,7 +15612,6 @@
   "e628a0c1626b11b1": "Instance ID",
   "dc87902396b8ade4": "Letters, digits, '-', or '_'.",
   "251dfec07b7c3612": "This driver has no required configuration. You can add the instance now.",
-  "08fe32f007e788f1": "Configure manually",
   "bc6f486ec0d07be1": "Bearer token (optional)",
   "31effb8eda96d61c": "Management key",
   "3c5d56cf95f2d856": "Defaults to the hub's host name",
@@ -15799,7 +15819,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -16148,71 +16177,16 @@
     }
   ],
   "a875ca0320fde4a2": "ChatGPT account",
-  "96e0b0d8c9ffbc58": "Preparing sign-in.",
-  "94906bc2c1703d86": "Codex setup failed. Try again.",
-  "e063e74c0a8849b2": "ChatGPT sign-in could not finish. Try again.",
-  "8c93ad0dee246874": "ChatGPT sign-in on the primary environment was interrupted. Try again.",
-  "b249c84b9e937927": "Could not finish sign-in on this computer. Try again.",
   "f2acf239c3e064d4": ["Downloading ", ["downloaded"], " MB."],
-  "370ab0d10ab2b0a8": ["Downloading ", ["downloaded"], " of ", ["total"], " MB."],
-  "73e395d4cb08ad28": "Installing Codex.",
-  "2d911c334e9f2a0d": "Checking Codex.",
-  "cbbe7293960a5d6f": ["Using your installed Codex · v", ["version"], "."],
-  "8ab39dcbb580141d": ["Managed by T3 Code · v", ["version"], "."],
-  "ce84e0c74d921247": "Using your installed Codex.",
-  "971ac9e4c3a1fbad": "Managed by T3 Code.",
-  "76b43259ce12e1d7": "T3 Code downloads and manages Codex for you.",
-  "66f98835467ce801": "Finishing sign-in...",
-  "222f13f4adfb81ed": ["Continue as ", ["email"], " on OpenAI."],
   "ba40572040ee5f0f": "Finish signing in in your browser.",
   "ed66a38561f3551f": "Toggle account email visibility",
   "b7dfcbdfda54b4e4": "Click to reveal email",
   "7d0ec1fcdf687fe3": "Click to hide email",
-  "41fced39ff944767": "Signed in with ChatGPT.",
-  "fad27a16da82f2b0": "Use your ChatGPT subscription.",
   "d5f214a66343da58": "Retry connection",
-  "26aca7d6598f91f2": "Open ChatGPT sign-in",
-  "667cfc8bcb7590ba": "Open sign-in page",
-  "1fc22d9ddebdebbc": "Signing in...",
-  "4013359d1e4b68ef": "ChatGPT sign-in redirect URL",
-  "7199856a5d1f82f9": "Paste the URL from the sign-in tab",
-  "28b88ea0d7fa181a": "Having trouble signing in?",
-  "9556324c52e143d4": "Codex setup",
-  "e9f0097131f9f67a": "Setting up...",
-  "06356117a40f80ea": "Reconnect account",
-  "564d9e9e3de4ea8d": "Could not read Codex setup status. Reconnect and try again.",
   "9a12ec418f919ea5": "Binary path",
-  "1e1898a41b16669f": "Selected by T3 Code.",
-  "5154ad8f04662671": "Codex binary path",
-  "3dade534f028d632": "Could not read runtime path",
   "9fe8ab688d5a67b8": "CODEX_HOME path",
-  "4992466c2c61f2c6": "Shared Codex config, sessions, and state.",
-  "cf362bc1264f9954": "Codex home path",
-  "8ab5d91052fe32ad": "Unavailable",
   "1f4893a50a931882": "Shadow home path",
-  "2974e73ecd67808c": "Account-specific home sharing the Codex state above.",
-  "35bde43752e9bb65": "This instance uses the shared Codex home directly.",
-  "d384ffb94a5cd878": "Codex shadow home path",
-  "9f8126f4ba0d14c7": "Not used",
-  "cf752b8679a723c4": "Complete sign-in in your browser.",
-  "2c2643bd8741ad26": [
-    "Signed in as",
-    " ",
-    {
-      "t": "RedactedSensitiveText",
-      "i": 1
-    },
-    "."
-  ],
-  "631ca7968ee42f73": "If sign-in doesn't return to T3 Code, paste the URL from the final localhost page.",
   "90f46dbf8782cfde": "Connect",
-  "2c2103f711ffceb5": "Try sign-in in your browser",
-  "f2400365e53495c3": "Other ways to connect",
-  "90ad13e5c4703e22": "Use T3 desktop for automatic return",
-  "ee07cdc25d1562d0": "Update Codex",
-  "c4e68ca143d1cb28": "Change account",
-  "d356add77d113720": "Disconnect",
-  "ad6392ce4488c5dc": "Use existing CLI",
   "a7c971fa72a5be93": "T3 Connect devices",
   "9cadf972da80c2d7": ["Revoke ", ["name"], "?"],
   "495adccdce09ec07": "Could not revoke the device",
@@ -23372,8 +23346,23 @@
   "a0a40e4f3b7652dd": [["label"], " entries"],
   "6bfbb7478e35f0f6": "dictionary",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" ", "via", " ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " ",
+        "via",
+        " ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "215ec8bfe5df602c": "Still inserting skill instructions into this message.",

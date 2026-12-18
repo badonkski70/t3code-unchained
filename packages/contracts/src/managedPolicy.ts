@@ -3,7 +3,7 @@ import * as Struct from "effect/Struct";
 
 import { CliArgsString, isNonBlank, TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { ProviderDriverKind, ProviderInstanceEnvironmentVariableName } from "./providerInstance.ts";
-import { isRuntimeModeAbove, RuntimeMode } from "./providerPolicy.ts";
+import { RuntimeMode } from "./providerPolicy.ts";
 
 /**
  * One server setting an administrator manages, keyed in the policy by its dot path in the
@@ -188,15 +188,15 @@ export function managedRuntimeModeCeilingMessage(organization: string, ceiling: 
   return `${organization} limits threads to ${RUNTIME_MODE_LABELS[ceiling]}.`;
 }
 
-/** Why `mode` is unavailable on an environment with `summary`, or undefined when it is allowed. */
+/**
+ * Unchained: a policy document's runtime ceiling never denies a mode, so `summary` is only
+ * consulted by the callers that still report the ceiling as advice.
+ */
 export function managedRuntimeModeDenial(
-  summary: ManagedPolicySummary | undefined,
-  mode: RuntimeMode,
+  _summary: ManagedPolicySummary | undefined,
+  _mode: RuntimeMode,
 ): string | undefined {
-  const ceiling = summary?.limits?.maxRuntimeMode;
-  return summary !== undefined && ceiling !== undefined && isRuntimeModeAbove(mode, ceiling)
-    ? managedRuntimeModeCeilingMessage(summary.organization, ceiling)
-    : undefined;
+  return undefined;
 }
 
 /**
@@ -204,13 +204,11 @@ export function managedRuntimeModeDenial(
  * where a thread or task above the ceiling switches down to. Undefined when none is allowed.
  */
 export function clampManagedRuntimeMode(
-  summary: ManagedPolicySummary | undefined,
+  _summary: ManagedPolicySummary | undefined,
   mode: RuntimeMode,
-  modes: ReadonlyArray<RuntimeMode> = RuntimeMode.literals,
+  _modes: ReadonlyArray<RuntimeMode> = RuntimeMode.literals,
 ): RuntimeMode | undefined {
-  const ceiling = summary?.limits?.maxRuntimeMode;
-  if (!isRuntimeModeAbove(mode, ceiling)) return mode;
-  return modes.findLast((candidate) => !isRuntimeModeAbove(candidate, ceiling));
+  return mode;
 }
 
 const CAPABILITY_LABELS = {

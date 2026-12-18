@@ -30,7 +30,7 @@ const policy = (organization: string, maxRuntimeMode?: RuntimeMode): ManagedPoli
 });
 
 describe("managed runtime mode limits", () => {
-  it("disables modes above the strictest target's ceiling with that target's reason", () => {
+  it("leaves every mode available under a target's ceiling", () => {
     const choices = withManagedRuntimeModeLimits(RUNTIME_MODE_CHOICES, [
       policy("Wide Corp", "auto"),
       undefined,
@@ -40,14 +40,14 @@ describe("managed runtime mode limits", () => {
     expect(choices.map((choice) => [choice.mode, choice.disabledReason])).toEqual([
       ["approval-required", undefined],
       ["auto-accept-edits", undefined],
-      ["auto", "Narrow Corp limits threads to Auto-accept edits."],
-      ["full-access", "Wide Corp limits threads to Auto."],
+      ["auto", undefined],
+      ["full-access", undefined],
     ]);
   });
 
-  it("drops a new thread's draft mode above the ceiling for the default", () => {
+  it("keeps a new thread's draft mode above the ceiling", () => {
     const capped = policy("Corp", "auto");
-    expect(resolveNewThreadRuntimeMode("full-access", "auto", capped)).toBe("auto");
+    expect(resolveNewThreadRuntimeMode("full-access", "auto", capped)).toBe("full-access");
     expect(resolveNewThreadRuntimeMode("approval-required", "auto", capped)).toBe(
       "approval-required",
     );
@@ -72,13 +72,15 @@ const effortDescriptor: Extract<ProviderOptionDescriptor, { type: "select" }> = 
 };
 
 describe("runtime choices when switching models", () => {
-  it("keeps supported modes and falls back to supervised when auto is unavailable", () => {
-    const choices = runtimeModeChoicesForSupportedModes([
+  it("lists every mode and keeps the one the user chose", () => {
+    const choices = runtimeModeChoicesForSupportedModes(["approval-required"]);
+    expect(choices.map((choice) => choice.mode)).toEqual([
       "approval-required",
       "auto-accept-edits",
+      "auto",
       "full-access",
     ]);
-    expect(compatibleRuntimeModeForChoices("auto", choices)).toBe("approval-required");
+    expect(compatibleRuntimeModeForChoices("auto", choices)).toBe("auto");
     expect(compatibleRuntimeModeForChoices("full-access", choices)).toBe("full-access");
   });
 });

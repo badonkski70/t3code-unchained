@@ -1,5 +1,4 @@
 import chatgptLogo from "./logos/chatgpt.png";
-import claudeLogo from "./logos/claude.png";
 import geminiLogo from "./logos/gemini.png";
 import grokBotLogo from "./logos/grokbot.png";
 import hermesLogo from "./logos/hermes.png";
@@ -58,22 +57,6 @@ export const MCP_APPS: readonly McpApp[] = [
     },
     steps: [msg("Open poke.com/integrations/new."), msg("Paste the URL and add the integration.")],
     docs: "https://poke.com/docs/mcp-servers",
-  },
-  {
-    id: "claude",
-    name: "Claude",
-    logo: claudeLogo,
-    handoff: {
-      kind: "open",
-      link: (url) =>
-        `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=T3%20Code&connectorUrl=${encoded(url)}`,
-    },
-    steps: [
-      msg("In Claude, open Customize, then Connectors."),
-      msg("Choose Add custom connector and paste the URL."),
-      msg("The Free plan allows one custom connector."),
-    ],
-    docs: "https://claude.com/docs/connectors/building/directory-vs-custom",
   },
   {
     id: "chatgpt",

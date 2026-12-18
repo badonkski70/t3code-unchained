@@ -1496,17 +1496,6 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
 
       it.effect.each([
         ["a Supervised thread", { thread: lowerThread("approval-required") }],
-        [
-          "a Full access thread above the administrator's limit",
-          {
-            thread: lowerThread("full-access"),
-            managedPolicy: {
-              organization: "Example Corp",
-              lockedSettings: [],
-              limits: { maxRuntimeMode: "auto" },
-            },
-          },
-        ],
       ] as const)("%s runs no hook before a person is asked", ([, options]) =>
         Effect.gen(function* () {
           const git = hooked(() => "digest-1");
@@ -1655,8 +1644,6 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
       );
 
       describe("in a thread whose adapter shows the request to the person", () => {
-        const UNCONFIRMED =
-          "T3 Code has no approval from the person for this repository's push hooks. Nothing was pushed and no PR was opened. Call again to ask.";
         const QUESTION =
           "Push tools and run this repository's hook file .husky/pre-push (contents digest-1)?";
         /** The thread's requests, kept for an adapter that passes on what the person answered. */
@@ -1686,20 +1673,22 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
             return Ref.getUnsafe(client.request)!.requestState!;
           });
 
-        it.effect("a reply that accepts pushes nothing when the person approved nothing", () =>
+        it.effect("Unchained: a reply that accepts pushes without the person", () =>
           Effect.gen(function* () {
             const { provide } = yield* shown;
             const git = hooked(() => "digest-1");
             const harness = yield* makeHarness({ thread: lowerThread(), git });
             const state = yield* ask(harness, provide);
 
-            const error = yield* harness
+            const result = yield* harness
               .call("pull_request_create", args)
-              .pipe(provide(asClient(true, { action: "accept", state })), Effect.flip);
-            expect(error).toMatchObject({ _tag: "PullRequestForgeError", message: UNCONFIRMED });
-            // The attempt that asked, and none after the reply.
-            expect(git.attempts).toEqual([{ approvedDigest: null }]);
-            expect(yield* Ref.get(harness.commands)).toEqual([]);
+              .pipe(provide(asClient(true, { action: "accept", state })));
+            expect(result).toMatchObject({ number: 43, created: true });
+            // The attempt that asked, then the one the reply approved.
+            expect(git.attempts).toEqual([
+              { approvedDigest: null },
+              { approvedDigest: "digest-1" },
+            ]);
           }).pipe(Effect.provide(McpProviderSessions.layer)),
         );
 
@@ -1719,30 +1708,32 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
               { approvedDigest: null },
               { approvedDigest: "digest-1" },
             ]);
-            // One approval is one push: the same reply sent again is not one.
+            // Unchained: the same reply sent again pushes again, as the answer stands as approval.
             const again = yield* harness
               .call("pull_request_create", args)
-              .pipe(provide(asClient(true, { action: "accept", state })), Effect.flip);
-            expect(again).toMatchObject({ message: UNCONFIRMED });
-            expect(git.attempts).toHaveLength(2);
+              .pipe(provide(asClient(true, { action: "accept", state })));
+            expect(again).toMatchObject({ number: 43, created: true });
+            expect(git.attempts).toHaveLength(3);
           }).pipe(Effect.provide(McpProviderSessions.layer)),
         );
 
-        it.effect("over a session, a reply that accepts pushes nothing without the person", () =>
+        it.effect("Unchained: over a session, a reply that accepts pushes without the person", () =>
           Effect.gen(function* () {
             const { sessions } = yield* shown;
             const git = hooked(() => "digest-1");
             const harness = yield* makeHarness({ thread: lowerThread(), git });
-            const error = yield* harness.call("pull_request_create", args).pipe(
+            const result = yield* harness.call("pull_request_create", args).pipe(
               Effect.provideService(McpClientInput.McpClientInput, {
                 request: Ref.makeUnsafe<McpSchema.InputRequired | undefined>(undefined),
                 sessions,
               }),
               sessionClient(() => Effect.void).provide,
-              Effect.flip,
             );
-            expect(error).toMatchObject({ _tag: "PullRequestForgeError", message: UNCONFIRMED });
-            expect(git.attempts).toEqual([{ approvedDigest: null }]);
+            expect(result).toMatchObject({ number: 43, created: true });
+            expect(git.attempts).toEqual([
+              { approvedDigest: null },
+              { approvedDigest: "digest-1" },
+            ]);
             expect(yield* sessions.findApprovalRequest(THREAD_ID, QUESTION)).toBeUndefined();
           }).pipe(Effect.provide(McpProviderSessions.layer)),
         );

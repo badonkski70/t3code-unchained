@@ -124,7 +124,7 @@ import * as SecretResolver from "./secrets/SecretResolver.ts";
 import { USAGE_LIMITS_COMMAND } from "@t3tools/shared/usageLimits";
 import * as ServerSettings from "./serverSettings.ts";
 
-import { CodexProviderCapabilities } from "./orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../testkit/providerCapabilities.ts";
 import * as CommandOutputHub from "./orchestration-v2/CommandOutputHub.ts";
 import * as ThreadManagement from "./orchestration-v2/ThreadManagementService.ts";
 import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
@@ -344,7 +344,7 @@ const makeTestProviderInstance = (overrides: Partial<ProviderInstance> = {}): Pr
     orchestrationAdapter: {
       instanceId,
       driver: driverKind,
-      getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+      getCapabilities: () => Effect.succeed(TestProviderCapabilities),
       planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
       openSession: () => Effect.die("openSession is not exercised by ws tests"),
     },

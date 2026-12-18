@@ -6092,9 +6092,6 @@
   "55f0ea2207e185b2": "Bläckfisk",
   "cef63eba7dc7839b": "Grodd",
   "cac09e9841b2fb51": "Förhandsvisning av planen är inte tillgänglig.",
-  "16a8f79402aa42c5": "ChatGPT-inloggningen kunde inte slutföras",
-  "c1301f048c3acc87": "Miljön den var avsedd för är inte tillgänglig på den här enheten.",
-  "6e4e458bf87aab2f": "Gå tillbaka till leverantören och försök igen.",
   "6201064c845571c1": "Återanslut till miljön och försök igen.",
   "973ddef4f49f2163": "Enhet",
   "8d7d4c2cb1e435e6": ["Försöker igen med leverantören (", ["progress"], ")"],
@@ -8338,7 +8335,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8347,7 +8348,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -12944,9 +12949,6 @@
   "bf753d700be48474": "Koden har gått ut.",
   "1b5edbe56e62bc2c": "Öppna poke.com/integrations/new.",
   "e9c8f29623ca868e": "Klistra in URL:en och lägg till integrationen.",
-  "bf3820a32b27b806": "Öppna Customize och sedan Connectors i Claude.",
-  "1c4f80ecded69e28": "Välj Add custom connector och klistra in URL:en.",
-  "da6544f1b2a5ff37": "Gratisabonnemanget tillåter en anpassad anslutning.",
   "3e471b43f85cfdd0": "Öppna chatgpt.com/plugins på webben och sedan + och Add custom MCP server.",
   "70ede01e8b33908a": "Klistra in URL:en. Välj OAuth.",
   "1584ac6104a32261": "Skapa den som ett plugin och installera det sedan.",
@@ -13550,7 +13552,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15201,7 +15213,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15233,10 +15252,24 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15609,16 +15642,6 @@
   "357990deea2bcf58": "Agentleverantörer",
   "615119bd425385a3": "Konfigurera routning som inte är hemlig. Headers är endast för skrivning.",
   "ab5a2a5731282a75": "Inaktivera",
-  "6a2ffa44596f88ca": "Personligt",
-  "ec1861cb511607a6": "Lägg till ChatGPT-konto",
-  "2586a4f199e1b2ab": "Varje konto har sin egen Codex-instans och inloggning. Välj det andra kontot på inloggningssidan.",
-  "0708395b968a9c69": "Codex-körmiljö",
-  "67aa733858141cde": "Förbereder hanterad konfiguration.",
-  "9c239cd8bbce4799": "Kontonamn",
-  "e15b371d6fbeeadd": "Visas i leverantörslistan och modellväljaren.",
-  "47ccc853f0820a36": "t.ex. Personligt eller Jobb",
-  "512373bedfc9726f": "Lägger till konto…",
-  "dcd0fc3afe1b15d5": "Slutför senare",
   "05c20e07375e8110": "Rutten lades till",
   "ecf6d25bd856417f": "Miljön ansluten",
   "3b10ff2dab001152": [["environment"], " kan nu nås via SSH ", ["host"], "."],
@@ -15688,7 +15711,6 @@
   "92dc35c84197a455": "Accentfärg",
   "a32bedfa7112003e": "Valfri markering som visas i väljaren.",
   "a48b34d1adb829b6": "Lägger till...",
-  "2d83ef9a9653d5cc": "Logga in på Codex",
   "90678cefd1e1704a": "Fortsätt till inloggning",
   "8e7ed4a9fd24edb6": "Lägg till instans",
   "7d7b55d8d56519b0": [
@@ -15699,7 +15721,6 @@
     },
     "."
   ],
-  "ad7e13b5449c0e58": "Anslut ett ChatGPT-konto i stället",
   "87885e38700e366f": "Eller välj från ACP Registry",
   "2b69552f9e747c4e": "Sök i registret",
   "9588289bb956e0d6": "Dokumentation",
@@ -15707,7 +15728,6 @@
   "e628a0c1626b11b1": "Instans-ID",
   "dc87902396b8ade4": "Bokstäver, siffror, '-' eller '_'.",
   "251dfec07b7c3612": "Den här drivrutinen har ingen obligatorisk konfiguration. Du kan lägga till instansen nu.",
-  "08fe32f007e788f1": "Konfigurera manuellt",
   "bc6f486ec0d07be1": "Bearer-token (valfritt)",
   "31effb8eda96d61c": "Hanteringsnyckel",
   "3c5d56cf95f2d856": "Standard är hubbens värdnamn",
@@ -15915,7 +15935,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -16263,71 +16292,16 @@
     }
   ],
   "a875ca0320fde4a2": "ChatGPT-konto",
-  "96e0b0d8c9ffbc58": "Förbereder inloggning.",
-  "94906bc2c1703d86": "Konfigurationen av Codex misslyckades. Försök igen.",
-  "e063e74c0a8849b2": "ChatGPT-inloggningen kunde inte slutföras. Försök igen.",
-  "8c93ad0dee246874": "ChatGPT-inloggningen i den primära miljön avbröts. Försök igen.",
-  "b249c84b9e937927": "Kunde inte slutföra inloggningen på den här datorn. Försök igen.",
   "f2acf239c3e064d4": ["Laddar ned ", ["downloaded"], " MB."],
-  "370ab0d10ab2b0a8": ["Laddar ned ", ["downloaded"], " av ", ["total"], " MB."],
-  "73e395d4cb08ad28": "Installerar Codex.",
-  "2d911c334e9f2a0d": "Kontrollerar Codex.",
-  "cbbe7293960a5d6f": ["Använder ditt installerade Codex · v", ["version"], "."],
-  "8ab39dcbb580141d": ["Hanteras av T3 Code · v", ["version"], "."],
-  "ce84e0c74d921247": "Använder ditt installerade Codex.",
-  "971ac9e4c3a1fbad": "Hanteras av T3 Code.",
-  "76b43259ce12e1d7": "T3 Code laddar ned och hanterar Codex åt dig.",
-  "66f98835467ce801": "Slutför inloggningen...",
-  "222f13f4adfb81ed": ["Fortsätt som ", ["email"], " hos OpenAI."],
   "ba40572040ee5f0f": "Slutför inloggningen i webbläsaren.",
   "ed66a38561f3551f": "Växla synlighet för kontots e-postadress",
   "b7dfcbdfda54b4e4": "Klicka för att visa e-postadressen",
   "7d0ec1fcdf687fe3": "Klicka för att dölja e-postadressen",
-  "41fced39ff944767": "Inloggad med ChatGPT.",
-  "fad27a16da82f2b0": "Använd ditt ChatGPT-abonnemang.",
   "d5f214a66343da58": "Försök ansluta igen",
-  "26aca7d6598f91f2": "Öppna ChatGPT-inloggning",
-  "667cfc8bcb7590ba": "Öppna inloggningssidan",
-  "1fc22d9ddebdebbc": "Loggar in...",
-  "4013359d1e4b68ef": "Omdirigerings-URL för ChatGPT-inloggning",
-  "7199856a5d1f82f9": "Klistra in URL:en från inloggningsfliken",
-  "28b88ea0d7fa181a": "Problem med att logga in?",
-  "9556324c52e143d4": "Codex-konfiguration",
-  "e9f0097131f9f67a": "Konfigurerar...",
-  "06356117a40f80ea": "Återanslut konto",
-  "564d9e9e3de4ea8d": "Kunde inte läsa konfigurationsstatusen för Codex. Återanslut och försök igen.",
   "9a12ec418f919ea5": "Sökväg till binärfil",
-  "1e1898a41b16669f": "Vald av T3 Code.",
-  "5154ad8f04662671": "Sökväg till Codex-binärfilen",
-  "3dade534f028d632": "Kunde inte läsa sökvägen till körmiljön",
   "9fe8ab688d5a67b8": "CODEX_HOME-sökväg",
-  "4992466c2c61f2c6": "Delad Codex-konfiguration, sessioner och tillstånd.",
-  "cf362bc1264f9954": "Sökväg till Codex hemkatalog",
-  "8ab5d91052fe32ad": "Inte tillgänglig",
   "1f4893a50a931882": "Sökväg till skuggkatalog",
-  "2974e73ecd67808c": "Kontospecifik hemkatalog som delar Codex-tillståndet ovan.",
-  "35bde43752e9bb65": "Den här instansen använder den delade Codex-hemkatalogen direkt.",
-  "d384ffb94a5cd878": "Sökväg till Codex skuggkatalog",
-  "9f8126f4ba0d14c7": "Används inte",
-  "cf752b8679a723c4": "Slutför inloggningen i webbläsaren.",
-  "2c2643bd8741ad26": [
-    "Inloggad som",
-    " ",
-    {
-      "t": "RedactedSensitiveText",
-      "i": 1
-    },
-    "."
-  ],
-  "631ca7968ee42f73": "Om inloggningen inte återvänder till T3 Code, klistra in URL:en från den sista localhost-sidan.",
   "90f46dbf8782cfde": "Anslut",
-  "2c2103f711ffceb5": "Prova att logga in i webbläsaren",
-  "f2400365e53495c3": "Andra sätt att ansluta",
-  "90ad13e5c4703e22": "Använd T3-skrivbordsappen för automatisk återgång",
-  "ee07cdc25d1562d0": "Uppdatera Codex",
-  "c4e68ca143d1cb28": "Byt konto",
-  "d356add77d113720": "Koppla från",
-  "ad6392ce4488c5dc": "Använd befintligt CLI",
   "a7c971fa72a5be93": "T3 Connect-enheter",
   "9cadf972da80c2d7": ["Återkalla ", ["name"], "?"],
   "495adccdce09ec07": "Kunde inte återkalla enheten",
@@ -23513,8 +23487,21 @@
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "215ec8bfe5df602c": "Infogar fortfarande färdighetens instruktioner i det här meddelandet.",

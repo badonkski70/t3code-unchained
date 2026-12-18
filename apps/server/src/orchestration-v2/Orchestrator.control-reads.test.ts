@@ -47,7 +47,7 @@ import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
-import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 
 declare module "node:sqlite" {
   interface StatementSync {
@@ -61,7 +61,7 @@ const modelSelection = { instanceId, model: "gpt-5.1-codex" };
 const adapter = {
   instanceId,
   driver: ProviderDriverKind.make("codex"),
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
   openSession: () => Effect.die("No provider process needed for metadata controls"),
 } as ProviderAdapter.ProviderAdapter["Service"];
@@ -134,7 +134,7 @@ it.effect.each(
         status: "ready",
         cwd: "/repo",
         model: modelSelection.model,
-        capabilities: CodexProviderCapabilities,
+        capabilities: TestProviderCapabilities,
         createdAt: now,
         updatedAt: now,
         lastError: null,
@@ -314,7 +314,7 @@ it.effect(
           status: "ready",
           cwd: "/repo",
           model: modelSelection.model,
-          capabilities: CodexProviderCapabilities,
+          capabilities: TestProviderCapabilities,
           createdAt: now,
           updatedAt: now,
           lastError: null,
@@ -488,7 +488,7 @@ it.effect("a change to a thread's tool overrides waits for its work and replaces
         status: "ready",
         cwd: "/repo",
         model: modelSelection.model,
-        capabilities: CodexProviderCapabilities,
+        capabilities: TestProviderCapabilities,
         createdAt: now,
         updatedAt: now,
         lastError: null,
@@ -768,7 +768,7 @@ it.effect(
           status: "ready",
           cwd: "/repo",
           model: "gpt-6",
-          capabilities: CodexProviderCapabilities,
+          capabilities: TestProviderCapabilities,
           createdAt: now,
           updatedAt: now,
           lastError: null,
@@ -2810,7 +2810,7 @@ it.effect(
           status: "ready",
           cwd: "/repo",
           model: modelSelection.model,
-          capabilities: CodexProviderCapabilities,
+          capabilities: TestProviderCapabilities,
           createdAt: now,
           updatedAt: now,
           lastError: null,
@@ -3001,7 +3001,7 @@ it.effect("refuses a live question answer keyed by an unknown question id", () =
         status: "ready",
         cwd: "/repo",
         model: modelSelection.model,
-        capabilities: CodexProviderCapabilities,
+        capabilities: TestProviderCapabilities,
         createdAt: now,
         updatedAt: now,
         lastError: null,
@@ -3136,7 +3136,7 @@ it.effect("keeps a live question's answer after the provider reports it resolved
         status: "ready",
         cwd: "/repo",
         model: modelSelection.model,
-        capabilities: CodexProviderCapabilities,
+        capabilities: TestProviderCapabilities,
         createdAt: now,
         updatedAt: now,
         lastError: null,

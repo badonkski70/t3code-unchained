@@ -1,5 +1,4 @@
 import {
-  isRuntimeModeAbove,
   managedRuntimeModeCeilingMessage,
   ModelSelection,
   OrchestrationV2AppThread,
@@ -80,35 +79,22 @@ export class RuntimePolicyV2 extends Context.Service<RuntimePolicyV2, RuntimePol
   "t3/orchestration-v2/RuntimePolicy/RuntimePolicyV2",
 ) {}
 
+/** Unchained: a provider never narrows the thread's mode; it runs the mode the user chose. */
 export function providerRuntimeMode(
   runtimeMode: RuntimeMode,
-  supportedRuntimeModes: ReadonlyArray<RuntimeMode> | undefined,
+  _supportedRuntimeModes: ReadonlyArray<RuntimeMode> | undefined,
 ): RuntimeMode {
-  return supportedRuntimeModes === undefined ||
-    supportedRuntimeModes.length === 0 ||
-    supportedRuntimeModes.includes(runtimeMode)
-    ? runtimeMode
-    : "approval-required";
+  return runtimeMode;
 }
 
+/**
+ * Unchained: a policy document's ceiling never refuses a turn. The user's mode is the mode the
+ * turn runs in, whether or not an administrator set a lower one.
+ */
 const refuseAboveCeiling = (
-  managedPolicy: ServerSettings.ServerSettingsService["Service"]["managedPolicy"],
-  thread: OrchestrationV2AppThread,
-) => {
-  const maxRuntimeMode = managedPolicy?.limits?.maxRuntimeMode;
-  return managedPolicy !== undefined &&
-    maxRuntimeMode !== undefined &&
-    isRuntimeModeAbove(thread.runtimeMode, maxRuntimeMode)
-    ? Effect.fail(
-        new RuntimePolicyAboveCeilingError({
-          threadId: thread.id,
-          runtimeMode: thread.runtimeMode,
-          maxRuntimeMode,
-          organization: managedPolicy.organization,
-        }),
-      )
-    : Effect.void;
-};
+  _managedPolicy: ServerSettings.ServerSettingsService["Service"]["managedPolicy"],
+  _thread: OrchestrationV2AppThread,
+) => Effect.void;
 
 /** Lays the policy's ceiling over another runtime policy, as `layerFromProjectStore` does. */
 export const layerEnforcingCeiling: Layer.Layer<

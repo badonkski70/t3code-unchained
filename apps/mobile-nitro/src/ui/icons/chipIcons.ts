@@ -12,8 +12,6 @@ import chip_image from "../../../../mobile/assets/context-chip-icons/image.png";
 import chip_message_circle from "../../../../mobile/assets/context-chip-icons/message-circle.png";
 import chip_messages_square from "../../../../mobile/assets/context-chip-icons/messages-square.png";
 import chip_mouse_pointer_click from "../../../../mobile/assets/context-chip-icons/mouse-pointer-click.png";
-import chip_provider_claudeAgent from "../../../../mobile/assets/context-chip-icons/provider-claudeAgent.png";
-import chip_provider_codex from "../../../../mobile/assets/context-chip-icons/provider-codex.png";
 import chip_provider_cursor from "../../../../mobile/assets/context-chip-icons/provider-cursor.png";
 import chip_provider_fx from "../../../../mobile/assets/context-chip-icons/provider-fx.png";
 import chip_provider_kiro from "../../../../mobile/assets/context-chip-icons/provider-kiro.png";
@@ -70,14 +68,6 @@ export const chipIcons: Record<string, { readonly image: ImageLoader; readonly a
     image: chip_mouse_pointer_click,
     asset: "nitro_image_29e3ed2e7c690d035c573888178b03bf6e1a33f4e3fbce4e3534c30fd74dd266",
   },
-  "provider-claudeAgent": {
-    image: chip_provider_claudeAgent,
-    asset: "nitro_image_5a39d8b097e2773b5ed5a6a1aef29758118201c2d1db6f484bfa1bf682f507f3",
-  },
-  "provider-codex": {
-    image: chip_provider_codex,
-    asset: "nitro_image_60edb1dba55c5f958e1375802454b053440f935f13f3ea2f6e19c9b4c711d23f",
-  },
   "provider-cursor": {
     image: chip_provider_cursor,
     asset: "nitro_image_22b9931f2afe0933e45a8630a52b654a6b55172d02bad213e50bc37153f4289f",
@@ -127,7 +117,6 @@ export const fileIconAssets: Record<string, string> = {
   browserslist: "nitro_image_492e6ca73afa88ee08474dfaf11afe4f5a2fa615e8fa077c5a7f2c9dbf418ab2",
   bun: "nitro_image_17f136332b6b854efaeee9144dd9b5858c32c9ed69ec2ea5a402ffd661682976",
   c: "nitro_image_435f8d54761207f49e251f01caf13e4a2fad2374b891c1fb1cae85b69094a7f2",
-  claude: "nitro_image_44767538e721a5629b593d076efaca4954a34a861c27959c60de3c06d865c266",
   cpp: "nitro_image_435f8d54761207f49e251f01caf13e4a2fad2374b891c1fb1cae85b69094a7f2",
   csharp: "nitro_image_68ee4a75c10cea442cb56175c22169b31332d13a7b930d0e749bfeebe29989f2",
   css: "nitro_image_46ecd39fe808598a1deb28b816379e8a2485a0eaff9f51eae3ab0f87b650624e",

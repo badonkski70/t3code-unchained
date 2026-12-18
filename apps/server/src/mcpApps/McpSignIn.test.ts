@@ -32,7 +32,7 @@ import * as McpClientOAuth from "../mcp/McpClientOAuth.ts";
 import * as McpGateway from "../mcp/McpGateway.ts";
 import * as McpSignInNotices from "../mcp/McpSignInNotices.ts";
 import { agentTools } from "../mcp/resolveAgentTools.ts";
-import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ProviderSessionManager from "../orchestration-v2/ProviderSessionManager.ts";
@@ -57,7 +57,7 @@ const makeSessionAdapter = (options: {
 }): ProviderAdapter.ProviderAdapter["Service"] => ({
   instanceId: claude,
   driver,
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
   openSession: (openInput) =>
     Effect.gen(function* () {
@@ -76,7 +76,7 @@ const makeSessionAdapter = (options: {
           status: "ready",
           cwd: openInput.runtimePolicy.cwd ?? process.cwd(),
           model: openInput.modelSelection.model,
-          capabilities: CodexProviderCapabilities,
+          capabilities: TestProviderCapabilities,
           createdAt: now,
           updatedAt: now,
           lastError: null,

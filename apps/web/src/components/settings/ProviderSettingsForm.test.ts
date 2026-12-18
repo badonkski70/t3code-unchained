@@ -90,9 +90,10 @@ describe("ProviderSettingsForm helpers", () => {
   });
 
   it("does not store a text value its field's schema rejects", () => {
-    const claude = providerClients.get(ProviderDriverKind.make("claudeAgent"));
-    expect(claude).toBeDefined();
-    const autoCompactWindow = deriveProviderSettingsFields(claude!).find(
+    const settingsSchema = makeProviderSettingsSchema({
+      autoCompactWindow: TrimmedString.check(Schema.isPattern(/^\d{6}$/)),
+    });
+    const autoCompactWindow = deriveProviderSettingsFields({ settingsSchema }).find(
       (field) => field.key === "autoCompactWindow",
     );
     expect(autoCompactWindow).toBeDefined();

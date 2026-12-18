@@ -6851,9 +6851,6 @@
   "55f0ea2207e185b2": "Ośmiornica",
   "cef63eba7dc7839b": "Sadzonka",
   "cac09e9841b2fb51": "Podgląd planu jest niedostępny.",
-  "16a8f79402aa42c5": "Nie udało się ukończyć logowania do ChatGPT",
-  "c1301f048c3acc87": "Środowisko, dla którego było przeznaczone, nie jest dostępne na tym urządzeniu.",
-  "6e4e458bf87aab2f": "Wróć do dostawcy i spróbuj ponownie.",
   "6201064c845571c1": "Połącz się ponownie ze środowiskiem i spróbuj ponownie.",
   "973ddef4f49f2163": "Urządzenie",
   "8d7d4c2cb1e435e6": ["Ponawianie dostawcy (", ["progress"], ")"],
@@ -9298,7 +9295,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9307,7 +9308,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9316,7 +9321,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9325,7 +9334,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -14106,9 +14119,6 @@
   "bf753d700be48474": "Kod wygasł.",
   "1b5edbe56e62bc2c": "Otwórz poke.com/integrations/new.",
   "e9c8f29623ca868e": "Wklej adres URL i dodaj integrację.",
-  "bf3820a32b27b806": "W Claude otwórz Customize, a następnie Connectors.",
-  "1c4f80ecded69e28": "Wybierz Add custom connector i wklej adres URL.",
-  "da6544f1b2a5ff37": "Plan darmowy pozwala na jeden własny connector.",
   "3e471b43f85cfdd0": "Otwórz chatgpt.com/plugins w przeglądarce, następnie + i Add custom MCP server.",
   "70ede01e8b33908a": "Wklej adres URL. Wybierz OAuth.",
   "1584ac6104a32261": "Utwórz go jako wtyczkę, a następnie zainstaluj.",
@@ -14758,7 +14768,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16604,7 +16624,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17063,16 +17090,6 @@
   "357990deea2bcf58": "Dostawcy agentów",
   "615119bd425385a3": "Skonfiguruj routing bez sekretów. Nagłówki są tylko do zapisu.",
   "ab5a2a5731282a75": "Wyłącz",
-  "6a2ffa44596f88ca": "Osobiste",
-  "ec1861cb511607a6": "Dodaj konto ChatGPT",
-  "2586a4f199e1b2ab": "Każde konto ma własną instancję Codex i własne logowanie. Wybierz inne konto na stronie logowania.",
-  "0708395b968a9c69": "Środowisko uruchomieniowe Codex",
-  "67aa733858141cde": "Przygotowywanie konfiguracji zarządzanej.",
-  "9c239cd8bbce4799": "Nazwa konta",
-  "e15b371d6fbeeadd": "Wyświetlane na liście dostawców i w selektorze modeli.",
-  "47ccc853f0820a36": "np. Osobiste lub Praca",
-  "512373bedfc9726f": "Dodawanie konta…",
-  "dcd0fc3afe1b15d5": "Zakończ później",
   "05c20e07375e8110": "Dodano trasę",
   "ecf6d25bd856417f": "Połączono środowisko",
   "3b10ff2dab001152": [
@@ -17148,7 +17165,6 @@
   "92dc35c84197a455": "Kolor akcentu",
   "a32bedfa7112003e": "Opcjonalny znacznik wyświetlany w selektorze.",
   "a48b34d1adb829b6": "Dodawanie...",
-  "2d83ef9a9653d5cc": "Zaloguj się do Codex",
   "90678cefd1e1704a": "Przejdź do logowania",
   "8e7ed4a9fd24edb6": "Dodaj instancję",
   "7d7b55d8d56519b0": [
@@ -17159,7 +17175,6 @@
     },
     "."
   ],
-  "ad7e13b5449c0e58": "Połącz zamiast tego konto ChatGPT",
   "87885e38700e366f": "Albo wybierz z rejestru ACP",
   "2b69552f9e747c4e": "Szukaj w rejestrze",
   "9588289bb956e0d6": "Dokumentacja",
@@ -17167,7 +17182,6 @@
   "e628a0c1626b11b1": "Identyfikator instancji",
   "dc87902396b8ade4": "Litery, cyfry, \\\"-\\\" lub \\\"_\\\".",
   "251dfec07b7c3612": "Ten sterownik nie ma wymaganej konfiguracji. Możesz teraz dodać instancję.",
-  "08fe32f007e788f1": "Skonfiguruj ręcznie",
   "bc6f486ec0d07be1": "Token Bearer (opcjonalnie)",
   "31effb8eda96d61c": "Klucz zarządzania",
   "3c5d56cf95f2d856": "Domyślnie nazwa hosta huba",
@@ -17380,7 +17394,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -17767,71 +17786,16 @@
     }
   ],
   "a875ca0320fde4a2": "Konto ChatGPT",
-  "96e0b0d8c9ffbc58": "Przygotowywanie logowania.",
-  "94906bc2c1703d86": "Konfiguracja Codex nie powiodła się. Spróbuj ponownie.",
-  "e063e74c0a8849b2": "Nie udało się ukończyć logowania do ChatGPT. Spróbuj ponownie.",
-  "8c93ad0dee246874": "Logowanie do ChatGPT w głównym środowisku zostało przerwane. Spróbuj ponownie.",
-  "b249c84b9e937927": "Nie udało się ukończyć logowania na tym komputerze. Spróbuj ponownie.",
   "f2acf239c3e064d4": ["Pobieranie ", ["downloaded"], " MB."],
-  "370ab0d10ab2b0a8": ["Pobieranie ", ["downloaded"], " z ", ["total"], " MB."],
-  "73e395d4cb08ad28": "Instalowanie Codex.",
-  "2d911c334e9f2a0d": "Sprawdzanie Codex.",
-  "cbbe7293960a5d6f": ["Twój zainstalowany Codex · v", ["version"], "."],
-  "8ab39dcbb580141d": ["Zarządzany przez T3 Code · v", ["version"], "."],
-  "ce84e0c74d921247": "Używa zainstalowanego przez Ciebie Codex.",
-  "971ac9e4c3a1fbad": "Zarządzany przez T3 Code.",
-  "76b43259ce12e1d7": "T3 Code pobiera Codex i zarządza nim za Ciebie.",
-  "66f98835467ce801": "Kończenie logowania...",
-  "222f13f4adfb81ed": ["Kontynuuj jako ", ["email"], " na OpenAI."],
   "ba40572040ee5f0f": "Dokończ logowanie w przeglądarce.",
   "ed66a38561f3551f": "Przełącz widoczność e-maila konta",
   "b7dfcbdfda54b4e4": "Kliknij, aby pokazać e-mail",
   "7d0ec1fcdf687fe3": "Kliknij, aby ukryć e-mail",
-  "41fced39ff944767": "Zalogowano przez ChatGPT.",
-  "fad27a16da82f2b0": "Skorzystaj ze swojej subskrypcji ChatGPT.",
   "d5f214a66343da58": "Ponów połączenie",
-  "26aca7d6598f91f2": "Otwórz logowanie do ChatGPT",
-  "667cfc8bcb7590ba": "Otwórz stronę logowania",
-  "1fc22d9ddebdebbc": "Logowanie...",
-  "4013359d1e4b68ef": "Adres URL przekierowania logowania ChatGPT",
-  "7199856a5d1f82f9": "Wklej adres URL z karty logowania",
-  "28b88ea0d7fa181a": "Problemy z logowaniem?",
-  "9556324c52e143d4": "Konfiguracja Codex",
-  "e9f0097131f9f67a": "Konfigurowanie...",
-  "06356117a40f80ea": "Połącz konto ponownie",
-  "564d9e9e3de4ea8d": "Nie udało się odczytać stanu konfiguracji Codex. Połącz ponownie i spróbuj jeszcze raz.",
   "9a12ec418f919ea5": "Ścieżka pliku binarnego",
-  "1e1898a41b16669f": "Wybrany przez T3 Code.",
-  "5154ad8f04662671": "Ścieżka pliku binarnego Codex",
-  "3dade534f028d632": "Nie udało się odczytać ścieżki środowiska uruchomieniowego",
   "9fe8ab688d5a67b8": "Ścieżka CODEX_HOME",
-  "4992466c2c61f2c6": "Współdzielona konfiguracja Codex, sesje i stan.",
-  "cf362bc1264f9954": "Ścieżka katalogu domowego Codex",
-  "8ab5d91052fe32ad": "Niedostępne",
   "1f4893a50a931882": "Ścieżka shadow home",
-  "2974e73ecd67808c": "Katalog domowy dla tego konta, współdzielący powyższy stan Codex.",
-  "35bde43752e9bb65": "Ta instancja korzysta bezpośrednio ze współdzielonego katalogu domowego Codex.",
-  "d384ffb94a5cd878": "Ścieżka shadow home Codex",
-  "9f8126f4ba0d14c7": "Nieużywany",
-  "cf752b8679a723c4": "Dokończ logowanie w swojej przeglądarce.",
-  "2c2643bd8741ad26": [
-    "Zalogowano jako",
-    " ",
-    {
-      "t": "RedactedSensitiveText",
-      "i": 1
-    },
-    "."
-  ],
-  "631ca7968ee42f73": "Jeśli logowanie nie wraca do T3 Code, wklej adres URL z końcowej strony localhost.",
   "90f46dbf8782cfde": "Połącz",
-  "2c2103f711ffceb5": "Wypróbuj logowanie w przeglądarce",
-  "f2400365e53495c3": "Inne sposoby połączenia",
-  "90ad13e5c4703e22": "Użyj T3 na komputerze do automatycznego powrotu",
-  "ee07cdc25d1562d0": "Zaktualizuj Codex",
-  "c4e68ca143d1cb28": "Zmień konto",
-  "d356add77d113720": "Rozłącz",
-  "ad6392ce4488c5dc": "Użyj istniejącego CLI",
   "a7c971fa72a5be93": "Urządzenia T3 Connect",
   "9cadf972da80c2d7": ["Unieważnić ", ["name"], "?"],
   "495adccdce09ec07": "Nie udało się unieważnić urządzenia",
@@ -25379,8 +25343,21 @@
   "a0a40e4f3b7652dd": [["label"], ": wpisy"],
   "6bfbb7478e35f0f6": "słownik",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" przez ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " przez ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "215ec8bfe5df602c": "Nadal trwa wstawianie instrukcji umiejętności do tej wiadomości.",

@@ -538,9 +538,8 @@ it.effect(
                 {
                   id: "first.json",
                   auth_index: "a",
-                  provider: "codex",
+                  provider: "xai",
                   email: "first@example.com",
-                  id_token: { chatgpt_account_id: "account-a" },
                 },
               ],
             }),
@@ -551,12 +550,12 @@ it.effect(
           Response.json({
             status_code: 200,
             body: JSON.stringify({
-              plan_type: "pro",
-              rate_limit: {
-                secondary_window: {
-                  used_percent: usedPercent,
-                  reset_at: 4070908800,
-                  limit_window_seconds: 604800,
+              config: {
+                creditUsagePercent: usedPercent,
+                currentPeriod: {
+                  type: "USAGE_PERIOD_TYPE_WEEKLY",
+                  start: "2026-01-01T00:00:00Z",
+                  end: "2026-01-08T00:00:00Z",
                 },
               },
             }),
@@ -573,8 +572,8 @@ it.effect(
       },
     };
     const otherEnvironmentProvider = (checkedAt: string): ServerProvider => ({
-      instanceId: ProviderInstanceId.make("codex"),
-      driver: ProviderDriverKind.make("codex"),
+      instanceId: ProviderInstanceId.make("cursor"),
+      driver: ProviderDriverKind.make("cursor"),
       enabled: true,
       installed: true,
       version: "1.0.0",

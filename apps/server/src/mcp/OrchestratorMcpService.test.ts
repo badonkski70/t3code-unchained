@@ -66,7 +66,7 @@ import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
-import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 import * as CommandReceiptStore from "../orchestration-v2/CommandReceiptStore.ts";
 import * as EffectWorker from "../orchestration-v2/EffectWorker.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
@@ -124,7 +124,7 @@ const makeStubAdapter = (
 ): ProviderAdapter.ProviderAdapter["Service"] => ({
   instanceId,
   driver,
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
   openSession: () => Effect.die("No provider process needed in this test."),
 });
@@ -4415,10 +4415,10 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
       supportedRuntimeModes: ["approval-required", "full-access"] as const,
     };
 
-    it.effect("steps an inherited mode down to the broadest one the provider offers", () =>
+    it.effect("keeps an inherited mode the provider does not list", () =>
       Effect.gen(function* () {
         assert.equal(yield* resolveRuntimeMode("full-access", "inherit", muse), "full-access");
-        assert.equal(yield* resolveRuntimeMode("auto", undefined, muse), "approval-required");
+        assert.equal(yield* resolveRuntimeMode("auto", undefined, muse), "auto");
       }),
     );
   });
@@ -4681,7 +4681,7 @@ describe("OrchestratorMcpService thread stop", () => {
   const liveAdapter = (cwd: string): ProviderAdapter.ProviderAdapter["Service"] => ({
     instanceId,
     driver,
-    getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+    getCapabilities: () => Effect.succeed(TestProviderCapabilities),
     planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
     openSession: (input) =>
       Effect.gen(function* () {
@@ -4698,7 +4698,7 @@ describe("OrchestratorMcpService thread stop", () => {
             status: "ready",
             cwd,
             model: modelSelection.model,
-            capabilities: CodexProviderCapabilities,
+            capabilities: TestProviderCapabilities,
             createdAt: now,
             updatedAt: now,
             lastError: null,
@@ -4879,7 +4879,7 @@ describe("OrchestratorMcpService thread stop", () => {
           driver,
           model: modelSelection.model,
           cwd,
-          capabilities: CodexProviderCapabilities,
+          capabilities: TestProviderCapabilities,
           turns,
           onInterrupt: () => Effect.suspend(() => onInterrupt),
         });

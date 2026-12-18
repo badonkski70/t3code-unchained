@@ -2301,41 +2301,12 @@
   "e15dec65e9af7991": "Nenhuma thread arquivada",
   "51be347f869ce7c8": "Tente outra pesquisa ou outro ambiente.",
   "4763a31cc2958f08": "As threads que você arquivar aparecerão aqui.",
-  "14e2cedff2cdec36": ["Não foi possível salvar a conta do ", ["provider"], "."],
   "2b2a670d42a82cb0": "Desativado",
   "2c5ad3233c3687d6": "Conectado",
   "2da10feda785e931": "Não conectado",
   "0ff2465b58b32b0c": "Não instalado",
-  "9b8cb359d2026cd5": ["Remover ", ["account"], "?"],
-  "bf97ec2bcc7c633a": [
-    "Ela sai do seletor de modelos em ",
-    ["environment"],
-    ". A pasta de configuração e o login dela continuam no servidor."
-  ],
   "795f6b613f378165": "Remover",
-  "9b65a664cac0ff3b": "Pasta de configuração padrão",
-  "01b8416f538d6481": ["Opções de ", ["account"]],
   "be53fcb88a74fd09": "Editar",
-  "0ed4879986a0ea7c": ["Adicionar conta do ", ["provider"]],
-  "b44ae3182f1aa316": [
-    "Use uma pasta de configuração do ",
-    ["provider"],
-    " que já esteja conectada neste servidor."
-  ],
-  "f86c9de8d9bae612": [
-    "Aponte para uma pasta ",
-    ["variable"],
-    " em ",
-    ["environment"],
-    " onde o ",
-    ["product"],
-    " já esteja conectado. Entre lá com o ",
-    ["cli"],
-    " primeiro."
-  ],
-  "a68b246164e32833": "Nome, ex.: Trabalho",
-  "4453bd64f3953ed4": ["Pasta de configuração, ex.: ", ["path"]],
-  "200b118f02777c45": "Adicionar",
   "a7ddc2e3231f2462": "Atualizar ambientes",
   "b7a9f45c51f95881": ["Entre na sua conta T3 para configurar o ", ["product"], "."],
   "ec88a8212d95fe67": "Não mostrar novamente",
@@ -3330,12 +3301,6 @@
     ". Para usar o modelo novamente, será preciso baixá-lo de novo."
   ],
   "3a77f85dc1edd82f": ["Excluir ", ["model"]],
-  "1fb72ef67210fc7b": "Informe um nome para esta conta.",
-  "a51bc05af73b61af": [
-    "Informe a pasta de configuração do ",
-    ["provider"],
-    " com a qual esta conta está conectada."
-  ],
   "5b811fe10c8da6b8": "Ainda não disponível",
   "fc230b458d2e6847": ["Nenhuma versão ", ["channel"], " foi encontrada."],
   "eef2e73fa6620cea": "fixado pelo fork de markdown",
@@ -8078,7 +8043,13 @@
   "82aeb2358dc16045": ["Aguardando ", ["groups"]],
   "1bd9dfcadea4c554": ["Executando ", ["groups"]],
   "5caab9cd43475707": ["Aguardando você · ", ["kind"]],
-  "ece450a743ee54dc": ["Aguardando você · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Aguardando você · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Precisa de você",
   "94d9357656f20c22": ["Aguardando você · ", ["tasks"]],
   "d0a56145cb89b208": "Aguardando um subagente",
@@ -11975,8 +11946,6 @@
   "2c5bf0d0534bc852": "Não foi possível carregar o diff. Selecione o arquivo para tentar novamente.",
   "8787cd7cbc42d9c9": "Selecione um diff",
   "96e7eff0afd7ffac": "Atualizar o diff atual",
-  "9c239cd8bbce4799": "Nome da conta",
-  "58e26374ba52ebca": ["Pasta de configuração do ", ["provider"]],
   "2ba0f280f63fb82d": ["Pesquisar modelos do ", ["provider"]],
   "37f9b68c26ad0411": ["Referência da chave de API do ", ["provider"]],
   "3f8f50ccfe32de0f": "Chave salva · informe uma nova para substituir",
@@ -13635,7 +13604,14 @@
   "9f93cd2411723c4a": "Toque e segure uma thread. Escolha “Mais” → “Adicionar ao grupo” ou, se já estiver em um grupo, “Mais” → “Grupo”. Forks e threads iniciadas pelo agente entram automaticamente. Os subagentes ficam separados.",
   "3842b7c563d94e76": "Toque e segure uma thread. Em “Mais” e depois “Organizar”, se aparecer, escolha “Adicionar ao grupo” ou “Mover para o grupo”. Forks e threads iniciadas pelo agente entram automaticamente. Os subagentes ficam separados.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " thread"], "other": [["shown"], " threads"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " thread"],
+        "other": [["shown"], " threads"]
+      }
+    ]
   ],
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Mostra as threads do grupo.",

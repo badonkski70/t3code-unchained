@@ -1,7 +1,5 @@
 import {
   AntigravitySettings,
-  ClaudeSettings,
-  CodexSettings,
   ProviderDriverKind,
   type ProviderInstallCancelInput,
   type ProviderInstallState,
@@ -10,7 +8,6 @@ import {
   type ProviderSetupInput,
 } from "@t3tools/contracts";
 import { resolveCommandPath } from "@t3tools/shared/shell";
-import type { VendorCliInstallDriver } from "@t3tools/shared/vendorCliInstall";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -20,7 +17,6 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
-import * as CodexInstallation from "./CodexInstallation.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as AntigravityInstallation from "./AntigravityInstallation.ts";
 import { deriveProviderInstanceConfigMap } from "./ProviderInstanceRegistryHydration.ts";
@@ -33,12 +29,8 @@ import {
 } from "@t3tools/provider-core/server/instanceEnvironment";
 
 const ANTIGRAVITY = ProviderDriverKind.make("antigravity");
-const CODEX = ProviderDriverKind.make("codex");
-const CLAUDE = ProviderDriverKind.make("claudeAgent");
 const hasBinaryPath = Schema.is(Schema.Struct({ binaryPath: Schema.String }));
-const decodeCodexSettings = Schema.decodeUnknownEffect(CodexSettings);
 const decodeAntigravitySettings = Schema.decodeUnknownEffect(AntigravitySettings);
-const decodeClaudeSettings = Schema.decodeUnknownEffect(ClaudeSettings);
 const isTerminal = (state: ProviderInstallState) =>
   state.phase === "succeeded" || state.phase === "failed" || state.phase === "cancelled";
 
@@ -62,7 +54,6 @@ export class ProviderInstallation extends Context.Service<
 
 type InstallationError =
   | AntigravityInstallation.AntigravityInstallationError
-  | CodexInstallation.CodexInstallationError
   | VendorCliInstallation.VendorCliInstallationError;
 
 /** One instance's installer: T3's managed download, or the vendor's own script. */
@@ -80,7 +71,6 @@ interface InstallRoute {
 
 const make = Effect.fn("makeProviderInstallation")(function* () {
   const antigravityInstallation = yield* AntigravityInstallation.AntigravityInstallation;
-  const codexInstallation = yield* CodexInstallation.CodexInstallation;
   const vendorInstallation = yield* VendorCliInstallation.VendorCliInstallation;
   const instances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
   const providers = yield* ProviderRegistry.ProviderRegistry;
@@ -121,14 +111,6 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
     checkForUpdate: installation.checkForUpdate,
     remove: (protectedPaths) =>
       installation.remove(protectedPaths).pipe(Effect.andThen(installation.state)),
-  });
-
-  const vendorRoute = (driver: VendorCliInstallDriver, env: NodeJS.ProcessEnv): InstallRoute => ({
-    start: vendorInstallation.start({ driver, env }),
-    cancel: (operationId) => vendorInstallation.cancel(driver, operationId),
-    changes: vendorInstallation.changes(driver),
-    checkForUpdate: Effect.void,
-    remove: undefined,
   });
 
   // Google's script first, so `agy` lands on PATH like a manual install; the managed runtime
@@ -201,7 +183,7 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
   ) {
     const instance = yield* instances.getInstance(instanceId);
     const driver = instance?.driverKind;
-    if (driver !== ANTIGRAVITY && driver !== CODEX && driver !== CLAUDE) {
+    if (driver !== ANTIGRAVITY) {
       return yield* new ProviderSetupError({
         instanceId,
         operation,
@@ -227,29 +209,6 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
     const env = yield* withVendorCliInstallPath(
       yield* mergeProviderInstanceEnvironment(entry?.environment),
     );
-    if (driver === CODEX) {
-      const config = yield* decodeCodexSettings(entry?.config ?? {}).pipe(
-        Effect.mapError(invalidConfig),
-      );
-      const binaryPath = config.binaryPath.trim();
-      if (refuseCustomExecutable && binaryPath && binaryPath !== "codex") {
-        return yield* customExecutable();
-      }
-      // Managed setup keeps T3's private download; any other Codex uses OpenAI's script.
-      return config.setupMode === "managed"
-        ? { driver, route: managedRoute(codexInstallation) }
-        : { driver, route: vendorRoute("codex", env) };
-    }
-    if (driver === CLAUDE) {
-      const config = yield* decodeClaudeSettings(entry?.config ?? {}).pipe(
-        Effect.mapError(invalidConfig),
-      );
-      const binaryPath = config.binaryPath.trim();
-      if (refuseCustomExecutable && binaryPath && binaryPath !== "claude") {
-        return yield* customExecutable();
-      }
-      return { driver, route: vendorRoute("claudeAgent", env) };
-    }
     const config = yield* decodeAntigravitySettings(entry?.config ?? {}).pipe(
       Effect.mapError(invalidConfig),
     );
@@ -311,17 +270,6 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
     Stream.runForEach(() => checkManagedRuntimeInstances().pipe(Effect.ignore({ log: true }))),
     Effect.forkIn(scope),
   );
-  for (const [vendorDriver, driver] of [
-    ["claudeAgent", CLAUDE],
-    ["codex", CODEX],
-  ] as const) {
-    yield* vendorInstallation.changes(vendorDriver).pipe(
-      succeededOnce,
-      Stream.runForEach(() => refreshDriverInstances(driver).pipe(Effect.ignore({ log: true }))),
-      Effect.forkIn(scope),
-    );
-  }
-
   const start = Effect.fn("ProviderInstallation.start")(function* (input: ProviderSetupInput) {
     const { route } = yield* requireRoute(input.instanceId, "install", true);
     return yield* route.start.pipe(Effect.mapError(failure(input.instanceId)));

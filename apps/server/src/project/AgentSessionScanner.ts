@@ -40,9 +40,7 @@ import { repositoryPathFromRemoteUrl } from "@t3tools/source-control-core/server
 import * as ServerConfig from "../config.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
-import { CLAUDE_COMPACTION_TITLE } from "../orchestration-v2/Adapters/claudePreparedCompaction.ts";
 import * as ProviderSessionRuntime from "../persistence/ProviderSessionRuntime.ts";
-import { resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
 import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/instanceEnvironment";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import { piHome, resolvePiSessionsDir } from "@t3tools/provider-pi/server/usage";
@@ -384,6 +382,7 @@ const emptyClaudeFields: ClaudeFields = {
 };
 
 // Claude Code's model name for its own local errors, such as "Invalid API key".
+const CLAUDE_COMPACTION_TITLE = "T3 Code (background compaction)";
 const CLAUDE_SYNTHETIC_MODEL = "<synthetic>";
 
 function foldClaudeFields(fields: ClaudeFields, record: DecodedTranscriptRecord): ClaudeFields {
@@ -2063,16 +2062,17 @@ export const make = Effect.gen(function* () {
           const config = decodeCodexSettings(instance.config ?? {});
           if (Option.isNone(config)) continue;
           const codexHome = environmentHome("CODEX_HOME");
-          const codexSettings =
-            config.value.homePath.trim().length === 0 &&
-            config.value.shadowHomePath.trim().length === 0 &&
-            codexHome?.trim()
-              ? { ...config.value, homePath: codexHome }
-              : config.value;
-          const layout = yield* resolveCodexHomeLayout(codexSettings).pipe(
-            Effect.provideService(Path.Path, path),
-          );
-          homePath = layout.sharedHomePath;
+          const codexSettings = {
+            ...config.value,
+            homePath:
+              config.value.homePath.trim().length === 0 && codexHome?.trim()
+                ? codexHome
+                : config.value.homePath,
+          };
+          homePath =
+            codexSettings.homePath.trim().length > 0
+              ? codexSettings.homePath
+              : path.join(homeDir, ".codex");
         }
 
         const homeKey = `${source}\0${yield* directoryIdentity(homePath)}`;

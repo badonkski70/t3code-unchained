@@ -2306,41 +2306,12 @@
   "e15dec65e9af7991": "Aucun fil archivé",
   "51be347f869ce7c8": "Essayez une autre recherche ou un autre environnement.",
   "4763a31cc2958f08": "Les fils que vous archivez apparaîtront ici.",
-  "14e2cedff2cdec36": ["Impossible d’enregistrer le compte ", ["provider"], "."],
   "2b2a670d42a82cb0": "Désactivé",
   "2c5ad3233c3687d6": "Connecté",
   "2da10feda785e931": "Non connecté",
   "0ff2465b58b32b0c": "Non installé",
-  "9b8cb359d2026cd5": ["Supprimer ", ["account"], " ?"],
-  "bf97ec2bcc7c633a": [
-    "Il disparaît du sélecteur de modèle sur ",
-    ["environment"],
-    ". Le dossier de configuration et sa connexion restent sur le serveur."
-  ],
   "795f6b613f378165": "Supprimer",
-  "9b65a664cac0ff3b": "Dossier de configuration par défaut",
-  "01b8416f538d6481": ["Options de ", ["account"]],
   "be53fcb88a74fd09": "Modifier",
-  "0ed4879986a0ea7c": ["Ajouter un compte ", ["provider"]],
-  "b44ae3182f1aa316": [
-    "Utilisez un dossier de configuration ",
-    ["provider"],
-    " déjà connecté sur ce serveur."
-  ],
-  "f86c9de8d9bae612": [
-    "Indiquez un dossier ",
-    ["variable"],
-    " sur ",
-    ["environment"],
-    " où ",
-    ["product"],
-    " est déjà connecté. Connectez-vous d’abord avec la ",
-    ["cli"],
-    " sur cette machine."
-  ],
-  "a68b246164e32833": "Nom, ex. Travail",
-  "4453bd64f3953ed4": ["Dossier de configuration, ex. ", ["path"]],
-  "200b118f02777c45": "Ajouter",
   "a7ddc2e3231f2462": "Actualiser les environnements",
   "b7a9f45c51f95881": ["Connectez-vous à votre compte T3 pour configurer ", ["product"], "."],
   "ec88a8212d95fe67": "Ne plus afficher",
@@ -3349,12 +3320,6 @@
     ". Il faudra télécharger à nouveau le modèle pour le réutiliser."
   ],
   "3a77f85dc1edd82f": ["Supprimer ", ["model"]],
-  "1fb72ef67210fc7b": "Saisissez un nom pour ce compte.",
-  "a51bc05af73b61af": [
-    "Saisissez le dossier de configuration ",
-    ["provider"],
-    " avec lequel ce compte est connecté."
-  ],
   "5b811fe10c8da6b8": "Pas encore disponible",
   "fc230b458d2e6847": ["Aucune version ", ["channel"], " trouvée."],
   "eef2e73fa6620cea": "fixé par le fork Markdown",
@@ -8125,7 +8090,13 @@
   "82aeb2358dc16045": ["En attente de ", ["groups"]],
   "1bd9dfcadea4c554": ["Exécution de ", ["groups"]],
   "5caab9cd43475707": ["En attente de toi · ", ["kind"]],
-  "ece450a743ee54dc": ["En attente de toi · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "En attente de toi · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Attend ton action",
   "94d9357656f20c22": ["En attente de toi · ", ["tasks"]],
   "d0a56145cb89b208": "En attente d’un sous-agent",
@@ -12038,8 +12009,6 @@
   "2c5bf0d0534bc852": "Impossible de charger le diff. Sélectionnez le fichier pour réessayer.",
   "8787cd7cbc42d9c9": "Sélectionnez un diff",
   "96e7eff0afd7ffac": "Actualiser le diff actuel",
-  "9c239cd8bbce4799": "Nom du compte",
-  "58e26374ba52ebca": ["Dossier de configuration ", ["provider"]],
   "2ba0f280f63fb82d": ["Rechercher des modèles ", ["provider"]],
   "37f9b68c26ad0411": ["Référence de la clé d’API ", ["provider"]],
   "3f8f50ccfe32de0f": "Clé enregistrée · saisissez-en une nouvelle pour la remplacer",
@@ -13688,7 +13657,14 @@
   "9f93cd2411723c4a": "Appuyez longuement sur un fil. Choisissez « Plus » → « Ajouter au groupe » ou, s’il est déjà groupé, « Plus » → « Groupe ». Les forks et les fils lancés par l’agent rejoignent automatiquement le groupe. Les sous-agents restent à part.",
   "3842b7c563d94e76": "Appuyez longuement sur un fil. Dans « Plus » puis « Organiser » si présent, choisissez « Ajouter au groupe » ou « Déplacer vers le groupe ». Les forks et les fils lancés par l’agent rejoignent automatiquement le groupe. Les sous-agents restent à part.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " fil"], "other": [["shown"], " fils"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " fil"],
+        "other": [["shown"], " fils"]
+      }
+    ]
   ],
   "5ca008b1629ffacb": ["Pull requests : ", ["count"]],
   "3e9a8eef15d24479": "Affiche les fils du groupe.",

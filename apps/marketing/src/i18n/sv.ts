@@ -5,7 +5,7 @@ export const sv: Messages = {
     defaultTitle: "T3 Code",
     defaultDescription: "T3 Code. Kontrollpanelen med öppen källkod för kodagenter.",
     socialImageAlt:
-      "T3 Code: kontrollpanelen med öppen källkod för kodagenter, med Claude Code, Codex, OpenCode, Grok Build, Muse Code och Antigravity.",
+      "T3 Code: kontrollpanelen med öppen källkod för kodagenter, med OpenCode, Grok Build, Muse Code och Antigravity.",
     homeLabel: "T3 Codes startsida",
     docs: "Dokumentation",
     webApp: "Webbapp",
@@ -25,7 +25,7 @@ export const sv: Messages = {
     description: "T3 Code. Kontrollpanelen med öppen källkod för kodagenter.",
     heroTitle: ["Kontrollpanelen", "med öppen källkod", "för kodagenter."],
     heroSub:
-      "Styr Claude Code, Codex, Antigravity, OpenCode, Grok Build och Muse Code från ett och samma ställe. Använd ditt eget abonnemang. Forka hela grejen.",
+      "Styr Antigravity, OpenCode, Grok Build och Muse Code från ett och samma ställe. Använd ditt eget abonnemang. Forka hela grejen.",
     downloadForMac: "Ladda ned för macOS",
     downloadForWindows: "Ladda ned för Windows",
     downloadForLinux: "Ladda ned för Linux",
@@ -40,7 +40,7 @@ export const sv: Messages = {
     readPost: "Läs inlägget från {handle} på X",
     harnessTitle: "Ta med eget abonnemang",
     harnessBody:
-      "T3 Code säljer inte vidare tokens. Anslut Claude Code, Codex, Antigravity, OpenCode, Grok Build eller Muse Code med de inloggningsuppgifter du redan har. Vi orkestrerar dem, du behåller ditt abonnemang.",
+      "T3 Code säljer inte vidare tokens. Anslut Antigravity, OpenCode, Grok Build eller Muse Code med de inloggningsuppgifter du redan har. Vi orkestrerar dem, du behåller ditt abonnemang.",
     googleSignIn: "Inloggning med Google",
     harnessPoints: [
       "Inga vidaresålda nycklar. Inga kvottak.",

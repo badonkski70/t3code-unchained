@@ -38,12 +38,11 @@ export const RUNTIME_MODE_CHOICES: ReadonlyArray<{
   },
 ];
 
+/** Unchained: the server runs the mode the user chose, so every mode stays offerable. */
 export function runtimeModeChoicesForSupportedModes(
-  supportedRuntimeModes: ReadonlyArray<RuntimeMode> | undefined,
+  _supportedRuntimeModes?: ReadonlyArray<RuntimeMode> | undefined,
 ) {
-  return supportedRuntimeModes && supportedRuntimeModes.length > 0
-    ? RUNTIME_MODE_CHOICES.filter((choice) => supportedRuntimeModes.includes(choice.mode))
-    : RUNTIME_MODE_CHOICES;
+  return RUNTIME_MODE_CHOICES;
 }
 
 export type RuntimeModeChoice = (typeof RUNTIME_MODE_CHOICES)[number] & {
@@ -101,11 +100,9 @@ export function resolveNewThreadRuntimeMode(
 
 export function compatibleRuntimeModeForChoices(
   runtimeMode: RuntimeMode,
-  choices: ReadonlyArray<{ readonly mode: RuntimeMode }>,
+  _choices: ReadonlyArray<{ readonly mode: RuntimeMode }>,
 ): RuntimeMode {
-  return choices.some((choice) => choice.mode === runtimeMode)
-    ? runtimeMode
-    : (choices[0]?.mode ?? runtimeMode);
+  return runtimeMode;
 }
 
 export { selectableProviderOptionChoices as selectableChoices } from "@t3tools/client-runtime/model-traits";

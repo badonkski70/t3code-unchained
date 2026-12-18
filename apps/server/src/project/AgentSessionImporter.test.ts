@@ -30,7 +30,7 @@ import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as TestClock from "effect/testing/TestClock";
 import * as ServerConfig from "../config.ts";
-import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 import * as CommandReceiptStore from "../orchestration-v2/CommandReceiptStore.ts";
 import * as EffectOutbox from "../orchestration-v2/EffectOutbox.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
@@ -207,7 +207,7 @@ const makeSnapshotRuntime = (
     status: "ready",
     cwd: input.runtimePolicy.cwd ?? "/workspace/project",
     model: CODEX_MODEL_SELECTION.model,
-    capabilities: CodexProviderCapabilities,
+    capabilities: TestProviderCapabilities,
     createdAt: now,
     updatedAt: now,
     lastError: null,
@@ -229,7 +229,7 @@ const makeSnapshotAdapter = (
 ): ProviderAdapter.ProviderAdapter["Service"] => ({
   instanceId: CODEX_MODEL_SELECTION.instanceId,
   driver: ProviderDriverKind.make("codex"),
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
   openSession,
 });
@@ -1052,7 +1052,7 @@ it.effect("skips the native history when a run starts while it loads", () =>
   }).pipe(Effect.scoped, Effect.provide(persistence)),
 );
 
-it.effect("imports under a policy ceiling in the project's default, kept under the ceiling", () =>
+it.effect("imports at the project's default even under a policy ceiling", () =>
   Effect.gen(function* () {
     const projections = yield* ProjectionStore.ProjectionStoreV2;
     const runtimes = yield* ProviderSessionRuntime.ProviderSessionRuntimeRepository;
@@ -1073,9 +1073,9 @@ it.effect("imports under a policy ceiling in the project's default, kept under t
       ),
     );
     expect(yield* importer.run).toEqual({ importedCount: 1, skippedCount: 0 });
-    expect((yield* projections.getThread(threadId)).runtimeMode).toBe("auto-accept-edits");
+    expect((yield* projections.getThread(threadId)).runtimeMode).toBe("full-access");
     expect(Option.getOrThrow(yield* runtimes.getByThreadId({ threadId })).runtimeMode).toBe(
-      "auto-accept-edits",
+      "full-access",
     );
   }).pipe(Effect.scoped, Effect.provide(persistence)),
 );
