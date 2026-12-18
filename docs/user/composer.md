@@ -64,8 +64,8 @@ Mobile keeps local copies of draft attachments so you can preview them and queue
 ```json
 {
   "providerInstances": {
-    "codex": {
-      "driver": "codex",
+    "opencode": {
+      "driver": "opencode",
       "config": { "customModels": [{ "slug": "gpt-5.5", "name": "Team GPT" }] }
     }
   }
@@ -89,7 +89,7 @@ After a turn completes, the empty composer shows a predicted next message (tab c
 
 - Press `Tab` or `Right Arrow` to accept or `Escape` to dismiss. On mobile, type a space in the empty composer to accept.
 - Each suggestion uses one cached request against your plan's usage. Predictions never run tools.
-- Open threads may need a restart to pick up a change to the setting. Codex needs CLI version 0.165+ (update in **Settings → Providers**).
+- Open threads may need a restart to pick up a change to the setting. Some agents need a recent CLI version (update in **Settings → Providers**).
 
 ## Edit an earlier prompt
 
@@ -174,15 +174,15 @@ Type `:skill-name` to use the same skill picker as a text expander on web, deskt
 - `/compact` reduces context usage when supported by the provider.
 - `/clear` starts a fresh provider session in the same thread (earlier messages and diffs stay visible above a **New session** divider).
 - After adding or changing skills, plugins, or MCP servers, run **Restart agent session** from the command palette so your next message picks up the new config.
-- Turn on **Settings → Appearance → Thread details → Context window** to view reported context usage. For automatic idle compaction on Claude, see [compact long conversations](./providers-claude.md#compact-long-conversations).
+- Turn on **Settings → Appearance → Thread details → Context window** to view reported context usage.
 
 ## Goals
 
-With Codex, Claude, and OpenCode 2.2.5+, send `/goal <criteria>` (for example, `/goal all tests in packages/api pass`) so the agent keeps working across turns until the goal is met.
+With OpenCode 2.2.5+ and other supporting agents, send `/goal <criteria>` (for example, `/goal all tests in packages/api pass`) so the agent keeps working across turns until the goal is met.
 
 - `/goal` shows the current goal; `/goal clear` removes it.
-- Codex and OpenCode support `/goal pause` and `/goal resume` (stopping pauses the goal).
-- On Claude, stopping ends the current turn but keeps the goal active for your next message.
+- OpenCode supports `/goal pause` and `/goal resume` (stopping pauses the goal).
+- On other agents, stopping ends the current turn but keeps the goal active for your next message.
 - Sending a new goal or `/goal resume` while working interrupts the current turn unless queued; `/goal clear` and `/goal pause` interrupt only when the agent is actively working on the goal.
 
 ## Context in your message

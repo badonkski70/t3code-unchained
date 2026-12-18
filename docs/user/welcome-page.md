@@ -9,7 +9,7 @@ The Welcome page runs on a fresh local installation to help you verify an agent,
 
 ## Agents
 
-Claude Code, Codex, and Antigravity are always listed first. Other agents on the computer follow, then **Add more agents** for everything else.
+Antigravity and the ACP Registry agents are always listed first. Other agents on the computer follow, then **Add more agents** for everything else.
 
 **Set up** opens one agent and walks you through numbered steps. Only one agent is open at a time.
 
@@ -17,7 +17,7 @@ Claude Code, Codex, and Antigravity are always listed first. Other agents on the
 2. **Sign in**: Press **Open** to open the vendor's sign-in page in a new tab. Nothing opens until you press it.
 3. **Paste the code**: When the page shows a code, paste it and press **Finish**. On the same computer the page finishes the sign-in by itself, so there is no third step.
 
-Codex on another device shows a code instead: copy it, then enter it on the page that **Open** shows. **Other ways to sign in** lists other methods, such as an API key, and a terminal. **Cancel** stops the agent's install or sign-in.
+An agent on another device may show a code instead: copy it, then enter it on the page that **Open** shows. **Other ways to sign in** lists other methods, such as an API key, and a terminal. **Cancel** stops the agent's install or sign-in.
 
 - **Set up all**: Installs every agent that is not ready at the same time, then opens them one by one. When one is ready, the next one opens.
 - **Older servers**: When the computer cannot install or sign in for you, the step opens a terminal with the command typed in.
@@ -33,9 +33,9 @@ Select **Set up** to scan the QR code for iOS or Android, then sign in to T3 Con
 
 ## Projects and conversation import
 
-T3 Code scans directories used by Claude Code, Codex, and Pi (turn on Pi under **Add more agents** to include Pi sessions).
+T3 Code scans the directories each agent keeps its sessions in (turn on Pi under **Add more agents** to include Pi sessions).
 
-- Git repositories active in the last 30 days with at least three conversations are pre-selected (excluding already-added projects, Codex scratch directories, and `Downloads`). Use **Review all** to customize the selection.
+- Git repositories active in the last 30 days with at least three conversations are pre-selected (excluding already-added projects and `Downloads`). Use **Review all** to customize the selection.
 - Conversations active in the last 30 days are imported so you can continue them in T3 Code.
 
 ### Import limits

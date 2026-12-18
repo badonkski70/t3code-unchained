@@ -8,9 +8,9 @@ count as product use.
 
 - **`distinct_id` is the install id.** Both are the hash of a random id persisted in the state
   directory. Events carry it under both names because older builds derived `distinct_id` from the
-  Codex or Claude sign-in files, so the ingest side counts installs by `installId`.
+  agent sign-in files, so the ingest side counts installs by `installId`.
 - **Identity never comes from a provider.** Do not read a provider's sign-in files or derive an id
-  or owner from a user's OpenAI, Claude, or other provider account, even hashed: users did not sign
+  or owner from a user's agent provider account, even hashed: users did not sign
   in to those to be identified by T3 Code.
 - **Resolve owners at query time.** `install.owner_observed` links installs to owners (Connect
   account, client device). Two Connect accounts are never merged as one person.

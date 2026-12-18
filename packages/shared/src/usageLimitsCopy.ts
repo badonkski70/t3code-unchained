@@ -35,7 +35,7 @@ const CURSOR_USAGE_WINDOW_COPY: Readonly<
   },
   apiPercentUsed: {
     label: msg("Other Models"),
-    description: msg("Usage allowance for third-party models such as Claude, GPT, and Gemini."),
+    description: msg("Usage allowance for third-party models such as Grok, GPT, and Gemini."),
   },
 };
 
@@ -106,7 +106,7 @@ export function collectLimitNotices(
       } else if (source.accounts.length === 0 && source.unreadProviders?.length) {
         notices.add(
           resolve(
-            msg`${{ source: label(environmentLabel, source.label) }}: No Codex, Claude, or Grok accounts. Skipped ${{ providers: source.unreadProviders.join(", ") }}.`,
+            msg`${{ source: label(environmentLabel, source.label) }}: No Grok accounts. Skipped ${{ providers: source.unreadProviders.join(", ") }}.`,
           ),
         );
       } else if (

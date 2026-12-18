@@ -32,7 +32,7 @@
   <text x="270" y="102.5" class="note">Threads, history, settings</text>
   <rect x="256.5" y="140.5" width="228" height="64" rx="10" class="card"/>
   <text x="270" y="166.5" class="label">Coding agents</text>
-  <text x="270" y="186.5" class="note">Claude Code, Codex, and more</text>
+  <text x="270" y="186.5" class="note">Grok Build, OpenCode, and more</text>
   <rect x="256.5" y="224.5" width="228" height="64" rx="10" class="card"/>
   <text x="270" y="250.5" class="label">Your projects</text>
   <text x="270" y="270.5" class="note">Repos, worktrees, terminals</text>

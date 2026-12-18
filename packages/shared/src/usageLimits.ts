@@ -205,7 +205,7 @@ export const CURSOR_USAGE_WINDOWS = [
   {
     id: "apiPercentUsed",
     label: "Other Models",
-    description: "Usage allowance for third-party models such as Claude, GPT, and Gemini.",
+    description: "Usage allowance for third-party models such as Grok, GPT, and Gemini.",
   },
 ] as const;
 

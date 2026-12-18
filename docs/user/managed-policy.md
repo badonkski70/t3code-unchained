@@ -82,11 +82,11 @@ Key constraints:
     "worktreeLayoutCommands": false,
     "telemetry": false,
     "providers": {
-      "allowedDrivers": ["claudeAgent", "codex"],
+      "allowedDrivers": ["opencode", "antigravity"],
       "instances": {
-        "claudeAgent": {
+        "opencode": {
           "locked": true,
-          "environment": [{ "name": "CLAUDE_CODE_USE_BEDROCK", "value": "1" }]
+          "environment": [{ "name": "OPENCODE_DATA_DIR", "value": "/var/lib/opencode" }]
         }
       }
     },
@@ -119,8 +119,8 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 
 ### Providers
 
-- `providers.allowedDrivers`: Whitelist of driver IDs (`codex`, `claudeAgent`, `cursor` (Grok Build), `opencode`, `antigravity`, `fx`, `kiro`, `pi`, `muse`, `acpRegistry`).
-- `providers.instances`: Sets or locks (`"locked": true`) fields across all instances of a driver (e.g., Bedrock/gateway env vars, `binaryPath`, `launchArgs`). Locking `codex` (or using `maxRuntimeMode`) disables ChatGPT-managed Codex; locking `opencode` disables external `serverUrl`.
+- `providers.allowedDrivers`: Whitelist of driver IDs (`cursor` (Grok Build), `opencode`, `antigravity`, `fx`, `kiro`, `pi`, `muse`, `acpRegistry`).
+- `providers.instances`: Sets or locks (`"locked": true`) fields across all instances of a driver (e.g., Bedrock/gateway env vars, `binaryPath`, `launchArgs`). Locking `opencode` disables external `serverUrl`.
 
 ### Updates
 
@@ -130,6 +130,6 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 
 ## What a policy does not cover
 
-- **Provider CLIs**: Restrict underlying CLIs with their own managed settings (e.g., Claude Code managed settings).
+- **Provider CLIs**: Restrict underlying CLIs with their own managed settings.
 - **WSL**: Managed Windows desktop disables its WSL environment; a server started manually inside WSL reads `/etc/t3code/policy.json` in that distro.
 - **Local admins / port forwarding**: Administrators can modify policies or T3 Code binaries, and users can still port-forward loopback sockets with external tools. Use OS/MDM controls for binary integrity and network isolation.

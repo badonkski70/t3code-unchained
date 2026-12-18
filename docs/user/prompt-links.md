@@ -12,7 +12,7 @@ Links **never** auto-send or change your permission mode, branch, or worktree. T
 
 ```text
 https://app.t3.codes/new?prompt=Rate%20my%20swearing
-https://app.t3.codes/new?prompt=Fix%20the%20build&repo=owner/name&provider=codex&model=gpt-5.5
+https://app.t3.codes/new?prompt=Fix%20the%20build&repo=owner/name&provider=opencode&model=grok-4
 https://app.t3.codes/new?pr=owner/name/123&prompt=Fix%20the%20failing%20check
 ```
 
@@ -20,7 +20,7 @@ https://app.t3.codes/new?pr=owner/name/123&prompt=Fix%20the%20failing%20check
 | ---------- | ----------------------------------------------------------------- |
 | `prompt`   | Draft text (up to 8,000 characters). Required unless `pr` is set. |
 | `repo`     | Repository: `owner/name` on GitHub, or a repository URL.          |
-| `provider` | Provider ID (e.g. `codex`, `claude`).                             |
+| `provider` | Provider ID (e.g. `opencode`, `grok`).                             |
 | `model`    | Model ID or name for that provider.                               |
 | `pr`       | Pull request: `owner/name/123` on GitHub, or a pull request URL.  |
 

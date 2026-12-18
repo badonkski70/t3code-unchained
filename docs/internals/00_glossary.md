@@ -32,7 +32,7 @@ Shared vocabulary across T3 Code. Architecture and lifecycle constraints belong 
 
 | Term              | Meaning                                                                                                      |
 | ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| Provider          | The agent runtime T3 Code controls, such as Codex or Claude Code.                                            |
+| Provider          | The agent runtime T3 Code controls, such as OpenCode or Grok Build.                                            |
 | Driver            | The integration for a provider kind.                                                                         |
 | Provider instance | One configured provider, with its own settings and lifecycle. Multiple instances can use the same driver.    |
 | Adapter           | The boundary translating a provider's native protocol into T3 Code operations and events.                    |
