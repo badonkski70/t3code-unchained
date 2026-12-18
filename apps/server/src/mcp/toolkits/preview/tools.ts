@@ -179,7 +179,7 @@ const PreviewActTool = browserTool(
   }).annotate(Tool.Title, "Act in preview page"),
 );
 
-/** Wrap non-objects: MCP requires object structuredContent, and Claude Code rejects invalid results entirely. */
+/** Wrap non-objects: MCP requires object structuredContent, and an agent rejects invalid results entirely. */
 export const PreviewEvaluateResult = Schema.Struct({
   ...presentationFields,
   value: Schema.Unknown.annotate({

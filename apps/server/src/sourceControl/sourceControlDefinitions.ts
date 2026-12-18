@@ -17,7 +17,7 @@ const SHELL_WORD =
 // hosts' close commands only Azure's selects one with a flag, so `--subject=2026` and
 // `--body=<pull request URL>` are option text.
 const NAMED_CHANGE_REQUEST = /^(?:--id=)?#?(\d+)$|^(?!-)\S*\/(?:pulls?|merge_requests)\/(\d+)\/?$/u;
-// Codex runs a command as `<shell> -lc <script>`, quoting the script in pieces such as
+// A provider runs a command as `<shell> -lc <script>`, quoting the script in pieces such as
 // `"gh pr merge --body \"it's done"'!"'`, so the words are read from the script the shell gets.
 const SHELL_WRAPPER = /^\S+ -l?c ((?:"(?:\\[\s\S]|[^"\\])*"|'[^']*')+)$/u;
 

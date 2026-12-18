@@ -18,8 +18,6 @@ export const MAX_DELTA_INTERVAL_MS = 30_000;
 const ELECTRON_IDENTITY_TOLERANCE_MS = 2_000;
 const SCRIPT_RUNTIME = /^(?:node|bun|deno)(?:\.exe)?$/;
 const PROVIDER_GROUPS = [
-  [/codex/, "codex"],
-  [/claude/, "claude"],
   [/cursor/, "cursor"],
   [/opencode/, "opencode"],
   [/grok/, "grok"],

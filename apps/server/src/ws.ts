@@ -4293,7 +4293,7 @@ const layerWsRpc = (
                     ),
                   )).thread;
             const projectId = thread?.projectId ?? input.projectId ?? null;
-            // Some providers (Claude) scan skills per folder: the thread's worktree or project root.
+            // Some providers scan skills per folder: the thread's worktree or project root.
             const cwd =
               thread?.worktreePath ??
               (projectId === null

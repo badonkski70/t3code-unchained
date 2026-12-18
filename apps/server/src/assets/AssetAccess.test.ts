@@ -136,10 +136,10 @@ const gitHubMediaDriver = (respond: (url: string) => Response) =>
     ]),
   );
 
-const codexInstanceId = ProviderInstanceId.make("codex");
-const stubCodexAdapter = {
-  instanceId: codexInstanceId,
-  driver: ProviderDriverKind.make("codex"),
+const piInstanceId = ProviderInstanceId.make("pi");
+const stubPiAdapter = {
+  instanceId: piInstanceId,
+  driver: ProviderDriverKind.make("pi"),
   getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
   openSession: () => Effect.die("No provider process needed for asset access tests"),
@@ -154,7 +154,7 @@ const layerOrchestrator = Layer.effectDiscard(
       threadId: screenshotItem.threadId,
       projectId: ProjectId.make("project:asset-access"),
       title: "Asset Access",
-      modelSelection: { instanceId: codexInstanceId, model: "gpt-5.1-codex" },
+      modelSelection: { instanceId: piInstanceId, model: "gpt-5.1-codex" },
       runtimeMode: "full-access",
       interactionMode: "default",
       branch: null,
@@ -169,8 +169,8 @@ const layerOrchestrator = Layer.effectDiscard(
           id: EventId.make("event:tool-screenshot"),
           type: "turn-item.updated",
           threadId: screenshotItem.threadId,
-          driver: ProviderDriverKind.make("codex"),
-          providerInstanceId: codexInstanceId,
+          driver: ProviderDriverKind.make("pi"),
+          providerInstanceId: piInstanceId,
           occurredAt: screenshotItem.startedAt,
           payload: screenshotItem,
         },
@@ -178,8 +178,8 @@ const layerOrchestrator = Layer.effectDiscard(
           id: EventId.make("event:tool-screenshot-oversized"),
           type: "turn-item.updated",
           threadId: oversizedScreenshotItem.threadId,
-          driver: ProviderDriverKind.make("codex"),
-          providerInstanceId: codexInstanceId,
+          driver: ProviderDriverKind.make("pi"),
+          providerInstanceId: piInstanceId,
           occurredAt: oversizedScreenshotItem.startedAt,
           payload: oversizedScreenshotItem,
         },
@@ -190,7 +190,7 @@ const layerOrchestrator = Layer.effectDiscard(
   Layer.provideMerge(
     ProviderReplayHarness.layerWithRegistry(
       { name: "asset-access" },
-      ProviderAdapterRegistry.layerFromAdapters([stubCodexAdapter]),
+      ProviderAdapterRegistry.layerFromAdapters([stubPiAdapter]),
       { databaseLayer: SqlitePersistence.layerMemory, runEffectWorker: false },
     ),
   ),

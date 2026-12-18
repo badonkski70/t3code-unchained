@@ -67,7 +67,7 @@ async function fixture(commands: ReadonlyArray<string>) {
 
 it.live.each([
   { commands: ["agy"], agent: undefined, command: "agy", model: undefined },
-  { commands: ["agy", "codex"], agent: "codex", command: "codex", model: "test-model" },
+  { commands: ["agy"], agent: "antigravity", command: "agy", model: "test-model" },
 ])(
   "launches $command with the triage prompt (agent=$agent, model=$model)",
   ({ commands, agent, command, model }) =>
@@ -96,11 +96,11 @@ it.live.each([
 );
 
 it.each([
-  { answer: "2", picked: "codex" },
-  { answer: "CLAUDE", picked: "claude" },
-  { answer: "3", picked: undefined },
+  { answer: "1", picked: "antigravity" },
+  { answer: "ANTIGRAVITY", picked: "antigravity" },
+  { answer: "2", picked: undefined },
 ])("the agent picker reads $answer as $picked", ({ answer, picked }) => {
-  expect(matchAgentAnswer([{ id: "claude" }, { id: "codex" }], answer)?.id).toBe(picked);
+  expect(matchAgentAnswer([{ id: "antigravity" }], answer)?.id).toBe(picked);
 });
 
 it.effect.each([{ label: "Ctrl+C", key: "\x03" }])(
@@ -111,14 +111,7 @@ it.effect.each([{ label: "Ctrl+C", key: "\x03" }])(
       const output = Object.assign(new NodeStream.PassThrough(), { isTTY: true });
       output.once("data", () => input.write(key));
 
-      const picked = yield* pickAgent(
-        [
-          { id: "claude", label: "Claude Code" },
-          { id: "codex", label: "Codex" },
-        ],
-        input,
-        output,
-      );
+      const picked = yield* pickAgent([{ id: "antigravity", label: "Antigravity" }], input, output);
 
       assert.isUndefined(picked);
     }),

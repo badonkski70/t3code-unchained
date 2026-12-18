@@ -2571,7 +2571,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
         projectId,
       });
 
-      expect(generatedModelSelection?.instanceId).toBe(ProviderInstanceId.make("claudeAgent"));
+      expect(generatedModelSelection?.instanceId).toBe(ProviderInstanceId.make("pi"));
     }),
   );
 
@@ -3235,7 +3235,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
       const remoteDir = yield* createBareRemote();
       yield* runGit(repoDir, ["remote", "add", "origin", remoteDir]);
       const threadId = ThreadId.make("thread:pr-thread-context");
-      const providerInstanceId = ProviderInstanceId.make("codex");
+      const providerInstanceId = ProviderInstanceId.make("opencode");
       const createdAt = DateTime.makeUnsafe("2026-09-27T00:00:00.000Z");
       const run = (ordinal: number, status: "completed" | "rolled_back") => ({
         id: RunId.make(`run:pr-thread-context:${ordinal}`),
@@ -3413,9 +3413,9 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
     }),
   );
 
-  const claudeWorkProvider: ServerProvider = {
-    instanceId: ProviderInstanceId.make("claude_work"),
-    driver: ProviderDriverKind.make("claudeAgent"),
+  const piWorkProvider: ServerProvider = {
+    instanceId: ProviderInstanceId.make("pi_work"),
+    driver: ProviderDriverKind.make("pi"),
     displayName: "Work account",
     enabled: true,
     installed: true,
@@ -3558,12 +3558,12 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
     const { manager } = yield* makeManager({
       serverSettings: {
         textGenerationModelSelection: {
-          instanceId: ProviderInstanceId.make("codex"),
+          instanceId: ProviderInstanceId.make("opencode"),
           model: "gpt-6.1-terra",
         },
       },
       textGeneration: { generatePrContent: writer.generatePrContent },
-      providers: [claudeWorkProvider],
+      providers: [piWorkProvider],
       seed: seed(repoDir),
     });
     yield* manager.runStackedAction({
@@ -3578,7 +3578,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
   it.effect("create_pr tells the writer which model and harness made the change", () =>
     Effect.gen(function* () {
       const threadId = ThreadId.make("thread:pr-thread-model");
-      const instanceId = claudeWorkProvider.instanceId;
+      const instanceId = piWorkProvider.instanceId;
       const prompt = yield* createPrPrompt(
         (worktreePath) =>
           seedPrThread({
@@ -3607,7 +3607,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
       );
 
       expect(prompt).toContain("Add the thread model file");
-      expect(prompt).toContain('- model "claude-opus-5-5", harness Claude\n');
+      expect(prompt).toContain('- model "claude-opus-5-5", harness Pi\n');
       expect(prompt).toContain('- model "claude-sonnet-5-5", harness unknown\n');
       expect(prompt).not.toContain("Work account");
       expect(prompt).not.toContain("claude_removed");

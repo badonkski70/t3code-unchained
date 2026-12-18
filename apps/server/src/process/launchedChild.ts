@@ -1,4 +1,4 @@
-// oxlint-disable effecttsgo/node-builtin-import -- the Claude SDK's spawn hook takes a ChildProcess-shaped object.
+// oxlint-disable effecttsgo/node-builtin-import -- a provider SDK's spawn hook takes a ChildProcess-shaped object.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeEvents from "node:events";
 import * as NodeStream from "node:stream";
@@ -85,7 +85,7 @@ const write = (target: NodeStream.PassThrough, chunk: Uint8Array) =>
   });
 
 /**
- * A `child_process.spawn` for callers that must hold the child at once, such as the Claude
+ * A `child_process.spawn` for callers that must hold the child at once, such as a provider
  * SDK's spawn hook, that starts the command through `spawner`. On Linux the server's spawner is
  * the process launcher, so the server is never forked. `pid` is set when "spawn" fires.
  */

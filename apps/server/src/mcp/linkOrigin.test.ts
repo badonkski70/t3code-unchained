@@ -62,12 +62,12 @@ import * as SpawnGroup from "./spawnGroup.ts";
 // its real T3 tools. What the link starts carries its origin, and the link
 // changes only that.
 
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("pi");
 const projectId = ProjectId.make("project:link-origin");
 const boxEnvironmentId = EnvironmentId.make("environment:box");
 const adapter: ProviderAdapter.ProviderAdapter["Service"] = {
   instanceId,
-  driver: ProviderDriverKind.make("codex"),
+  driver: ProviderDriverKind.make("pi"),
   getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
   openSession: () => Effect.die("No provider process needed for these commands"),
@@ -253,7 +253,7 @@ const launch = (
   call(scope, "t3_thread_launch", {
     projectId,
     title,
-    modelSelection: { instanceId, model: "gpt-5" },
+    modelSelection: { instanceId, model: "openrouter/deepseek/deepseek-v4-flash" },
     ...extra,
   }).pipe(
     Effect.map((result) => {
@@ -271,7 +271,7 @@ const usersOwnThread = Effect.gen(function* () {
     threadId,
     projectId,
     title: "The user's own",
-    modelSelection: { instanceId, model: "gpt-5" },
+    modelSelection: { instanceId, model: "openrouter/deepseek/deepseek-v4-flash" },
     // Within an `auto` link's modes, so only the fence decides.
     runtimeMode: "auto",
     interactionMode: "default",
@@ -315,7 +315,7 @@ it.layer(makeTestLayer())("work a link starts", (it) => {
         parentNodeId: NodeId.make("node:child"),
         activeProviderThreadId: null,
         providerInstanceId: instanceId,
-        modelSelection: { instanceId, model: "gpt-5" },
+        modelSelection: { instanceId, model: "openrouter/deepseek/deepseek-v4-flash" },
         title: "Child",
         now: thread.createdAt,
         createdBy: "agent",
@@ -439,7 +439,7 @@ it.layer(makeTestLayer())("work a link starts", (it) => {
         threadId: parent,
         projectId,
         title: "Ship the importer",
-        modelSelection: { instanceId, model: "gpt-5" },
+        modelSelection: { instanceId, model: "openrouter/deepseek/deepseek-v4-flash" },
         runtimeMode: "full-access",
         interactionMode: "default",
         branch: null,
@@ -737,7 +737,7 @@ it.layer(makeTestLayer())("work a link starts", (it) => {
         threadId,
         projectId,
         title: "Live question",
-        modelSelection: { instanceId, model: "gpt-5" },
+        modelSelection: { instanceId, model: "openrouter/deepseek/deepseek-v4-flash" },
         runtimeMode: "full-access",
         interactionMode: "default",
         branch: null,
@@ -756,7 +756,7 @@ it.layer(makeTestLayer())("work a link starts", (it) => {
           providerInstanceId: instanceId,
           status: "ready",
           cwd: "/repo",
-          model: "gpt-5",
+          model: "openrouter/deepseek/deepseek-v4-flash",
           capabilities: TestProviderCapabilities,
           createdAt: now,
           updatedAt: now,

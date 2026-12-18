@@ -120,7 +120,7 @@ const defaultEnvDescriptor: ExecutionEnvironmentDescriptor = {
 
 const makeStubAdapter = (
   instanceId: ProviderInstanceId,
-  driver: ProviderDriverKind = ProviderDriverKind.make("codex"),
+  driver: ProviderDriverKind = ProviderDriverKind.make("pi"),
 ): ProviderAdapter.ProviderAdapter["Service"] => ({
   instanceId,
   driver,
@@ -154,14 +154,14 @@ const makeSubagent = (
   parentNodeId: NodeId.make("node:parent-root"),
   origin: "app_owned",
   createdBy: "agent",
-  driver: ProviderDriverKind.make("codex"),
-  providerInstanceId: ProviderInstanceId.make("codex"),
+  driver: ProviderDriverKind.make("pi"),
+  providerInstanceId: ProviderInstanceId.make("pi"),
   providerThreadId: null,
   childThreadId: null,
   nativeTaskRef: null,
   prompt: "Task prompt",
   title: null,
-  model: "gpt-5.4",
+  model: "openrouter/deepseek/deepseek-v4-flash",
   status: "running",
   result: null,
   startedAt: null,
@@ -177,8 +177,11 @@ const makeRun = (
   },
 ): OrchestrationV2Run => ({
   ordinal: 1,
-  providerInstanceId: ProviderInstanceId.make("codex"),
-  modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+  providerInstanceId: ProviderInstanceId.make("pi"),
+  modelSelection: {
+    instanceId: ProviderInstanceId.make("pi"),
+    model: "openrouter/deepseek/deepseek-v4-flash",
+  },
   providerThreadId: null,
   userMessageId: MessageId.make(`message:${overrides.id}`),
   rootNodeId: null,
@@ -606,7 +609,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         threadId: parentThreadId,
         childThreadId,
         title: "Merge",
-        model: "gpt-5.6-terra",
+        model: "openrouter/deepseek/deepseek-v4-flash",
         status: "completed",
         result: "terminal result",
         completionDelivery: { state: "pending", observedByRunId: null },
@@ -662,7 +665,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-ack",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("pi"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -772,7 +775,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
             id: taskId,
             threadId: parentThreadId,
             childThreadId,
-            model: "gpt-5.6-terra",
+            model: "openrouter/deepseek/deepseek-v4-flash",
             status: "running",
             completionDelivery: { state: "pending", observedByRunId: null },
           }),
@@ -806,7 +809,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-restart",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("pi"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -919,7 +922,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
             id,
             threadId: parentThreadId,
             childThreadId,
-            model: "gpt-5.6-terra",
+            model: "openrouter/deepseek/deepseek-v4-flash",
             status: "running",
           }),
         ),
@@ -959,7 +962,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-report",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("pi"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -1017,7 +1020,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
               id: taskId,
               threadId: parentThreadId,
               childThreadId,
-              model: "gpt-5.6-terra",
+              model: "openrouter/deepseek/deepseek-v4-flash",
               status: finished ? "completed" : "running",
               result: finished ? "done" : null,
               completionDelivery: { state: "pending", observedByRunId: null },
@@ -1065,7 +1068,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-next",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("pi"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -1154,7 +1157,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
                 threadId: parentThreadId,
                 runId: parentRunId,
                 childThreadId,
-                model: "gpt-5.6-terra",
+                model: "openrouter/deepseek/deepseek-v4-flash",
                 status: taskStatus,
                 completionDelivery: { state: "pending", observedByRunId: null },
               }),
@@ -1181,7 +1184,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
           thread: {
             threadId: parentThreadId,
             providerSessionId: "provider-session:mcp-orphan",
-            providerInstanceId: ProviderInstanceId.make("codex"),
+            providerInstanceId: ProviderInstanceId.make("pi"),
           },
           client: undefined,
           capabilities: new Set(["orchestration"]),
@@ -1255,7 +1258,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
             id: taskId,
             threadId: parentThreadId,
             childThreadId,
-            model: "gpt-5.6-terra",
+            model: "openrouter/deepseek/deepseek-v4-flash",
             completionDelivery: { state: "pending", observedByRunId: null },
           }),
         ],
@@ -1270,7 +1273,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-cancel-dispose-failed",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("pi"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -1332,7 +1335,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
             id: taskId,
             threadId: parentThreadId,
             childThreadId,
-            model: "gpt-5.6-terra",
+            model: "openrouter/deepseek/deepseek-v4-flash",
             completionDelivery: { state: "pending", observedByRunId: null },
           }),
         ],
@@ -1347,7 +1350,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-cancel-dispose-failed",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("pi"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -1415,7 +1418,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
           id: NodeId.make(id),
           threadId,
           childThreadId: childId,
-          model: "gpt-5.6-terra",
+          model: "openrouter/deepseek/deepseek-v4-flash",
           status: settled === undefined ? "running" : "completed",
           result: settled === undefined ? null : "Done.",
           completionDelivery: {
@@ -1472,7 +1475,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-cancel-grandchild",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("pi"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -1596,7 +1599,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
   const parentNodeId = NodeId.make("node:mcp-providers-root");
   const taskId = NodeId.make("node:mcp-providers-task");
   const projectId = ProjectId.make("project:mcp-providers");
-  const codexInstanceId = ProviderInstanceId.make("codex");
+  const piInstanceId = ProviderInstanceId.make("pi");
   const antigravityInstanceId = ProviderInstanceId.make("antigravity");
 
   const scope: McpInvocationScope = {
@@ -1605,7 +1608,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     thread: {
       threadId: parentThreadId,
       providerSessionId: "provider-session:mcp-providers",
-      providerInstanceId: codexInstanceId,
+      providerInstanceId: piInstanceId,
     },
     client: undefined,
     capabilities: new Set(["orchestration"]),
@@ -1637,7 +1640,10 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
 
   const parentProjection = (
     subagents: ReadonlyArray<OrchestrationV2Subagent>,
-    modelSelection: ModelSelection = { instanceId: codexInstanceId, model: "gpt-5.4" },
+    modelSelection: ModelSelection = {
+      instanceId: piInstanceId,
+      model: "openrouter/deepseek/deepseek-v4-flash",
+    },
   ): OrchestrationV2ThreadProjection =>
     makeThreadProjection(parentThreadId, {
       thread: {
@@ -1656,7 +1662,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           ordinal: 1,
           status: "running",
           rootNodeId: parentNodeId,
-          providerInstanceId: codexInstanceId,
+          providerInstanceId: piInstanceId,
           modelSelection,
         }),
       ],
@@ -1696,9 +1702,9 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           threadId: parentThreadId,
           runId: parentRunId,
           parentNodeId,
-          providerInstanceId: codexInstanceId,
+          providerInstanceId: piInstanceId,
           childThreadId,
-          model: "gpt-5.4",
+          model: "openrouter/deepseek/deepseek-v4-flash",
           status: ready && terminal ? "completed" : "running",
           result: ready && wake === "parent completion" ? "done" : null,
         });
@@ -1812,12 +1818,12 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           layerOrchestratorMcp({
             providers: [
               providerSnapshot({
-                instanceId: codexInstanceId,
-                driver: ProviderDriverKind.make("codex"),
-                model: "gpt-5.4",
+                instanceId: piInstanceId,
+                driver: ProviderDriverKind.make("pi"),
+                model: "openrouter/deepseek/deepseek-v4-flash",
               }),
             ],
-            adapterInstanceIds: [codexInstanceId],
+            adapterInstanceIds: [piInstanceId],
             wrapThreads: (real) =>
               ThreadManagementService.ThreadManagementService.of({
                 ...real,
@@ -1863,9 +1869,9 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         threadId: parentThreadId,
         runId: parentRunId,
         parentNodeId,
-        providerInstanceId: codexInstanceId,
+        providerInstanceId: piInstanceId,
         childThreadId,
-        model: "gpt-5.4",
+        model: "openrouter/deepseek/deepseek-v4-flash",
         status: "running",
       });
       yield* Effect.gen(function* () {
@@ -1927,12 +1933,12 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           layerOrchestratorMcp({
             providers: [
               providerSnapshot({
-                instanceId: codexInstanceId,
-                driver: ProviderDriverKind.make("codex"),
-                model: "gpt-5.4",
+                instanceId: piInstanceId,
+                driver: ProviderDriverKind.make("pi"),
+                model: "openrouter/deepseek/deepseek-v4-flash",
               }),
             ],
-            adapterInstanceIds: [codexInstanceId],
+            adapterInstanceIds: [piInstanceId],
             wrapThreads: (real) =>
               ThreadManagementService.ThreadManagementService.of({
                 ...real,
@@ -2091,8 +2097,8 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     () =>
       Effect.gen(function* () {
         const disabledAntigravityInstanceId = ProviderInstanceId.make("antigravity-alt");
-        const disabledWithoutAdapterInstanceId = ProviderInstanceId.make("codex-without-adapter");
-        const projectDisabledInstanceId = ProviderInstanceId.make("codex-project-off");
+        const disabledWithoutAdapterInstanceId = ProviderInstanceId.make("pi-without-adapter");
+        const projectDisabledInstanceId = ProviderInstanceId.make("pi-project-off");
         const forkOnlyInstanceId = ProviderInstanceId.make("forkOnly");
         const forkShadow = yield* buildUnavailableProviderSnapshot({
           driverKind: "forkOnly",
@@ -2102,19 +2108,14 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         });
         let providers: ReadonlyArray<ServerProvider> = [
           providerSnapshot({
-            instanceId: codexInstanceId,
-            driver: ProviderDriverKind.make("codex"),
-            model: "gpt-5.4",
-          }),
-          providerSnapshot({
-            instanceId: ProviderInstanceId.make("claudeAgent"),
-            driver: ProviderDriverKind.make("claudeAgent"),
-            model: "claude-sonnet-4-6",
-          }),
-          providerSnapshot({
-            instanceId: ProviderInstanceId.make("pi"),
+            instanceId: piInstanceId,
             driver: ProviderDriverKind.make("pi"),
-            model: "pi-model",
+            model: "openrouter/deepseek/deepseek-v4-flash",
+          }),
+          providerSnapshot({
+            instanceId: ProviderInstanceId.make("opencode"),
+            driver: ProviderDriverKind.make("opencode"),
+            model: "openai/gpt-5.4-mini",
           }),
           providerSnapshot({
             instanceId: ProviderInstanceId.make("acpRegistry"),
@@ -2134,14 +2135,14 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           }),
           providerSnapshot({
             instanceId: disabledWithoutAdapterInstanceId,
-            driver: ProviderDriverKind.make("codex"),
-            model: "gpt-5.4",
+            driver: ProviderDriverKind.make("pi"),
+            model: "openrouter/deepseek/deepseek-v4-flash",
             enabled: false,
           }),
           providerSnapshot({
             instanceId: projectDisabledInstanceId,
-            driver: ProviderDriverKind.make("codex"),
-            model: "gpt-5.4",
+            driver: ProviderDriverKind.make("pi"),
+            model: "openrouter/deepseek/deepseek-v4-flash",
           }),
           forkShadow,
         ];
@@ -2182,9 +2183,8 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           }
 
           for (const instanceId of [
-            codexInstanceId,
-            ProviderInstanceId.make("claudeAgent"),
-            ProviderInstanceId.make("pi"),
+            piInstanceId,
+            ProviderInstanceId.make("opencode"),
             ProviderInstanceId.make("acpRegistry"),
             antigravityInstanceId,
           ]) {
@@ -2232,8 +2232,12 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             layerOrchestratorMcp({
               settings: {
                 providerInstances: {
-                  [ProviderInstanceId.make("pi")]: {
+                  [piInstanceId]: {
                     driver: ProviderDriverKind.make("pi"),
+                    enabled: true,
+                  },
+                  [ProviderInstanceId.make("opencode")]: {
+                    driver: ProviderDriverKind.make("opencode"),
                     enabled: true,
                   },
                   [ProviderInstanceId.make("acpRegistry")]: {
@@ -2244,7 +2248,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
                     driver: ProviderDriverKind.make("antigravity"),
                     enabled: true,
                   },
-                  [projectDisabledInstanceId]: { driver: ProviderDriverKind.make("codex") },
+                  [projectDisabledInstanceId]: { driver: ProviderDriverKind.make("pi") },
                 },
                 projectSettingsOverrides: {
                   [projectId]: {
@@ -2258,10 +2262,9 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
                   getProviders: Effect.sync(() => providers),
                 }),
               adapterInstanceIds: [
-                codexInstanceId,
+                piInstanceId,
                 projectDisabledInstanceId,
-                ProviderInstanceId.make("claudeAgent"),
-                ProviderInstanceId.make("pi"),
+                ProviderInstanceId.make("opencode"),
                 ProviderInstanceId.make("acpRegistry"),
                 antigravityInstanceId,
                 disabledAntigravityInstanceId,
@@ -2293,12 +2296,12 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     const catalog: ReadonlyArray<ServerProvider> = [
       {
         ...providerSnapshot({
-          instanceId: codexInstanceId,
-          driver: ProviderDriverKind.make("codex"),
+          instanceId: piInstanceId,
+          driver: ProviderDriverKind.make("pi"),
         }),
-        displayName: "Codex",
+        displayName: "Pi",
         models: [
-          model("gpt-6", {
+          model("sol-6", {
             name: "Sol",
             capabilities: {
               optionDescriptors: [
@@ -2324,9 +2327,9 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
               ],
             },
           }),
-          model("gpt-5", { name: "Code Legacy", isLegacy: true }),
-          model("gpt-4", { isLegacy: true }),
-          model("gpt-3", { name: "GPT-3", isLegacy: true }),
+          model("sol-5", { name: "Sol Legacy", isLegacy: true }),
+          model("sol-4", { isLegacy: true }),
+          model("sol-3", { name: "SOL-3", isLegacy: true }),
           model("my-alpha", { isCustom: true }),
         ],
       },
@@ -2356,7 +2359,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           layerOrchestratorMcp({
             settings: {
               favorites: [
-                { provider: codexInstanceId, model: "gpt-4" },
+                { provider: piInstanceId, model: "sol-4" },
                 { provider: opencodeInstanceId, model: "oc/m10-previous" },
               ],
               providerModelPreferences: {
@@ -2364,13 +2367,13 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
               },
             },
             providers,
-            adapterInstanceIds: [codexInstanceId, opencodeInstanceId],
+            adapterInstanceIds: [piInstanceId, opencodeInstanceId],
             wrapThreads: (real) =>
               ThreadManagementService.ThreadManagementService.of({
                 ...real,
                 getThreadRecords: () =>
                   Effect.succeed(
-                    parentProjection([], { instanceId: codexInstanceId, model: "gpt-3" }),
+                    parentProjection([], { instanceId: piInstanceId, model: "sol-3" }),
                   ),
               }),
           }),
@@ -2389,8 +2392,8 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
       () =>
         Effect.gen(function* () {
           assert.deepEqual(listing(yield* capabilitiesWith()), [
-            // gpt-4 is a favorite and gpt-3 is the caller's model; legacy gpt-5 is left out.
-            { id: codexInstanceId, models: ["gpt-6", "gpt-4", "gpt-3", "my-alpha"], omitted: 1 },
+            // sol-4 is a favorite and sol-3 is the caller's model; legacy sol-5 is left out.
+            { id: piInstanceId, models: ["sol-6", "sol-4", "sol-3", "my-alpha"], omitted: 1 },
             {
               id: opencodeInstanceId,
               models: [
@@ -2413,8 +2416,8 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
 
     it.effect("search matches every word and caps each provider's matches", () =>
       Effect.gen(function* () {
-        assert.deepEqual(listing(yield* capabilitiesWith("GPT 5")), [
-          { id: codexInstanceId, models: ["gpt-5"], omitted: 0 },
+        assert.deepEqual(listing(yield* capabilitiesWith("SOL 5")), [
+          { id: piInstanceId, models: ["sol-5"], omitted: 0 },
           { id: opencodeInstanceId, models: [], omitted: 0 },
         ]);
         const opencode = listing(yield* capabilitiesWith("oc/m"))[1];
@@ -2424,15 +2427,15 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           omitted: 3,
         });
         // A word naming the provider matches all its models, so legacy ones stay out.
-        assert.deepEqual(listing(yield* capabilitiesWith("Codex")), [
-          { id: codexInstanceId, models: ["gpt-6", "gpt-4", "gpt-3", "my-alpha"], omitted: 1 },
+        assert.deepEqual(listing(yield* capabilitiesWith("Pi")), [
+          { id: piInstanceId, models: ["sol-6", "sol-4", "sol-3", "my-alpha"], omitted: 1 },
           { id: opencodeInstanceId, models: [], omitted: 0 },
         ]);
         assert.deepEqual(listing(yield* capabilitiesWith(" ")), listing(yield* capabilitiesWith()));
-        for (const search of ["code", "codex code", "  CODE  "]) {
+        for (const search of ["legacy", "pi legacy", "  LEGACY  "]) {
           assert.deepEqual(listing(yield* capabilitiesWith(search))[0], {
-            id: codexInstanceId,
-            models: ["gpt-5"],
+            id: piInstanceId,
+            models: ["sol-5"],
             omitted: 0,
           });
         }
@@ -2440,9 +2443,9 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           listing(yield* capabilitiesWith("open"))[1],
           listing(yield* capabilitiesWith())[1],
         );
-        assert.deepEqual(listing(yield* capabilitiesWith("codex gpt 5"))[0], {
-          id: codexInstanceId,
-          models: ["gpt-5"],
+        assert.deepEqual(listing(yield* capabilitiesWith("pi sol 5"))[0], {
+          id: piInstanceId,
+          models: ["sol-5"],
           omitted: 0,
         });
       }),
@@ -2451,15 +2454,15 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     it.effect("search matches accents written precomposed or with combining marks", () =>
       Effect.gen(function* () {
         // The name is decomposed (NFD); searches arrive in either form, or as an unaccented prefix.
-        const [codex, opencode] = catalog;
+        const [pi, opencode] = catalog;
         const providers = [
-          { ...codex!, models: [...codex!.models, model("gpt-7", { name: "Cafe\u0301" })] },
+          { ...pi!, models: [...pi!.models, model("sol-7", { name: "Cafe\u0301" })] },
           opencode!,
         ];
         for (const search of ["cafe", "caf\u00e9", "CAFE\u0301"]) {
           assert.deepEqual(listing(yield* capabilitiesWith(search, providers))[0], {
-            id: codexInstanceId,
-            models: ["gpt-7"],
+            id: piInstanceId,
+            models: ["sol-7"],
             omitted: 0,
           });
         }
@@ -2468,10 +2471,10 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
 
     it.effect("describes models by id, distinct label, and option values", () =>
       Effect.gen(function* () {
-        const codex = (yield* capabilitiesWith()).providers[0];
-        assert.deepEqual(codex?.models.slice(0, 4), [
+        const pi = (yield* capabilitiesWith()).providers[0];
+        assert.deepEqual(pi?.models.slice(0, 4), [
           {
-            id: "gpt-6",
+            id: "sol-6",
             label: "Sol",
             options: [
               { id: "effort", values: ["low", "high"], default: "high" },
@@ -2479,8 +2482,8 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
               { id: "agent", values: ["build"], default: "build" },
             ],
           },
-          { id: "gpt-4", favorite: true },
-          { id: "gpt-3" },
+          { id: "sol-4", favorite: true },
+          { id: "sol-3" },
           { id: "my-alpha" },
         ]);
       }),
@@ -2588,18 +2591,19 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
   it.effect("re-probes a signed-out provider before reporting it unable to run a child task", () =>
     Effect.gen(function* () {
       const piInstanceId = ProviderInstanceId.make("pi");
+      const opencodeInstanceId = ProviderInstanceId.make("opencode");
       const pi = providerSnapshot({
         instanceId: piInstanceId,
         driver: ProviderDriverKind.make("pi"),
         model: "pi-model",
       });
-      const codex = providerSnapshot({
-        instanceId: codexInstanceId,
-        driver: ProviderDriverKind.make("codex"),
-        model: "gpt-5.4",
+      const opencode = providerSnapshot({
+        instanceId: opencodeInstanceId,
+        driver: ProviderDriverKind.make("opencode"),
+        model: "openai/gpt-5.4-mini",
       });
       let providers: ReadonlyArray<ServerProvider> = [
-        codex,
+        opencode,
         { ...pi, status: "warning", auth: { status: "unauthenticated" } },
       ];
       const refreshedInstances: Array<ProviderInstanceId> = [];
@@ -2617,6 +2621,10 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             settings: {
               providerInstances: {
                 [piInstanceId]: { driver: ProviderDriverKind.make("pi"), enabled: true },
+                [opencodeInstanceId]: {
+                  driver: ProviderDriverKind.make("opencode"),
+                  enabled: true,
+                },
               },
             },
             wrapProviderRegistry: (real) =>
@@ -2626,11 +2634,11 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
                 refreshInstance: (instanceId) =>
                   Effect.sync(() => {
                     refreshedInstances.push(instanceId);
-                    providers = [codex, pi];
+                    providers = [opencode, pi];
                     return providers;
                   }),
               }),
-            adapterInstanceIds: [codexInstanceId, piInstanceId],
+            adapterInstanceIds: [piInstanceId, opencodeInstanceId],
             wrapThreads: (real) =>
               ThreadManagementService.ThreadManagementService.of({
                 ...real,
@@ -2654,8 +2662,8 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           id: taskId,
           threadId: parentThreadId,
           childThreadId,
-          providerInstanceId: codexInstanceId,
-          model: "gpt-5.4",
+          providerInstanceId: piInstanceId,
+          model: "openrouter/deepseek/deepseek-v4-flash",
           status: "running",
         });
         const notARepository = (cwd: string) =>
@@ -2688,12 +2696,12 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             layerOrchestratorMcp({
               providers: [
                 providerSnapshot({
-                  instanceId: codexInstanceId,
-                  driver: ProviderDriverKind.make("codex"),
-                  model: "gpt-5.4",
+                  instanceId: piInstanceId,
+                  driver: ProviderDriverKind.make("pi"),
+                  model: "openrouter/deepseek/deepseek-v4-flash",
                 }),
               ],
-              adapterInstanceIds: [codexInstanceId],
+              adapterInstanceIds: [piInstanceId],
               wrapThreads: (real) =>
                 ThreadManagementService.ThreadManagementService.of({
                   ...real,
@@ -2775,8 +2783,8 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             id: taskId,
             threadId: parentThreadId,
             childThreadId,
-            providerInstanceId: codexInstanceId,
-            model: "gpt-5.4",
+            providerInstanceId: piInstanceId,
+            model: "openrouter/deepseek/deepseek-v4-flash",
             status: "running",
           });
           yield* Effect.gen(function* () {
@@ -2799,12 +2807,12 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
               layerOrchestratorMcp({
                 providers: [
                   providerSnapshot({
-                    instanceId: codexInstanceId,
-                    driver: ProviderDriverKind.make("codex"),
-                    model: "gpt-5.4",
+                    instanceId: piInstanceId,
+                    driver: ProviderDriverKind.make("pi"),
+                    model: "openrouter/deepseek/deepseek-v4-flash",
                   }),
                 ],
-                adapterInstanceIds: [codexInstanceId],
+                adapterInstanceIds: [piInstanceId],
                 wrapThreads: (real) =>
                   ThreadManagementService.ThreadManagementService.of({
                     ...real,
@@ -2852,7 +2860,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
 
   it.effect("driver-only delegation skips an instance the project turned off", () =>
     Effect.gen(function* () {
-      const altInstanceId = ProviderInstanceId.make("codex-alt");
+      const altInstanceId = ProviderInstanceId.make("pi-alt");
       const dispatched = yield* Ref.make<ReadonlyArray<OrchestrationV2ServerCommand>>([]);
       const task = makeSubagent({
         id: taskId,
@@ -2862,7 +2870,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         providerInstanceId: altInstanceId,
         childThreadId,
         prompt: "Summarize the diff.",
-        model: "gpt-5.4",
+        model: "openrouter/deepseek/deepseek-v4-flash",
         status: "running",
       });
       let delegated = false;
@@ -2871,7 +2879,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         const service = yield* OrchestratorMcpService.OrchestratorMcpService;
         const result = yield* service.delegateTask(scope, {
           task: "Summarize the diff.",
-          target: { driverKind: ProviderDriverKind.make("codex") },
+          target: { driverKind: ProviderDriverKind.make("pi") },
           mode: "async",
           clientRequestId: "delegate-driver-skip-disabled-1",
         });
@@ -2887,17 +2895,17 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           layerOrchestratorMcp({
             providers: [
               providerSnapshot({
-                instanceId: codexInstanceId,
-                driver: ProviderDriverKind.make("codex"),
-                model: "gpt-5.4",
+                instanceId: piInstanceId,
+                driver: ProviderDriverKind.make("pi"),
+                model: "openrouter/deepseek/deepseek-v4-flash",
               }),
               providerSnapshot({
                 instanceId: altInstanceId,
-                driver: ProviderDriverKind.make("codex"),
-                model: "gpt-5.4",
+                driver: ProviderDriverKind.make("pi"),
+                model: "openrouter/deepseek/deepseek-v4-flash",
               }),
             ],
-            adapterInstanceIds: [codexInstanceId, altInstanceId],
+            adapterInstanceIds: [piInstanceId, altInstanceId],
             wrapThreads: (real) =>
               ThreadManagementService.ThreadManagementService.of({
                 ...real,
@@ -2909,9 +2917,9 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
                       : childProjection,
                   ),
                 isProviderInstanceEnabledForProject: ({ instanceId }) =>
-                  Effect.succeed(instanceId !== codexInstanceId),
+                  Effect.succeed(instanceId !== piInstanceId),
                 assertProviderInstanceEnabled: ({ projectId, instanceId }) =>
-                  instanceId === codexInstanceId
+                  instanceId === piInstanceId
                     ? Effect.fail(
                         new ThreadManagementService.ThreadManagementProviderInstanceDisabledError({
                           projectId,
@@ -2952,10 +2960,10 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           threadId: parentThreadId,
           runId: parentRunId,
           parentNodeId,
-          providerInstanceId: codexInstanceId,
+          providerInstanceId: piInstanceId,
           childThreadId,
           prompt: "Summarize the diff.",
-          model: "gpt-5.4",
+          model: "openrouter/deepseek/deepseek-v4-flash",
           status: "running",
         });
         const childRun = makeRun({
@@ -2969,7 +2977,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           const delegation = yield* Effect.forkChild(
             service.delegateTask(scope, {
               task: "Summarize the diff.",
-              target: { driverKind: ProviderDriverKind.make("codex") },
+              target: { driverKind: ProviderDriverKind.make("pi") },
               mode,
               clientRequestId: `delegate-caller-gone-${mode}`,
             }),
@@ -2985,12 +2993,12 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             layerOrchestratorMcp({
               providers: [
                 providerSnapshot({
-                  instanceId: codexInstanceId,
-                  driver: ProviderDriverKind.make("codex"),
-                  model: "gpt-5.4",
+                  instanceId: piInstanceId,
+                  driver: ProviderDriverKind.make("pi"),
+                  model: "openrouter/deepseek/deepseek-v4-flash",
                 }),
               ],
-              adapterInstanceIds: [codexInstanceId],
+              adapterInstanceIds: [piInstanceId],
               wrapThreads: (real) =>
                 ThreadManagementService.ThreadManagementService.of({
                   ...real,
@@ -3033,33 +3041,49 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
   );
 
   it.effect.each([
-    { name: "parent instance", parentEnabled: true, model: "gpt-5.4" },
-    { name: "alternate instance", parentEnabled: false, model: "gpt-5.5" },
+    {
+      name: "parent instance",
+      parentEnabled: true,
+      model: "openrouter/deepseek/deepseek-v4-flash",
+    },
+    {
+      name: "alternate instance",
+      parentEnabled: false,
+      model: "openrouter/deepseek/deepseek-v4-pro",
+    },
   ])(
     "replays accepted creation on the $name without authorizing new disabled work",
     ({ parentEnabled, model }) =>
       Effect.gen(function* () {
-        const altInstanceId = ProviderInstanceId.make("codex-alt");
-        const driver = ProviderDriverKind.make("codex");
+        const altInstanceId = ProviderInstanceId.make("pi-alt");
+        const driver = ProviderDriverKind.make("pi");
         const cwd = yield* checkpointWorkspace("mcp-create-retry");
         const layerTest = layerIsolatedMcpEnvironment({
           name: "mcp-create-retry",
           runtimePolicyOverride: { cwd },
-          adapters: [codexInstanceId, altInstanceId].map((instanceId) =>
+          adapters: [piInstanceId, altInstanceId].map((instanceId) =>
             makeStubAdapter(instanceId, driver),
           ),
           settings: {
             providerInstances: {
-              [codexInstanceId]: { driver: "codex", enabled: true },
-              [altInstanceId]: { driver: "codex", enabled: true },
+              [piInstanceId]: { driver: "pi", enabled: true },
+              [altInstanceId]: { driver: "pi", enabled: true },
             },
             projectSettingsOverrides: {
-              [projectId]: { providerInstances: { [codexInstanceId]: { enabled: parentEnabled } } },
+              [projectId]: { providerInstances: { [piInstanceId]: { enabled: parentEnabled } } },
             },
           },
           providers: [
-            providerSnapshot({ instanceId: codexInstanceId, driver, model: "gpt-5.4" }),
-            providerSnapshot({ instanceId: altInstanceId, driver, model: "gpt-5.5" }),
+            providerSnapshot({
+              instanceId: piInstanceId,
+              driver,
+              model: "openrouter/deepseek/deepseek-v4-flash",
+            }),
+            providerSnapshot({
+              instanceId: altInstanceId,
+              driver,
+              model: "openrouter/deepseek/deepseek-v4-pro",
+            }),
           ],
         });
         yield* Effect.gen(function* () {
@@ -3074,7 +3098,10 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             threadId: parentThreadId,
             projectId,
             title: "MCP parent",
-            modelSelection: { instanceId: codexInstanceId, model: "gpt-5.4" },
+            modelSelection: {
+              instanceId: piInstanceId,
+              model: "openrouter/deepseek/deepseek-v4-flash",
+            },
             runtimeMode: "approval-required",
             interactionMode: "default",
             branch: null,
@@ -3098,8 +3125,8 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           const first = yield* service.createThreads(scope, request);
           const child = first.threads[0]!;
           const selection = parentEnabled
-            ? { instanceId: codexInstanceId, model: "gpt-5.4" }
-            : { instanceId: altInstanceId, model: "gpt-5.5" };
+            ? { instanceId: piInstanceId, model: "openrouter/deepseek/deepseek-v4-flash" }
+            : { instanceId: altInstanceId, model: "openrouter/deepseek/deepseek-v4-pro" };
           assert.equal(first.threads.length, 1);
           assert.equal(child.providerInstanceId, selection.instanceId);
           assert.equal(child.model, selection.model);
@@ -3192,7 +3219,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             projectSettingsOverrides: {
               [projectId]: {
                 providerInstances: {
-                  [codexInstanceId]: { enabled: false },
+                  [piInstanceId]: { enabled: false },
                   [altInstanceId]: { enabled: false },
                 },
               },
@@ -3230,7 +3257,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     "a blocking %s delegation cancelled mid-wait wakes its parent like an async task",
     (placement) =>
       Effect.gen(function* () {
-        const driver = ProviderDriverKind.make("codex");
+        const driver = ProviderDriverKind.make("pi");
         const options = [{ id: "reasoningEffort", value: "medium" }];
         const waiting = yield* Deferred.make<void>();
         const remoteChild = {
@@ -3240,11 +3267,17 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         };
         const layerTest = layerIsolatedMcpEnvironment({
           name: "mcp-wait-cancelled",
-          adapters: [makeStubAdapter(codexInstanceId, driver)],
+          adapters: [makeStubAdapter(piInstanceId, driver)],
           settings: {
-            providerInstances: { [codexInstanceId]: { driver: "codex", enabled: true } },
+            providerInstances: { [piInstanceId]: { driver: "pi", enabled: true } },
           },
-          providers: [providerSnapshot({ instanceId: codexInstanceId, driver, model: "gpt-5.4" })],
+          providers: [
+            providerSnapshot({
+              instanceId: piInstanceId,
+              driver,
+              model: "openrouter/deepseek/deepseek-v4-flash",
+            }),
+          ],
           wrapThreads: (threads) =>
             ThreadManagementService.ThreadManagementService.of({
               ...threads,
@@ -3292,7 +3325,11 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             threadId: parentThreadId,
             projectId,
             title: "MCP parent",
-            modelSelection: { instanceId: codexInstanceId, model: "gpt-5.4", options },
+            modelSelection: {
+              instanceId: piInstanceId,
+              model: "openrouter/deepseek/deepseek-v4-flash",
+              options,
+            },
             runtimeMode: "full-access",
             interactionMode: "default",
             branch: null,
@@ -3343,12 +3380,12 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     "inherits an available parent instance for driver-only targets and otherwise selects a healthy peer",
     () =>
       Effect.gen(function* () {
-        const codexAltInstanceId = ProviderInstanceId.make("codex-alt");
-        const driver = ProviderDriverKind.make("codex");
-        const claudeDriver = ProviderDriverKind.make("claudeAgent");
+        const piAltInstanceId = ProviderInstanceId.make("pi-alt");
+        const driver = ProviderDriverKind.make("pi");
+        const opencodeDriver = ProviderDriverKind.make("opencode");
         const parentModelSelection = {
-          instanceId: codexInstanceId,
-          model: "gpt-5.4",
+          instanceId: piInstanceId,
+          model: "openrouter/deepseek/deepseek-v4-flash",
           options: [{ id: "reasoningEffort", value: "high" }],
         } as const;
         const task = makeSubagent({
@@ -3357,10 +3394,10 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           runId: parentRunId,
           parentNodeId,
           driver,
-          providerInstanceId: codexInstanceId,
+          providerInstanceId: piInstanceId,
           childThreadId,
           prompt: "Summarize the diff.",
-          model: "gpt-5.4",
+          model: "openrouter/deepseek/deepseek-v4-flash",
           status: "running",
         });
         const cases = [
@@ -3369,7 +3406,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             inheritedEnabled: true,
             peerEnabled: true,
             explicit: false,
-            selectedInstanceId: codexInstanceId,
+            selectedInstanceId: piInstanceId,
             candidateDriver: driver,
           },
           {
@@ -3377,7 +3414,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             inheritedEnabled: false,
             peerEnabled: true,
             explicit: false,
-            selectedInstanceId: codexAltInstanceId,
+            selectedInstanceId: piAltInstanceId,
             candidateDriver: driver,
           },
           {
@@ -3394,7 +3431,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             peerEnabled: false,
             explicit: false,
             selectedInstanceId: null,
-            candidateDriver: claudeDriver,
+            candidateDriver: opencodeDriver,
           },
           {
             name: "explicit-unavailable",
@@ -3425,7 +3462,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             inheritedEnabled: true,
             peerEnabled: true,
             explicit: true,
-            selectedInstanceId: codexAltInstanceId,
+            selectedInstanceId: piAltInstanceId,
             candidateDriver: driver,
           },
         ] as const;
@@ -3443,7 +3480,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
                   ? ({
                       providerInstanceId:
                         testCase.selectedInstanceId === null
-                          ? codexInstanceId
+                          ? piInstanceId
                           : testCase.selectedInstanceId,
                     } as const)
                   : ({ driverKind: testCase.candidateDriver } as const);
@@ -3463,7 +3500,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
                 testCase.name === "explicit-disabled-without-adapter"
               ) {
                 const expectedMessage =
-                  `Provider ${codexInstanceId} cannot run a child task: ` +
+                  `Provider ${piInstanceId} cannot run a child task: ` +
                   (testCase.name === "explicit-disabled-without-adapter"
                     ? "No V2 provider adapter is registered. "
                     : "") +
@@ -3479,7 +3516,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
                 assert.equal(threadError.message, expectedMessage);
               }
               if (testCase.name === "cross-driver-no-available-candidate") {
-                assert.isTrue(error.message.includes("driver claudeAgent"), testCase.name);
+                assert.isTrue(error.message.includes("driver opencode"), testCase.name);
                 const threadError = yield* service
                   .createThreads(scope, {
                     threads: [{ prompt: "Summarize the diff.", target }],
@@ -3492,7 +3529,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
                   `${testCase.name}-createThreads`,
                 );
                 assert.isTrue(
-                  threadError.message.includes("driver claudeAgent"),
+                  threadError.message.includes("driver opencode"),
                   `${testCase.name}-createThreads`,
                 );
               }
@@ -3525,29 +3562,29 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             if (testCase.name === "healthy-inherited") {
               assert.deepEqual(request.modelSelection, parentModelSelection, testCase.name);
             } else {
-              assert.equal(request.modelSelection.model, "codex-alt-model", testCase.name);
+              assert.equal(request.modelSelection.model, "pi-alt-model", testCase.name);
             }
           }).pipe(
             Effect.provide(
               layerOrchestratorMcp({
                 providers: [
                   providerSnapshot({
-                    instanceId: codexInstanceId,
+                    instanceId: piInstanceId,
                     driver,
-                    model: "gpt-5.4",
+                    model: "openrouter/deepseek/deepseek-v4-flash",
                     enabled: testCase.inheritedEnabled,
                   }),
                   providerSnapshot({
-                    instanceId: codexAltInstanceId,
+                    instanceId: piAltInstanceId,
                     driver: testCase.candidateDriver,
-                    model: "codex-alt-model",
+                    model: "pi-alt-model",
                     enabled: testCase.peerEnabled,
                   }),
                 ],
                 adapterInstanceIds:
                   testCase.name === "explicit-disabled-without-adapter"
-                    ? [codexAltInstanceId]
-                    : [codexInstanceId, codexAltInstanceId],
+                    ? [piAltInstanceId]
+                    : [piInstanceId, piAltInstanceId],
                 wrapThreads: (real) =>
                   ThreadManagementService.ThreadManagementService.of({
                     ...real,
@@ -3593,7 +3630,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
       threadId: null,
       sendMode: "queue",
       workspaceStrategy: { type: "root" },
-      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
+      modelSelection: { instanceId: ProviderInstanceId.make("pi"), model: "sol-5" },
       runtimeMode: "approval-required",
       interactionMode: "default",
       createdBy: "agent",
@@ -3820,7 +3857,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
       threadId: null,
       sendMode: "queue",
       workspaceStrategy: { type: "root" },
-      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
+      modelSelection: { instanceId: ProviderInstanceId.make("pi"), model: "sol-5" },
       runtimeMode: "approval-required",
       interactionMode: "default",
       createdBy: "agent",
@@ -3936,8 +3973,8 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     it.effect("uses the environment's default model when the project inherits it", () =>
       Effect.gen(function* () {
         const environmentDefault = {
-          instanceId: ProviderInstanceId.make("claudeAgent"),
-          model: "claude-opus-5-5",
+          instanceId: ProviderInstanceId.make("opencode"),
+          model: "openai/gpt-5.4-mini",
         };
         const inputs = yield* Ref.make<ReadonlyArray<ScheduledTaskUpsertInput>>([]);
         const mcp = yield* OrchestratorMcpService.OrchestratorMcpService.pipe(
@@ -4022,12 +4059,12 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     "inherits delegated options, merges overrides, and resets on explicit clearing or a new target",
     () =>
       Effect.gen(function* () {
-        const peerId = ProviderInstanceId.make("codex-subscription-2");
+        const peerId = ProviderInstanceId.make("pi-subscription-2");
         const antigravityId = ProviderInstanceId.make("antigravity");
-        const driver = ProviderDriverKind.make("codex");
+        const driver = ProviderDriverKind.make("pi");
         const inherited = {
-          instanceId: codexInstanceId,
-          model: "gpt-5.4",
+          instanceId: piInstanceId,
+          model: "openrouter/deepseek/deepseek-v4-flash",
           options: [
             { id: "reasoningEffort", value: "high" },
             { id: "serviceTier", value: "priority" },
@@ -4052,19 +4089,19 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           },
           {
             name: "same model by alias",
-            target: { model: "GPT" },
-            expected: { ...inherited, model: "GPT" },
+            target: { model: "FLASH" },
+            expected: { ...inherited, model: "FLASH" },
           },
           {
             name: "parent named the same model by alias",
-            parent: { ...inherited, model: "gpt" },
+            parent: { ...inherited, model: "flash" },
             target: { model: inherited.model },
             expected: inherited,
           },
           {
             name: "change model",
             target: { model: "other-model" },
-            expected: { instanceId: codexInstanceId, model: "other-model" },
+            expected: { instanceId: piInstanceId, model: "other-model" },
           },
           {
             name: "change provider with override",
@@ -4108,7 +4145,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             name: "a retry is not refused for options its model no longer accepts",
             retry: true,
             target: { model: "ultracode-model", options: { effort: "low" } },
-            expected: { instanceId: codexInstanceId, model: "ultracode-model" },
+            expected: { instanceId: piInstanceId, model: "ultracode-model" },
           },
           {
             name: "change provider without a model prefers the user's top starred model",
@@ -4152,7 +4189,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             name: "old Ultracode effort level",
             target: { model: "ultracode-model", options: { effort: "ultracode" } },
             expected: {
-              instanceId: codexInstanceId,
+              instanceId: piInstanceId,
               model: "ultracode-model",
               options: [
                 { id: "effort", value: "xhigh" },
@@ -4164,7 +4201,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         const providers: ReadonlyArray<ServerProvider> = [
           {
             ...providerSnapshot({
-              instanceId: codexInstanceId,
+              instanceId: piInstanceId,
               driver,
               model: inherited.model,
             }),
@@ -4174,7 +4211,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
                 name: model,
                 isCustom: false,
                 capabilities: null,
-                ...(model === inherited.model ? { aliases: ["gpt"] } : {}),
+                ...(model === inherited.model ? { aliases: ["flash"] } : {}),
               })),
               {
                 slug: "ultracode-model",
@@ -4265,7 +4302,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
               layerOrchestratorMcp({
                 settings: "settings" in testCase ? testCase.settings : {},
                 providers,
-                adapterInstanceIds: [codexInstanceId, peerId, antigravityId],
+                adapterInstanceIds: [piInstanceId, peerId, antigravityId],
                 wrapThreads: (real) =>
                   ThreadManagementService.ThreadManagementService.of({
                     ...real,
@@ -4485,7 +4522,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
             kind: "subagent",
             description: "Review the diff",
             parentTaskId: "task-parent",
-            providerInstanceId: ProviderInstanceId.make("codex"),
+            providerInstanceId: ProviderInstanceId.make("pi"),
             childThreadId: ThreadId.make("thread:b-child"),
           },
           { taskId: "task-tests", kind: "command", awaited: true },
@@ -4664,9 +4701,9 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
 });
 
 describe("OrchestratorMcpService thread stop", () => {
-  const driver = ProviderDriverKind.make("codex");
-  const instanceId = ProviderInstanceId.make("codex");
-  const modelSelection = { instanceId, model: "gpt-5.4" };
+  const driver = ProviderDriverKind.make("pi");
+  const instanceId = ProviderInstanceId.make("pi");
+  const modelSelection = { instanceId, model: "openrouter/deepseek/deepseek-v4-flash" };
   const threadId = ThreadId.make("thread:mcp-stop");
   const client: McpInvocationScope = {
     environmentId: EnvironmentId.make("environment:mcp-stop"),
@@ -4868,9 +4905,9 @@ describe("OrchestratorMcpService thread stop", () => {
     "task_cancel cancels a parent-queued follow-up and task_status accepts the listed id only from the owner",
     () =>
       Effect.gen(function* () {
-        const driver = ProviderDriverKind.make("codex");
-        const instanceId = ProviderInstanceId.make("codex");
-        const modelSelection = { instanceId, model: "gpt-5.4" };
+        const driver = ProviderDriverKind.make("pi");
+        const instanceId = ProviderInstanceId.make("pi");
+        const modelSelection = { instanceId, model: "openrouter/deepseek/deepseek-v4-flash" };
         const cwd = yield* checkpointWorkspace("task-cancel-and-list");
         const turns: Array<McpToolkitSupport.ScriptedStartedTurn> = [];
         let onInterrupt: Effect.Effect<void> = Effect.void;

@@ -45,8 +45,8 @@ const makeServerProvider = (driver: string, models: ReadonlyArray<string>): Serv
 });
 
 const providers: ReadonlyArray<ServerProvider> = [
-  makeServerProvider("codex", ["gpt-6-sol"]),
-  makeServerProvider("claudeAgent", ["claude-opus-5-5"]),
+  makeServerProvider("cursor", ["claude-opus-5-5"]),
+  makeServerProvider("muse", ["claude-opus-5-5"]),
 ];
 const label = (driver: string, model: string) => modelLabel(providers, driver, model);
 
@@ -80,8 +80,8 @@ const turn = (id: string, usage: TurnTokenUsage): OrchestrationV2ProviderTurn =>
 const context = (runId: string, segment: ProviderTurnSegment): ProviderTurnAnalyticsContext => ({
   runId: RunId.make(runId),
   modelSelection: {
-    instanceId: ProviderInstanceId.make("codex"),
-    model: "gpt-6-sol",
+    instanceId: ProviderInstanceId.make("cursor"),
+    model: "claude-opus-5-5",
     options: [
       { id: "reasoningEffort", value: "xhigh" },
       { id: "serviceTier", value: "priority" },
@@ -135,31 +135,35 @@ describe("provider usage reporting", () => {
       return Effect.gen(function* () {
         const analytics = yield* ProviderTurnAnalytics;
         const root = context("run-a", "initial");
-        yield* analytics.runStarted({ runId: RunId.make("run-a"), driver: "codex", context: root });
-        const first = { driver: "codex", context: root };
-        const firstTurn = turn("root", complete(100, 10, { models: ["gpt-6-sol"] }));
+        yield* analytics.runStarted({
+          runId: RunId.make("run-a"),
+          driver: "cursor",
+          context: root,
+        });
+        const first = { driver: "cursor", context: root };
+        const firstTurn = turn("root", complete(100, 10, { models: ["claude-opus-5-5"] }));
         yield* analytics.turnCompleted({ ...first, providerTurn: firstTurn });
         yield* analytics.turnCompleted({ ...first, providerTurn: firstTurn });
         yield* analytics.turnCompleted({
-          driver: "codex",
+          driver: "cursor",
           context: context("run-a", "continuation"),
-          providerTurn: turn("goal", complete(50, 5, { models: ["gpt-6-sol"] })),
+          providerTurn: turn("goal", complete(50, 5, { models: ["claude-opus-5-5"] })),
         });
         yield* analytics.turnCompleted({
-          driver: "codex",
+          driver: "cursor",
           context: context("run-a", "native_child"),
           providerTurn: turn("child", complete(20, 2)),
         });
         yield* analytics.runSettled(settled("run-a"));
         yield* analytics.turnCompleted({
-          driver: "codex",
+          driver: "cursor",
           context: context("run-a", "native_child"),
           providerTurn: turn("late-child", complete(7, 1)),
         });
         yield* analytics.runSettled(settled("run-a"));
         yield* analytics.runStarted({
           runId: RunId.make("run-b"),
-          driver: "codex",
+          driver: "cursor",
           context: context("run-b", "initial"),
         });
         yield* analytics.runSettled(settled("run-b"));
@@ -170,11 +174,11 @@ describe("provider usage reporting", () => {
         // The whole payload: no run, turn, or thread ids, prompts, or raw model names.
         expect(requests[0]?.[1]).toEqual({
           reportVersion: 2,
-          provider: "codex",
+          provider: "cursor",
           requestKind: "user",
           terminalStatus: "completed",
           lifecycleObserved: true,
-          model: "gpt-6-sol",
+          model: "claude-opus-5-5",
           effort: "xhigh",
           serviceTier: "fast",
           runtimeMode: "full-access",

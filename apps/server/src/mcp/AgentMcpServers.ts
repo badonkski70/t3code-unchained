@@ -17,7 +17,6 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import { parse as parseJsonc } from "jsonc-parser";
-import { parse as parseToml } from "smol-toml";
 
 import * as McpServerIcons from "./McpServerIcons.ts";
 
@@ -63,7 +62,7 @@ function found(
   return Option.isSome(decoded) ? { name, transport: decoded.value, ...rest } : undefined;
 }
 
-// The `mcpServers` shape Claude, Cursor (Grok Build), Kiro, Antigravity and fx share.
+// The `mcpServers` shape Cursor (Grok Build), Kiro, Antigravity and fx share.
 const JSON_ENTRY_KEYS = new Set([
   "type",
   "command",
@@ -103,7 +102,7 @@ function jsonEntry(name: string, entry: unknown, project?: string): FoundMcpServ
   const url = stringOf(entry.url) ?? stringOf(entry.serverUrl) ?? stringOf(entry.httpUrl);
   if (url === undefined) return undefined;
   if (entry.type === "sse") return found(name, undefined, { ...common, unsupported: "sse" });
-  // Claude's WebSocket servers aren't HTTP ones, and T3 has no transport for them.
+  // WebSocket servers aren't HTTP ones, and T3 has no transport for them.
   if (entry.type === "ws") return undefined;
   const headers = variables(entry.headers, valuesToEnter, (header) => `${header} header`);
   return found(name, { type: "http", url, headers }, common);
@@ -118,92 +117,6 @@ function jsonServers(servers: unknown, project?: string): ReadonlyArray<FoundMcp
 function parseMcpServersJson(text: string): ReadonlyArray<FoundMcpServer> {
   const file: unknown = parseJsonc(text);
   return isRecord(file) ? jsonServers(file.mcpServers) : [];
-}
-
-/** Claude's `.claude.json`: user servers, then each project's own. */
-export function parseClaudeJson(text: string): ReadonlyArray<FoundMcpServer> {
-  const file: unknown = parseJsonc(text);
-  if (!isRecord(file)) return [];
-  const projects = isRecord(file.projects) ? Object.entries(file.projects) : [];
-  return [
-    ...jsonServers(file.mcpServers),
-    ...projects.flatMap(([folder, project]) =>
-      isRecord(project) ? jsonServers(project.mcpServers, folder) : [],
-    ),
-  ];
-}
-
-const CODEX_ENTRY_KEYS = new Set([
-  "command",
-  "args",
-  "env",
-  "env_vars",
-  "url",
-  "bearer_token_env_var",
-  "http_headers",
-  "env_http_headers",
-  "enabled",
-]);
-
-/** One entry per name, the first winning: a value written out beats one passed through. */
-function firstByName<A extends { readonly name: string }>(
-  entries: ReadonlyArray<A>,
-  key: (name: string) => string = (name) => name,
-): ReadonlyArray<A> {
-  const seen = new Set<string>();
-  return entries.filter((entry) => {
-    const name = key(entry.name);
-    if (seen.has(name)) return false;
-    seen.add(name);
-    return true;
-  });
-}
-
-/** Codex's `config.toml` `[mcp_servers.<name>]` tables. */
-export function parseCodexToml(text: string): ReadonlyArray<FoundMcpServer> {
-  const file: unknown = parseToml(text);
-  if (!isRecord(file) || !isRecord(file.mcp_servers)) return [];
-  return Object.entries(file.mcp_servers).flatMap(([name, entry]) => {
-    if (!isRecord(entry)) return [];
-    const valuesToEnter: Array<string> = [];
-    const common = {
-      valuesToEnter,
-      dropped: Object.keys(entry).filter((key) => !CODEX_ENTRY_KEYS.has(key)),
-      disabled: entry.enabled === false,
-    };
-    // Names Codex passes through from its own environment, skipping unset ones: an empty default
-    // keeps T3 from leaving the whole server out over one.
-    const passedThrough = (Array.isArray(entry.env_vars) ? entry.env_vars : []).flatMap((item) => {
-      // Codex also takes `{ name, source }`; T3 starts the server on its own host either way.
-      const variable =
-        typeof item === "string" ? item : isRecord(item) ? stringOf(item.name) : undefined;
-      return variable === undefined ? [] : [{ name: variable, value: `\${${variable}:-}` }];
-    });
-    const command = stringOf(entry.command);
-    if (command !== undefined) {
-      const args = Array.isArray(entry.args)
-        ? entry.args.filter((arg) => typeof arg === "string")
-        : [];
-      const env = firstByName([...variables(entry.env, valuesToEnter), ...passedThrough]);
-      return found(name, { type: "stdio", command, args, env }, common) ?? [];
-    }
-    const url = stringOf(entry.url);
-    if (url === undefined) return [];
-    const bearer = stringOf(entry.bearer_token_env_var);
-    const headers = firstByName(
-      [
-        ...variables(entry.http_headers, valuesToEnter, (header) => `${header} header`),
-        ...(bearer === undefined ? [] : [{ name: "Authorization", value: `Bearer \${${bearer}}` }]),
-        ...(isRecord(entry.env_http_headers)
-          ? Object.entries(entry.env_http_headers).flatMap(([header, variable]) =>
-              typeof variable === "string" ? [{ name: header, value: `\${${variable}:-}` }] : [],
-            )
-          : []),
-      ],
-      (header) => header.toLowerCase(),
-    );
-    return found(name, { type: "http", url, headers }, common) ?? [];
-  });
 }
 
 interface ConfigFile {
@@ -222,18 +135,6 @@ const configFiles = Effect.gen(function* () {
     return value === undefined || value.length === 0 ? path.join(home, fallback) : value;
   };
   return [
-    {
-      agent: "Claude",
-      driver: ProviderDriverKind.make("claudeAgent"),
-      path: path.join(dir("CLAUDE_CONFIG_DIR", ""), ".claude.json"),
-      parse: parseClaudeJson,
-    },
-    {
-      agent: "Codex",
-      driver: ProviderDriverKind.make("codex"),
-      path: path.join(dir("CODEX_HOME", ".codex"), "config.toml"),
-      parse: parseCodexToml,
-    },
     {
       agent: "Grok Build",
       driver: ProviderDriverKind.make("cursor"),

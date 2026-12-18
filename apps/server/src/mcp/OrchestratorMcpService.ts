@@ -187,7 +187,7 @@ const DEFAULT_THREAD_ITEM_MAX_CHARS = 500;
 const THREAD_READ_TRUNCATED_NOTE =
   "Some items are cut off (`textTruncated`). For the rest, raise `maxCharsPerItem`, or read again with that `itemId` and `textOffset=nextTextOffset`.";
 const THREAD_PULL_REQUEST_PREVIEW_LIMIT = 5;
-// Claude Code saves MCP results over ~25k tokens to a file instead of showing them. Bytes, not
+// An agent can save MCP results over ~25k tokens to a file instead of showing them. Bytes, not
 // chars: CJK text runs near one token per char, which a char budget lets through at 30k tokens.
 const THREAD_RESULT_MAX_BYTES = 30_000;
 
@@ -362,7 +362,7 @@ function scheduledTaskSummary(task: ScheduledTask, mayRun: boolean): Orchestrato
  * get a short list by default and search for the rest. These providers have
  * small official catalogs, so all their current models are listed.
  */
-const FULL_CATALOG_DRIVERS: ReadonlySet<string> = new Set(["codex", "claudeAgent", "muse"]);
+const FULL_CATALOG_DRIVERS: ReadonlySet<string> = new Set(["muse"]);
 const LISTED_MODEL_LIMIT = 8;
 
 type ModelPreferences =
@@ -394,14 +394,14 @@ function listCapabilityModels(input: {
   const providerText = `${instanceId} ${driver} ${displayName ?? ""}`
     .normalize("NFD")
     .toLowerCase();
-  // Whole ids like "codex-work" and their parts both name the provider.
+  // Whole ids like "pi-work" and their parts both name the provider.
   const providerWords = new Set([
     ...providerText.split(/\s+/),
     ...providerText.split(/[^\p{L}\p{N}\p{M}]+/u),
   ]);
   const modelText = (model: ServerProviderModel) =>
     `${model.slug} ${model.name} ${model.subProvider ?? ""}`.normalize("NFD").toLowerCase();
-  // Part of a provider word ("agent" in "claudeAgent") names the provider unless a model matches it.
+  // Part of a provider word names the provider unless a model matches it.
   const modelTerms = input.searchTerms.filter(
     (term) =>
       !providerWords.has(term) &&

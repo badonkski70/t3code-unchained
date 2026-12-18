@@ -58,10 +58,10 @@ import * as AnalyticsService from "../telemetry/AnalyticsService.ts";
 import * as GuestShareService from "./GuestShareService.ts";
 import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("pi");
 const adapter = {
   instanceId,
-  driver: ProviderDriverKind.make("codex"),
+  driver: ProviderDriverKind.make("pi"),
   getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
   openSession: () => Effect.die("No provider process needed for guest shares"),
@@ -394,7 +394,7 @@ const writeItem = (
           id: EventId.make(`event:${id}`),
           type: "turn-item.updated",
           threadId,
-          driver: ProviderDriverKind.make("codex"),
+          driver: ProviderDriverKind.make("pi"),
           providerInstanceId: instanceId,
           occurredAt: now,
           payload: {
@@ -534,7 +534,7 @@ it.effect("pages the guest back through turns older than the stream's snapshot",
       id: EventId.make(`event:${id}`),
       type: "turn-item.updated" as const,
       threadId,
-      driver: ProviderDriverKind.make("codex"),
+      driver: ProviderDriverKind.make("pi"),
       providerInstanceId: instanceId,
       occurredAt: now,
       payload: {
@@ -1076,7 +1076,7 @@ it.effect("serves an image on the host only when an agent reply the guest sees s
       id: EventId.make(`event:${id}`),
       type: "turn-item.updated" as const,
       threadId: target.threadId,
-      driver: ProviderDriverKind.make("codex"),
+      driver: ProviderDriverKind.make("pi"),
       providerInstanceId: instanceId,
       occurredAt: now,
       payload: {
@@ -1258,7 +1258,7 @@ it.effect(
             id: EventId.make("event:older-image"),
             type: "turn-item.updated" as const,
             threadId,
-            driver: ProviderDriverKind.make("codex"),
+            driver: ProviderDriverKind.make("pi"),
             providerInstanceId: instanceId,
             occurredAt: now,
             payload: {
@@ -1275,7 +1275,7 @@ it.effect(
             id: EventId.make(`event:dedupe-turn-${index}`),
             type: "turn-item.updated" as const,
             threadId,
-            driver: ProviderDriverKind.make("codex"),
+            driver: ProviderDriverKind.make("pi"),
             providerInstanceId: instanceId,
             occurredAt: now,
             payload: {
@@ -1317,7 +1317,7 @@ it.effect(
             id: EventId.make("event:deduped-image-item"),
             type: "turn-item.updated" as const,
             threadId,
-            driver: ProviderDriverKind.make("codex"),
+            driver: ProviderDriverKind.make("pi"),
             providerInstanceId: instanceId,
             occurredAt: now,
             payload: {

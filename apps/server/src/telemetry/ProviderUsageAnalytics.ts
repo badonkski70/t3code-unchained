@@ -109,7 +109,7 @@ function selectedEffort(selection: ModelSelection): string | undefined {
   return effort !== undefined && REPORTED_EFFORTS.has(effort) ? effort : undefined;
 }
 
-// Codex sends a tier id (its "fast" config shows up as "priority"); Claude has a fastMode toggle.
+// A provider sends a tier id (its "fast" config shows up as "priority") or a fastMode toggle.
 const REPORTED_SERVICE_TIERS: ReadonlyMap<string, string> = new Map([
   ["default", "standard"],
   ["flex", "flex"],

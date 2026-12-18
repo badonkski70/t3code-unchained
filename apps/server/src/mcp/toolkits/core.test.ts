@@ -62,6 +62,16 @@ import * as EnvironmentHandlers from "./environment/handlers.ts";
 const environmentId = EnvironmentId.make("mcp-core-environment");
 const threadId = ThreadId.make("mcp-core-thread");
 const fullAccessThreadId = ThreadId.make("mcp-core-full-access-thread");
+const piInstanceId = ProviderInstanceId.make("pi");
+const piModel = "openrouter/deepseek/deepseek-v4-flash";
+const liveThreadShell = (
+  id: ThreadId,
+  modes?: Parameters<typeof McpToolAccessTestkit.liveThreadShell>[1],
+) => ({
+  ...McpToolAccessTestkit.liveThreadShell(id, modes),
+  providerInstanceId: piInstanceId,
+  modelSelection: { instanceId: piInstanceId, model: piModel },
+});
 
 const declaredFailure = (result: McpSchema.CallToolResult) => {
   const text = result.content[0];
@@ -77,7 +87,7 @@ const scope: McpInvocationContext.McpInvocationScope = {
   thread: {
     threadId,
     providerSessionId: "mcp-core-session",
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("pi"),
   },
   client: undefined,
   issuedAt: 0,
@@ -243,11 +253,7 @@ it.effect("checks capability through the production registration", () =>
     expect(declaredFailure(result)).toMatchObject({ code: "capability_denied" });
     expect(result.isError).toBe(true);
     expect(result.structuredContent).toBeUndefined();
-  }).pipe(
-    Effect.provide(
-      layerThreadServer({ seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId)] }),
-    ),
-  ),
+  }).pipe(Effect.provide(layerThreadServer({ seedThreads: [liveThreadShell(threadId)] }))),
 );
 
 it("bounds public command rejections and redacts internal dispatch causes", () => {
@@ -377,11 +383,11 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
           layerCoreSupport({
             prefix: "t3-mcp-html-render-",
             seedThreads: [
-              McpToolAccessTestkit.liveThreadShell(threadId, {
+              liveThreadShell(threadId, {
                 runtimeMode: "approval-required",
                 activeRunId: RunId.make("mcp-core-run"),
               }),
-              McpToolAccessTestkit.liveThreadShell(fullAccessThreadId, {
+              liveThreadShell(fullAccessThreadId, {
                 runtimeMode: "full-access",
                 activeRunId: RunId.make("mcp-core-full-run"),
               }),
@@ -428,9 +434,7 @@ it.effect("captures send_to_user results for providers that drop MCP outputs", (
       McpHttpServer.layerMessageToolkit.pipe(
         Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
         Layer.provideMerge(McpProviderSessions.layer),
-        Layer.provide(
-          layerCoreSupport({ seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId)] }),
-        ),
+        Layer.provide(layerCoreSupport({ seedThreads: [liveThreadShell(threadId)] })),
       ),
     ),
   ),
@@ -458,7 +462,7 @@ it.effect("rejects an unknown organize target instead of archiving the calling t
   }).pipe(
     Effect.provide(
       layerThreadServer({
-        seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId)],
+        seedThreads: [liveThreadShell(threadId)],
         wrapThreads: (real) => ({
           dispatch: (command) =>
             Effect.sync(() => {
@@ -489,7 +493,7 @@ it.effect("snoozes a thread indefinitely when an agent gives no wake time", () =
   }).pipe(
     Effect.provide(
       layerThreadServer({
-        seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId)],
+        seedThreads: [liveThreadShell(threadId)],
         wrapThreads: (real) => ({
           dispatch: (command) =>
             Effect.sync(() => {
@@ -626,7 +630,7 @@ it.effect(
         layerThreadServer({
           seedThreads: [
             {
-              ...McpToolAccessTestkit.liveThreadShell(otherThreadId, { runtimeMode: "auto" }),
+              ...liveThreadShell(otherThreadId, { runtimeMode: "auto" }),
               projectId: ProjectId.make("other-project"),
             },
           ],
@@ -667,7 +671,7 @@ it.effect("a read-only client reads threads and is refused every write before it
 
     const configure = yield* call("t3_thread_configure", {
       threadId: otherThreadId,
-      modelSelection: { instanceId: "codex", model: "gpt-5" },
+      modelSelection: { instanceId: "pi", model: "openrouter/deepseek/deepseek-v4-flash" },
     });
     expect(declaredFailure(configure)).toMatchObject({ code: "capability_denied" });
     expect(dispatched).toEqual([]);
@@ -676,7 +680,7 @@ it.effect("a read-only client reads threads and is refused every write before it
       layerThreadServer({
         seedThreads: [
           {
-            ...McpToolAccessTestkit.liveThreadShell(otherThreadId, { runtimeMode: "auto" }),
+            ...liveThreadShell(otherThreadId, { runtimeMode: "auto" }),
             projectId: ProjectId.make("other-project"),
           },
         ],
@@ -728,7 +732,7 @@ it.effect("only a full-access client may change a thread's own agent mode", () =
       layerThreadServer({
         seedThreads: [
           {
-            ...McpToolAccessTestkit.liveThreadShell(agentThreadId, {
+            ...liveThreadShell(agentThreadId, {
               runtimeMode: "approval-required",
               interactionMode: "default",
               activeRunId: null,
@@ -791,7 +795,10 @@ function scheduledTask(id: string, runtimeMode: "auto" | "full-access"): Schedul
       baseRef: GitRefName.make("main"),
       startFromOrigin: true,
     },
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
+    modelSelection: {
+      instanceId: ProviderInstanceId.make("pi"),
+      model: "openrouter/deepseek/deepseek-v4-flash",
+    },
     runtimeMode,
     interactionMode: "default",
     createdBy: "user",
@@ -914,7 +921,7 @@ it.effect.each([
         layerOrchestratorServer({
           seedThreads: [
             {
-              ...McpToolAccessTestkit.liveThreadShell(targetThreadId, {
+              ...liveThreadShell(targetThreadId, {
                 runtimeMode: "full-access",
                 interactionMode: "default",
                 activeRunId: null,
@@ -966,7 +973,7 @@ it.effect(
     }).pipe(
       Effect.provide(
         layerOrchestratorServer({
-          seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId, { activeRunId: null })],
+          seedThreads: [liveThreadShell(threadId, { activeRunId: null })],
           wrapThreads: () => ({
             awaitBackgroundTasks: ({ threadId, taskIds }) =>
               taskIds.includes("checks")
@@ -988,7 +995,7 @@ it.effect(
 
 it.effect("discovers workflow stop targets and requires orchestration capability", () => {
   const workflowThreadId = ThreadId.make("workflow-parent");
-  const shell = McpToolAccessTestkit.liveThreadShell(workflowThreadId);
+  const shell = liveThreadShell(workflowThreadId);
   const subagentId = NodeId.make("workflow-coordinator");
   const itemId = TurnItemId.make("workflow-coordinator-activity");
   const row: OrchestrationV2ProjectedTurnItem = {
@@ -1014,8 +1021,8 @@ it.effect("discovers workflow stop targets and requires orchestration capability
       type: "subagent",
       subagentId,
       origin: "provider_native",
-      driver: ProviderDriverKind.make("claudeAgent"),
-      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+      driver: ProviderDriverKind.make("opencode"),
+      providerInstanceId: ProviderInstanceId.make("opencode"),
       childThreadId: ThreadId.make("workflow-child"),
       prompt: "Review checkout",
       result: null,
@@ -1123,10 +1130,10 @@ it.effect("only the caller that prepared a pending upload can discard it", () =>
           layerCoreSupport({
             prefix: "t3-mcp-attachment-",
             seedThreads: [
-              McpToolAccessTestkit.liveThreadShell(threadId, {
+              liveThreadShell(threadId, {
                 activeRunId: RunId.make("run:mcp-core-attachment-1"),
               }),
-              McpToolAccessTestkit.liveThreadShell(otherThreadId, {
+              liveThreadShell(otherThreadId, {
                 activeRunId: RunId.make("run:mcp-core-attachment-2"),
               }),
             ],
@@ -1233,12 +1240,12 @@ it.effect("replays an attachment send after the client loses the reply", () => {
         Layer.provide(AssetSigner.layer),
         Layer.provideMerge(
           layerCoreSupport({
-            seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId, { activeRunId: null })],
+            seedThreads: [liveThreadShell(threadId, { activeRunId: null })],
             adapterRegistry: ProviderAdapterRegistry.layerSingle(
               McpToolkitSupport.makeScriptedProviderAdapter({
-                instanceId: ProviderInstanceId.make("codex"),
-                driver: ProviderDriverKind.make("codex"),
-                model: "gpt-5",
+                instanceId: ProviderInstanceId.make("pi"),
+                driver: ProviderDriverKind.make("pi"),
+                model: "openrouter/deepseek/deepseek-v4-flash",
                 cwd: process.cwd(),
                 capabilities: TestProviderCapabilities,
                 turns,

@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-// Git Bash, which runs Claude Code's Bash tool on Windows, prints `C:\x` as `/c/x`.
+// Git Bash, which some providers use as their Bash tool on Windows, prints `C:\x` as `/c/x`.
 const GIT_BASH_DRIVE_PATTERN = /^\/([a-zA-Z])(?:\/|$)/;
 
 // Maps a drive path written for the other side of a Windows host to this host's form.

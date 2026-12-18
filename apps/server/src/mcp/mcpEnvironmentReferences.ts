@@ -1,6 +1,6 @@
 import type { McpServerVariable, ResolvedMcpServer } from "@t3tools/contracts";
 
-// `${NAME}` and `${NAME:-default}` as in Claude Code's .mcp.json, and `${env:NAME}` as in Cursor's.
+// `${NAME}` and `${NAME:-default}` as in an .mcp.json file, and `${env:NAME}` as in Cursor's.
 export const REFERENCE = /\$\{(?:env:)?([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g;
 
 const serverValues = (server: ResolvedMcpServer): ReadonlyArray<string> =>

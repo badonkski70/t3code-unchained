@@ -54,9 +54,9 @@ import * as Store from "./FeedbackStore.ts";
 const threadId = ThreadId.make("thread:feedback");
 const forkThreadId = ThreadId.make("thread:fork");
 const projectId = ProjectId.make("project:feedback");
-const instanceId = ProviderInstanceId.make("work-codex");
-const driver = ProviderDriverKind.make("codex");
-const modelSelection = { instanceId, model: "gpt-5.5" };
+const instanceId = ProviderInstanceId.make("work-pi");
+const driver = ProviderDriverKind.make("pi");
+const modelSelection = { instanceId, model: "openrouter/deepseek/deepseek-v4-flash" };
 const EPOCH = DateTime.makeUnsafe("2026-01-01T00:00:00.000Z");
 
 const at = (ms: number) => DateTime.makeUnsafe(ms);
@@ -199,7 +199,7 @@ const makeBaseTurnItems = (): ReadonlyArray<OrchestrationV2TurnItem> => {
 
 const turnItems = makeBaseTurnItems();
 
-const codexProvider: ServerProvider = {
+const piProvider: ServerProvider = {
   instanceId,
   driver,
   enabled: true,
@@ -208,7 +208,14 @@ const codexProvider: ServerProvider = {
   status: "ready",
   auth: { status: "authenticated" },
   checkedAt: "2026-01-01T00:00:00.000Z",
-  models: [{ slug: "gpt-5.5", name: "GPT-5.5", isCustom: false, capabilities: null }],
+  models: [
+    {
+      slug: "openrouter/deepseek/deepseek-v4-flash",
+      name: "DeepSeek V4 Flash",
+      isCustom: false,
+      capabilities: null,
+    },
+  ],
   slashCommands: [],
   skills: [],
 };
@@ -330,7 +337,7 @@ const withHarness = <A, E>(
       Effect.map(Providers.ProviderRegistry, (empty) =>
         Providers.ProviderRegistry.of({
           ...empty,
-          getProviders: Effect.succeed([codexProvider]),
+          getProviders: Effect.succeed([piProvider]),
         }),
       ),
     ).pipe(Layer.provide(Providers.layerEmpty));
@@ -646,8 +653,8 @@ it.effect("scrubs the caller's private values and sends only the event contract"
             userRequested: false,
             trace: null,
             source: "mcp",
-            provider: "codex",
-            model: "gpt-5.5",
+            provider: "pi",
+            model: "custom:pi",
           },
         ],
       ]);
@@ -811,7 +818,7 @@ it.effect("a card holds the outline and the conversation, and sends the one the 
       expect(outline.entries.filter((entry) => entry.turn === 5 && entry.type === "tool")).toEqual([
         { turn: 5, type: "tool", tool: "t3_thread_read", outcome: "error", durationMs: 1_500 },
         { turn: 5, type: "tool", tool: "mcp", outcome: "ok" },
-        { turn: 5, type: "tool", tool: "Read", outcome: "ok" },
+        { turn: 5, type: "tool", tool: "mcp", outcome: "ok" },
         { turn: 5, type: "tool", tool: "shell", outcome: "error" },
         { turn: 5, type: "tool", tool: "t3_thread_read", outcome: "unfinished" },
         { turn: 5, type: "tool", tool: "t3_feedback", outcome: "error" },
@@ -986,7 +993,7 @@ it.effect("returns as the card is shown, and stores and sends it only on Send, o
           trace: kept?.trace,
         }).toEqual(card.preview);
       }
-      expect(properties).toMatchObject({ userRequested: true, provider: "codex" });
+      expect(properties).toMatchObject({ userRequested: true, provider: "pi" });
 
       // Two answers at once, from two clients or a double tap: exactly one takes effect.
       for (const [turn, replies] of [

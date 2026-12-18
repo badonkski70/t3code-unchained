@@ -56,7 +56,7 @@ export const forProvider = Effect.fn("McpAppModelContext.forProvider")(function*
     );
   return entries.map((entry) => ({
     // The item id alone is unique and needs no escaping; server and
-    // tool names are free text that would break the tag Codex wraps
+    // tool names are free text that would break the tag an agent wraps
     // the context in.
     key: `mcp_app_${entry.itemId.replace(/[^\w.-]/g, "_")}`,
     text: entry.text,

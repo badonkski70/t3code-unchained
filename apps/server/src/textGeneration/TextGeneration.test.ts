@@ -106,8 +106,8 @@ const PREFLIGHT_PRIMARY_STATES = [
 
 it.effect.each(PREFLIGHT_PRIMARY_STATES)("text generation preflight: %s", (primaryState) =>
   Effect.gen(function* () {
-    const primary = ProviderInstanceId.make("codex");
-    const fallback = ProviderInstanceId.make("claude_work");
+    const primary = ProviderInstanceId.make("kiro");
+    const fallback = ProviderInstanceId.make("cursor_work");
     const projectId = ProjectId.make("project-a");
     const selection = {
       instanceId: primary,
@@ -121,7 +121,7 @@ it.effect.each(PREFLIGHT_PRIMARY_STATES)("text generation preflight: %s", (prima
     };
     const calls: ModelSelection[] = [];
     const instances: ProviderInstance[] = [primary, fallback].map((instanceId) => {
-      const driver = ProviderDriverKind.make(instanceId === primary ? "codex" : "claudeAgent");
+      const driver = ProviderDriverKind.make(instanceId === primary ? "kiro" : "cursor");
       const snapshot: ServerProvider = {
         instanceId,
         driver,
@@ -183,7 +183,8 @@ it.effect.each(PREFLIGHT_PRIMARY_STATES)("text generation preflight: %s", (prima
     const settingsLayer = ServerSettings.layerTest({
       providerInstances: {
         [fallback]: {
-          driver: ProviderDriverKind.make("claudeAgent"),
+          driver: ProviderDriverKind.make("cursor"),
+          enabled: true,
           config: { customModels: [threadDefault.model] },
         },
       },
@@ -239,8 +240,7 @@ it.effect.each(PREFLIGHT_PRIMARY_STATES)("text generation preflight: %s", (prima
         : primaryState === "disabled, thread default model cannot generate text"
           ? {
               instanceId: fallback,
-              model:
-                DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER[ProviderDriverKind.make("claudeAgent")],
+              model: DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER[ProviderDriverKind.make("cursor")],
             }
           : threadDefault,
     ]);
@@ -251,11 +251,11 @@ it.effect.each(["openrouter", "opencode"] as const)(
   "a review guide aimed at %s falls back to an agent that can read the checkout",
   (writer) =>
     Effect.gen(function* () {
-      const claude = ProviderInstanceId.make("claudeAgent");
-      const driver = ProviderDriverKind.make("claudeAgent");
+      const pi = ProviderInstanceId.make("pi");
+      const driver = ProviderDriverKind.make("pi");
       const calls: ModelSelection[] = [];
-      const claudeSnapshot: ServerProvider = {
-        instanceId: claude,
+      const piSnapshot: ServerProvider = {
+        instanceId: pi,
         driver,
         enabled: true,
         installed: true,
@@ -268,13 +268,13 @@ it.effect.each(["openrouter", "opencode"] as const)(
         skills: [],
       };
       const instance = {
-        instanceId: claude,
+        instanceId: pi,
         driverKind: driver,
-        continuationIdentity: { driverKind: driver, continuationKey: claude },
+        continuationIdentity: { driverKind: driver, continuationKey: pi },
         displayName: undefined,
         enabled: true,
-        snapshot: makeStaticSnapshot(claudeSnapshot),
-        orchestrationAdapter: makeTestOrchestrationAdapter(claude, driver),
+        snapshot: makeStaticSnapshot(piSnapshot),
+        orchestrationAdapter: makeTestOrchestrationAdapter(pi, driver),
         investigatesCheckout: true,
         textGeneration: makeRecordingTextGeneration(calls, JSON.stringify({ stops: [] })),
       } satisfies ProviderInstance;
@@ -286,7 +286,7 @@ it.effect.each(["openrouter", "opencode"] as const)(
         driverKind: openCodeDriver,
         continuationIdentity: { driverKind: openCodeDriver, continuationKey: writerId },
         snapshot: makeStaticSnapshot({
-          ...claudeSnapshot,
+          ...piSnapshot,
           instanceId: writerId,
           driver: openCodeDriver,
           supportsTextGeneration: true,
@@ -343,7 +343,7 @@ it.effect.each(["openrouter", "opencode"] as const)(
       };
       const writers = writer === "opencode" ? [openCode] : [];
       yield* (yield* serviceWith([...writers, instance])).generateReviewGuide(input);
-      expect(calls.map((selection) => selection.instanceId)).toEqual([claude]);
+      expect(calls.map((selection) => selection.instanceId)).toEqual([pi]);
 
       // With no agent ready, it says what is missing instead of calling the selected writer.
       const failure = yield* Effect.flip((yield* serviceWith(writers)).generateReviewGuide(input));

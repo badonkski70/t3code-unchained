@@ -1027,7 +1027,7 @@ const providerFlag = Flag.String("provider").pipe(
 );
 const modelOptionFlag = Flag.String("option").pipe(
   Flag.withDescription(
-    "Model option as id=value (Codex: reasoningEffort=high; Claude: effort=high). Ids depend on the model. Repeat for more. Needs --provider and --model.",
+    "Model option as id=value. Ids depend on the model. Repeat for more. Needs --provider and --model.",
   ),
   Flag.atLeast(0),
 );

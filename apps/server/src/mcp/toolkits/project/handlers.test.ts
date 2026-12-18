@@ -64,8 +64,8 @@ const clientLaunchHarness = (input: {
 }) => {
   const projectId = ProjectId.make("project:client-target");
   const modelSelection = {
-    instanceId: ProviderInstanceId.make("claudeAgent"),
-    model: "claude-opus",
+    instanceId: ProviderInstanceId.make("pi"),
+    model: "openrouter/deepseek/deepseek-v4-flash",
   };
   const projectDefaultModel = input.overrideModel === undefined ? modelSelection : null;
   const workspaceRoot = input.workspaceRoot ?? "/projects/client-target";
@@ -81,6 +81,16 @@ const clientLaunchHarness = (input: {
       capabilities: { repositoryIdentity: false },
     },
     settings: {
+      providerInstances: {
+        [ProviderInstanceId.make("pi")]: {
+          driver: ProviderDriverKind.make("pi"),
+          enabled: true,
+        },
+        [ProviderInstanceId.make("opencode")]: {
+          driver: ProviderDriverKind.make("opencode"),
+          enabled: true,
+        },
+      },
       fallbackModelSelection: input.fallbackModel ?? null,
       ...(input.defaultAutoPull === undefined ? {} : { defaultAutoPull: input.defaultAutoPull }),
       ...(input.defaultRuntimeMode === undefined
@@ -406,8 +416,8 @@ it.effect(
       expect(untargeted.result).toMatchObject({ code: "target_required" });
 
       const overrideModel = {
-        instanceId: ProviderInstanceId.make("codex"),
-        model: "gpt-settings",
+        instanceId: ProviderInstanceId.make("pi"),
+        model: "openrouter/deepseek/deepseek-v4-pro",
       };
       const fromSettings = yield* launchWith("full-access", "full-access", {
         title: "Fix",
@@ -479,10 +489,10 @@ it.effect("a worker launched by a thread starts with that thread's tool override
             activeRunId: RunId.make("run:bot"),
           }),
           projectId: ProjectId.make("project:client-target"),
-          providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+          providerInstanceId: ProviderInstanceId.make("pi"),
           modelSelection: {
-            instanceId: ProviderInstanceId.make("claudeAgent"),
-            model: "claude-opus",
+            instanceId: ProviderInstanceId.make("pi"),
+            model: "openrouter/deepseek/deepseek-v4-flash",
           },
           toolOverrides,
         },
@@ -498,7 +508,7 @@ it.effect("a launch with a model its provider does not advertise creates no thre
   Effect.scoped(
     Effect.gen(function* () {
       const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
-      const providers: ServerProvider[] = ["claudeAgent", "codex"].map((driver) => ({
+      const providers: ServerProvider[] = ["pi", "opencode"].map((driver) => ({
         instanceId: ProviderInstanceId.make(driver),
         driver: ProviderDriverKind.make(driver),
         enabled: true,
@@ -508,21 +518,26 @@ it.effect("a launch with a model its provider does not advertise creates no thre
         auth: { status: "authenticated" },
         checkedAt: "2026-01-01T00:00:00Z",
         models: [
-          driver === "claudeAgent"
+          driver === "pi"
             ? {
-                slug: "claude-opus",
-                name: "Opus",
-                aliases: ["opus"],
+                slug: "openrouter/deepseek/deepseek-v4-flash",
+                name: "DeepSeek",
+                aliases: ["flash"],
                 isCustom: false,
                 capabilities: null,
               }
-            : { slug: "gpt-5.4", name: "GPT", isCustom: false, capabilities: null },
+            : {
+                slug: "openai/gpt-5.4-mini",
+                name: "GPT Mini",
+                isCustom: false,
+                capabilities: null,
+              },
         ],
         slashCommands: [],
         skills: [],
         // The project folder's own provider config adds a model the machine catalog lacks.
         workspaceSnapshots:
-          driver === "codex"
+          driver === "opencode"
             ? [
                 {
                   cwd: "/projects/client-target",
@@ -530,7 +545,12 @@ it.effect("a launch with a model its provider does not advertise creates no thre
                   slashCommands: [],
                   skills: [],
                   models: [
-                    { slug: "gpt-5.4", name: "GPT", isCustom: false, capabilities: null },
+                    {
+                      slug: "openai/gpt-5.4-mini",
+                      name: "GPT Mini",
+                      isCustom: false,
+                      capabilities: null,
+                    },
                     { slug: "folder-local", name: "Local", isCustom: false, capabilities: null },
                   ],
                 },
@@ -550,8 +570,8 @@ it.effect("a launch with a model its provider does not advertise creates no thre
         }).pipe(Effect.map((result) => result.at(-1)?.result));
 
       for (const [instanceId, model] of [
-        ["claudeAgent", "claude-unadvertised"],
-        ["codex", "opus"],
+        ["pi", "pi-unadvertised"],
+        ["opencode", "flash"],
       ] as const) {
         expect(yield* launchWith(instanceId, model)).toMatchObject({
           code: "model_unavailable",
@@ -562,11 +582,11 @@ it.effect("a launch with a model its provider does not advertise creates no thre
       }
       expect(launched).toHaveLength(0);
 
-      expect(yield* launchWith("claudeAgent", "Opus")).toMatchObject({
-        modelSelection: { instanceId: "claudeAgent", model: "Opus" },
+      expect(yield* launchWith("pi", "flash")).toMatchObject({
+        modelSelection: { instanceId: "pi", model: "flash" },
       });
-      expect(yield* launchWith("codex", "folder-local")).toMatchObject({
-        modelSelection: { instanceId: "codex", model: "folder-local" },
+      expect(yield* launchWith("opencode", "folder-local")).toMatchObject({
+        modelSelection: { instanceId: "opencode", model: "folder-local" },
       });
       expect(launched).toHaveLength(2);
     }),
@@ -950,8 +970,11 @@ it.effect("a client launches with the fallback for an exhausted default", () =>
   Effect.scoped(
     Effect.gen(function* () {
       const launched: ThreadLaunch.ThreadLaunchInput[] = [];
-      const fallbackModel = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-6.1-sol" };
-      const providers: ServerProvider[] = ["claudeAgent", "codex"].map((driver) => ({
+      const fallbackModel = {
+        instanceId: ProviderInstanceId.make("opencode"),
+        model: "openai/gpt-5.4-mini",
+      };
+      const providers: ServerProvider[] = ["pi", "opencode"].map((driver) => ({
         instanceId: ProviderInstanceId.make(driver),
         driver: ProviderDriverKind.make(driver),
         enabled: true,
@@ -963,7 +986,7 @@ it.effect("a client launches with the fallback for an exhausted default", () =>
         models: [],
         slashCommands: [],
         skills: [],
-        ...(driver === "claudeAgent"
+        ...(driver === "pi"
           ? {
               usageLimits: {
                 checkedAt: "2026-01-01T00:00:00Z",
