@@ -196,9 +196,9 @@ import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { WelcomePage } from "./WelcomePage";
 
 const primaryId = EnvironmentId.make("primary");
-const readyClaude: ServerProvider = {
-  instanceId: ProviderInstanceId.make("claudeAgent"),
-  driver: ProviderDriverKind.make("claudeAgent"),
+const readyPi: ServerProvider = {
+  instanceId: ProviderInstanceId.make("pi"),
+  driver: ProviderDriverKind.make("pi"),
   enabled: true,
   installed: true,
   version: "1.0.0",
@@ -252,7 +252,7 @@ function candidate(
   return {
     path,
     title: path.split("/").at(-1)!,
-    sources: ["codex"],
+    sources: ["pi"],
     threadCount: 10,
     lastActiveAt: new Date(NOW - 60_000).toISOString(),
     alreadyImported: false,
@@ -344,7 +344,7 @@ function setup() {
     );
   }
   state.projects = Atom.make<ReadonlyArray<Project>>([]).pipe(Atom.keepAlive);
-  state.providers = Atom.make<ReadonlyArray<ServerProvider>>([readyClaude]).pipe(Atom.keepAlive);
+  state.providers = Atom.make<ReadonlyArray<ServerProvider>>([readyPi]).pipe(Atom.keepAlive);
   state.config = Atom.make(null).pipe(Atom.keepAlive);
   state.candidates = Atom.make<ReadonlyArray<AgentSessionProjectCandidate>>([
     candidate("/projects/first"),
@@ -396,8 +396,8 @@ it("reads no agent history until Find my projects is pressed, which can also all
       patch: {},
       providerInstanceMutation: {
         operation: "upsert",
-        instanceId: readyClaude.instanceId,
-        instance: { driver: readyClaude.driver, usageAccess: "allowed" },
+        instanceId: readyPi.instanceId,
+        instance: { driver: readyPi.driver, usageAccess: "allowed" },
       },
     },
   });
@@ -465,6 +465,14 @@ it("waits for a ready agent to start, and Start without an agent still finishes 
 
 it("checks an agent again once its install command finishes in the setup terminal", async () => {
   using _now = setup();
+  const antigravity: ServerProvider = {
+    ...readyPi,
+    instanceId: ProviderInstanceId.make("antigravity"),
+    driver: ProviderDriverKind.make("antigravity"),
+    installed: false,
+    status: "error",
+    auth: { status: "unknown" },
+  };
   appAtomRegistry.set(
     sessionAtom(primaryId),
     AsyncResult.success(session([AuthOrchestrationOperateScope, AuthTerminalOperateScope])),
@@ -473,20 +481,25 @@ it("checks an agent again once its install command finishes in the setup termina
     cwd: "/Users/dev",
     environment: { platform: { os: "darwin" } },
     keybindings: [],
-    settings: { providerInstances: {}, projectSettingsOverrides: {} },
+    settings: {
+      providerInstances: {
+        antigravity: { driver: "antigravity", enabled: true },
+      },
+      projectSettingsOverrides: {},
+    },
   });
   appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
-    { ...readyClaude, installed: false, status: "error", auth: { status: "unknown" } },
+    antigravity,
   ]);
   await using _screen = await mountWelcome();
-  // An older server cannot install Claude Code itself, so its install step opens the terminal.
+  // An older server cannot install Antigravity itself, so its install step opens the terminal.
   await vi.waitFor(() => button("Set up"));
   await click("Set up");
   await click("Open terminal");
   await vi.waitFor(() => expect(state.writeTerminal).toHaveBeenCalledOnce());
   const { terminalId } = state.openTerminal.mock.calls[0]![0].input;
   const runningTerminalIds = state.runningTerminalIds as Atom.Writable<ReadonlyArray<string>>;
-  const recheck = { environmentId: primaryId, input: { instanceId: readyClaude.instanceId } };
+  const recheck = { environmentId: primaryId, input: { instanceId: antigravity.instanceId } };
 
   await act(async () => appAtomRegistry.set(runningTerminalIds, [terminalId]));
   expect(state.refreshProviders).not.toHaveBeenCalledWith(recheck);

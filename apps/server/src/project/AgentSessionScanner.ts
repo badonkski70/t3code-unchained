@@ -1,13 +1,9 @@
 import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
 import * as NodeOS from "node:os";
-import * as NodeSqlite from "node:sqlite";
-import * as NodeZlib from "node:zlib";
 
 import {
   AgentSessionImportSource,
   AgentSessionScanError,
-  ClaudeSettings,
-  CodexSettings,
   ProviderDriverKind,
   ProviderInstanceId,
   resolveProviderInstanceEnabled,
@@ -20,14 +16,12 @@ import {
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
-import * as NodeStream from "@effect/platform-node/NodeStream";
 import { directoryCandidateNames } from "@t3tools/shared/directoryEntries";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
-import * as Pull from "effect/Pull";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
@@ -64,18 +58,8 @@ class TranscriptParseError extends Schema.TaggedError<TranscriptParseError>()(
   }
 }
 
-class CodexStateReadError extends Schema.TaggedError<CodexStateReadError>()("CodexStateReadError", {
-  databasePath: Schema.String,
-  cause: Schema.Defect(),
-}) {
-  override get message(): string {
-    return `Could not read Codex projects from ${this.databasePath}.`;
-  }
-}
 const METADATA_READ_BYTES = 8 * 1024;
 const MAX_TRANSCRIPT_SCAN_BYTES = 1024 * 1024;
-const MAX_CODEX_SESSION_INDEX_BYTES = 1024 * 1024;
-const MAX_CODEX_PROJECT_ROOT_ROWS = 100_000;
 
 const MAX_TRANSCRIPTS_PER_SOURCE = 5000;
 
@@ -119,55 +103,17 @@ const TranscriptMessage = Schema.Struct({
   model: Schema.optional(Schema.String),
 });
 
-const CodexTurnMetadata = Schema.Struct({
-  turn_id: Schema.optional(Schema.Union([Schema.String, Schema.Null])),
-});
-
 const TranscriptRecord = Schema.Struct({
-  type: Schema.optional(Schema.String),
   // Pi entries form a tree through id/parentId; session_info entries carry its name.
+  type: Schema.optional(Schema.String),
   id: Schema.optional(Schema.String),
   parentId: Schema.optional(Schema.NullOr(Schema.String)),
   name: Schema.optional(Schema.String),
   timestamp: Schema.optional(Schema.String),
   cwd: Schema.optional(Schema.String),
-  sessionId: Schema.optional(Schema.String),
-  aiTitle: Schema.optional(Schema.String),
-  customTitle: Schema.optional(Schema.String),
-  isSidechain: Schema.optional(Schema.Boolean),
-  isMeta: Schema.optional(Schema.Boolean),
-  isCompactSummary: Schema.optional(Schema.Boolean),
   message: Schema.optional(TranscriptMessage),
-  attachment: Schema.optional(
-    Schema.Struct({
-      type: Schema.optional(Schema.String),
-      prompt: TranscriptMessage.fields.content,
-      commandMode: Schema.optional(Schema.String),
-    }),
-  ),
-  payload: Schema.optional(
-    Schema.Struct({
-      id: Schema.optional(Schema.String),
-      session_id: Schema.optional(Schema.String),
-      type: Schema.optional(Schema.String),
-      role: Schema.optional(Schema.String),
-      message: Schema.optional(Schema.String),
-      model: Schema.optional(Schema.String),
-      cwd: Schema.optional(Schema.String),
-      history_base: Schema.optional(Schema.Unknown),
-      content: Schema.optional(Schema.Array(TranscriptContentBlock)),
-      internal_chat_message_metadata_passthrough: Schema.optional(Schema.Unknown),
-    }),
-  ),
 });
 
-const CodexSessionIndexEntry = Schema.Struct({
-  id: Schema.String,
-  thread_name: Schema.String,
-});
-
-const decodeClaudeSettings = Schema.decodeUnknownOption(ClaudeSettings);
-const decodeCodexSettings = Schema.decodeUnknownOption(CodexSettings);
 const decodeTranscriptRecord = Schema.decodeUnknownOption(Schema.fromJsonString(TranscriptRecord));
 const decodeTranscriptValue = Schema.decodeUnknownOption(TranscriptRecord);
 const decodePiEntryLinks = Schema.decodeUnknownOption(
@@ -178,38 +124,18 @@ const decodePiEntryLinks = Schema.decodeUnknownOption(
   }),
 );
 const selectTranscriptPath = createTranscriptJsonSelector(TranscriptRecord);
-// Only the fields extractCwd reads, so a cwd record carrying a large image stays small in memory.
-const selectCwdPath = createTranscriptJsonSelector(
+// Only the fields the session header carries, so a record with a large image stays small in memory.
+const selectSessionCwdPath = createTranscriptJsonSelector(
   Schema.Struct({
-    cwd: Schema.String,
     type: Schema.String,
-    payload: Schema.Struct({
-      cwd: Schema.String,
-      source: Schema.Struct({ subagent: Schema.Null, subAgent: Schema.Null }),
-    }),
+    cwd: Schema.String,
   }),
 );
-const decodeCodexTurnMetadata = Schema.decodeUnknownOption(CodexTurnMetadata);
 export const decodeImportedTranscriptPayload = Schema.decodeUnknownOption(
   Schema.Struct({
     cwd: Schema.optional(Schema.String),
     importedTranscripts: Schema.optional(Schema.Array(AgentSessionImportSource)),
   }),
-);
-const decodeCodexHistoryBase = Schema.decodeUnknownOption(
-  Schema.Struct({ thread_id: Schema.String, end_byte_offset: Schema.Number }),
-);
-// Original rollouts end in their thread ID, rewound ones in `<thread ID>_<rollout ID>`.
-const CODEX_ROLLOUT_ID_PATTERN =
-  /-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))?\.jsonl(?:\.zst)?$/i;
-// Codex zstd-compresses older rollouts; their byte limits and offsets count decompressed bytes.
-const COMPRESSED_TRANSCRIPT_SUFFIX = ".jsonl.zst";
-const isCompressedTranscript = (filePath: string) =>
-  filePath.endsWith(COMPRESSED_TRANSCRIPT_SUFFIX);
-// Codex records a chat's project only here; moving a chat leaves its rollout cwd unchanged.
-const CODEX_STATE_DATABASE = "state_5.sqlite";
-const decodeCodexSessionIndexEntry = Schema.decodeUnknownOption(
-  Schema.fromJsonString(CodexSessionIndexEntry),
 );
 
 type DecodedTranscriptRecord = typeof TranscriptRecord.Type;
@@ -264,6 +190,8 @@ export class AgentSessionScanner extends Context.Service<
 
 type AgentSessionSource = AgentSessionProjectCandidate["sources"][number];
 
+const SESSION_SOURCE: AgentSessionSource = "pi";
+
 interface RawCandidate {
   readonly cwd: string;
   readonly source: AgentSessionSource;
@@ -274,7 +202,6 @@ interface RawCandidate {
   readonly transcripts: ReadonlyArray<{
     readonly filePath: string;
     readonly mtimeMs: number | null;
-    readonly projectRoots?: ReadonlyArray<string> | undefined;
   }>;
 }
 
@@ -284,7 +211,6 @@ interface TranscriptCandidate {
   readonly providerInstanceId: ProviderInstanceId;
   readonly homePath: string;
   readonly identity: TranscriptIdentity;
-  readonly projectRoots?: ReadonlyArray<string> | undefined;
 }
 
 interface MetadataReadBudget {
@@ -350,199 +276,9 @@ function normalizeTimestamp(value: string | undefined, fallback: string): string
   return Option.isSome(parsed) ? DateTime.formatIso(parsed.value) : fallback;
 }
 
-function codexTurnId(metadata: unknown): string | null {
-  const decoded = decodeCodexTurnMetadata(metadata);
-  if (
-    Option.isNone(decoded) ||
-    typeof decoded.value.turn_id !== "string" ||
-    decoded.value.turn_id.trim().length === 0
-  ) {
-    return null;
-  }
-  return decoded.value.turn_id;
-}
-
-function isHiddenClaudeRecord(record: DecodedTranscriptRecord): boolean {
-  return record.isSidechain === true || record.isMeta === true || record.isCompactSummary === true;
-}
-
-// Claude repeats session fields on records that need not be retained.
-interface ClaudeFields {
-  readonly sessionId: string | undefined;
-  readonly title: string | undefined;
-  readonly customTitle: string | null;
-  readonly model: string | undefined;
-}
-
-const emptyClaudeFields: ClaudeFields = {
-  sessionId: undefined,
-  title: undefined,
-  customTitle: null,
-  model: undefined,
-};
-
-// Claude Code's model name for its own local errors, such as "Invalid API key".
-const CLAUDE_COMPACTION_TITLE = "T3 Code (background compaction)";
-const CLAUDE_SYNTHETIC_MODEL = "<synthetic>";
-
-function foldClaudeFields(fields: ClaudeFields, record: DecodedTranscriptRecord): ClaudeFields {
-  if (isHiddenClaudeRecord(record)) return fields;
-  const model = record.message?.model?.trim();
-  return {
-    sessionId: record.sessionId?.trim() || fields.sessionId,
-    title: claudeTitle(record.aiTitle) ?? fields.title,
-    // Claude flushes the AI title after the user's rename; an empty rename clears it.
-    customTitle:
-      record.customTitle === undefined
-        ? fields.customTitle
-        : (claudeTitle(record.customTitle) ?? null),
-    // Not a model ID that can be selected when the imported session resumes.
-    model: model && model !== CLAUDE_SYNTHETIC_MODEL ? model : fields.model,
-  };
-}
-
-// Codex records setup context, attached image tags and the outcome of `/review`
-// as user text ahead of the real request. Skip these leading blocks when deriving
-// a title; imported messages keep them.
-const CODEX_TITLE_PREAMBLE =
-  /^(?:\s*(?:<(recommended_plugins|environment_context|user_instructions|INSTRUCTIONS|in-app-browser-context|external_codex_apps_open_page|image|user_action)(?:\s[^>]*)?>[\s\S]*?<\/\1>|# AGENTS\.md instructions\b[^\n]*|## My request for Codex:))+/;
-
-// Codex appends an entry per rename; like Codex, the newest nonempty name wins.
-function parseCodexThreadNames(contents: string): ReadonlyMap<string, string> {
-  const names = new Map<string, string>();
-  for (const line of contents.split("\n")) {
-    const entry = Option.getOrUndefined(decodeCodexSessionIndexEntry(line));
-    const name = entry?.thread_name.trim();
-    if (entry !== undefined && name) names.set(entry.id, name);
-  }
-  return names;
-}
-
-// A rewound paginated Codex thread continues in a new rollout that inherits a
-// byte prefix of the rollout it replaced.
-function codexHistoryBase(records: ReadonlyArray<DecodedTranscriptRecord>) {
-  const base = Option.getOrUndefined(
-    decodeCodexHistoryBase(
-      records.find((record) => record.type === "session_meta")?.payload?.history_base,
-    ),
-  );
-  return base !== undefined &&
-    Number.isSafeInteger(base.end_byte_offset) &&
-    base.end_byte_offset >= 0
-    ? base
-    : undefined;
-}
-
-// Where the run of sticky `block` matches at the start of `text` ends.
-function leadingBlocksEnd(text: string, block: RegExp): number {
-  let end = 0;
-  while (block.test(text)) {
-    end = block.lastIndex;
-  }
-  return end;
-}
-
-// Claude Code records its own UI as user turns: slash commands, `!` shell runs and
-// their output, task notifications. Keep what the user typed, as they typed it.
-function claudeUiOutputEnd(text: string): number {
-  return leadingBlocksEnd(
-    text,
-    /<(local-command-stdout|local-command-stderr|local-command-caveat|bash-stdout|bash-stderr)>[\s\S]*?<\/\1>\s*/y,
-  );
-}
-
-// Shell payloads can print closing tags verbatim, so a complete envelope is
-// judged by its outer tags; prose after a quoted block stays visible.
-function isClaudeShellOutput(text: string): boolean {
-  if (text.startsWith("<bash-stderr>")) return text.endsWith("</bash-stderr>");
-  if (!text.startsWith("<bash-stdout>")) return false;
-  return (
-    text.endsWith("</bash-stdout>") ||
-    (text.endsWith("</bash-stderr>") && /<\/bash-stdout>\s*<bash-stderr>/.test(text))
-  );
-}
-
-const CLAUDE_COMMAND_BLOCK = /<command-(name|message|args)>[\s\S]*?<\/command-\1>\s*/y;
-
-/**
- * A slash command as typed. Its arguments may name the thread; a bare command
- * leaves that to a later prompt. Null for any other text.
- */
-function claudeCommand(text: string): { readonly text: string; readonly titleText: string } | null {
-  if (!/^<command-(?:name|message)>/.test(text)) return null;
-  if (leadingBlocksEnd(text, CLAUDE_COMMAND_BLOCK) !== text.length) return null;
-  const name =
-    /<command-name>([^<]*)<\/command-name>/.exec(text)?.[1]?.trim() ||
-    `/${/<command-message>([^<]*)<\/command-message>/.exec(text)?.[1]?.trim() ?? ""}`;
-  const args = /<command-args>([\s\S]*?)<\/command-args>/.exec(text)?.[1]?.trim() ?? "";
-  return { text: args.length === 0 ? name : `${name} ${args}`, titleText: args };
-}
-
-// Claude Desktop injects this reminder into sessions without a chosen folder.
-const CLAUDE_DESKTOP_SCRATCH_REMINDER =
-  /^<system-reminder>\s*The user started this session without choosing a project folder, so your working directory is a scratch workspace the app created for it:[\s\S]*?<\/system-reminder>(?:\r?\n)?/;
-
-/** What a Claude user turn shows the user typed, and the part of it that may name the thread. */
-function claudeUserText(text: string): { readonly text: string; readonly titleText: string } {
-  const reminder = CLAUDE_DESKTOP_SCRATCH_REMINDER.exec(text);
-  if (reminder !== null) {
-    const request = text.slice(reminder[0].length);
-    return { text: request, titleText: request };
-  }
-  const outputEnd = claudeUiOutputEnd(text);
-  if (
-    outputEnd === text.length ||
-    // Only Claude writes task notifications, sometimes with trailing markup of its own.
-    text.startsWith("<task-notification>") ||
-    isClaudeShellOutput(text) ||
-    /^\[Request interrupted by user(?: for tool use)?\]$/.test(text)
-  ) {
-    return { text: "", titleText: "" };
-  }
-  const shellInput = /^<bash-input>([\s\S]*)<\/bash-input>$/.exec(text)?.[1];
-  if (shellInput !== undefined) return { text: `!${shellInput}`, titleText: "" };
-  return (
-    claudeCommand(text) ?? {
-      text,
-      titleText: text.slice(outputEnd || leadingBlocksEnd(text, CLAUDE_COMMAND_BLOCK)),
-    }
-  );
-}
-
-// Claude Code saves a prompt the user sent during a turn as a queued command, not a user turn.
-function claudeRole(record: DecodedTranscriptRecord): "user" | "assistant" | undefined {
-  if (record.type === "user" || record.type === "assistant") return record.type;
-  return record.type === "attachment" &&
-    record.attachment?.type === "queued_command" &&
-    record.attachment.commandMode === "prompt"
-    ? "user"
-    : undefined;
-}
-
-function claudeVisibleText(record: DecodedTranscriptRecord) {
-  const text = extractText(
-    record.type === "attachment" ? record.attachment?.prompt : record.message?.content,
-  );
-  return claudeRole(record) === "user" ? claudeUserText(text) : { text, titleText: text };
-}
-
-/** Saved titles can be the raw markup of a user turn, such as the command that opened the session. */
-function claudeTitle(title: string | undefined): string | undefined {
-  const trimmed = title?.trim();
-  if (!trimmed) return undefined;
-  return claudeUserText(trimmed).text === trimmed ? trimmed : undefined;
-}
-
 // Agent-started sessions wrap the prompt in a `<wake reason=… current-time=…>`
 // envelope; title them after the prompt inside it.
 const WAKE_ENVELOPE = /^\s*<wake(?:\s[^>]*)?>([\s\S]*?)(?:<\/wake>|$)/;
-
-// Claude records injected reminders, IDE context (the open file or selection)
-// and Claude Desktop project context as user text ahead of the real request.
-// Skip these leading blocks when deriving a title; imported messages keep them,
-// since a user can quote a reminder too.
-const CLAUDE_TITLE_PREAMBLE =
-  /^(?:\s*(?:<(system-reminder|ide_opened_file|ide_selection)>[\s\S]*?<\/\1>|<project id="chan_[^"\s]+" type="project">(?:[\s\S]*?<\/project>|$)))+/;
 
 // Pi stores `/skill:name request` as the skill file in a `<skill>` block, then the request.
 // Same pattern as Pi's own parseSkillBlock.
@@ -570,19 +306,8 @@ function piRequestText(text: string): string {
   return skill ? skill[2]?.trim() || `/skill:${skill[1]}` : request;
 }
 
-// Codex records each `!` shell run as a whole user message in this envelope, and
-// recognizes it by the opening tag alone: the output may contain the closing one.
-const CODEX_SHELL_COMMAND = /^\s*<user_shell_command>/;
-
-function deriveTitle(source: AgentSessionSource, text: string): string | undefined {
-  if (source === "codex" && CODEX_SHELL_COMMAND.test(text)) return undefined;
-  const request = (
-    source === "codex"
-      ? text.replace(CODEX_TITLE_PREAMBLE, "")
-      : source === "claudeAgent"
-        ? text.replace(CLAUDE_TITLE_PREAMBLE, "")
-        : piRequestText(text)
-  ).replace(WAKE_ENVELOPE, "$1");
+function deriveTitle(text: string): string | undefined {
+  const request = piRequestText(text).replace(WAKE_ENVELOPE, "$1");
   const line = request.trim().split("\n")[0] ?? "";
   if (line.length <= 100) return line.trim() || undefined;
   // Cut between grapheme clusters so a flag or joined emoji is never left half drawn.
@@ -635,322 +360,74 @@ export function parseAgentSessionTranscript(
 ): AgentSessionThread | null {
   if (lines.length > MAX_IMPORT_RECORDS) return null;
   const records = lines.flatMap((line) => Option.toArray(decodeTranscriptRecord(line)));
-  const claudeFields =
-    input.source === "claudeAgent"
-      ? records.reduce(foldClaudeFields, emptyClaudeFields)
-      : emptyClaudeFields;
-  const thread = parseAgentSessionRecords(input, records, claudeFields, 0);
+  const thread = parseAgentSessionRecords(input, records);
   return thread === "empty" ? null : thread;
 }
 
 function parseAgentSessionRecords(
   input: AgentSessionTranscriptMetadata,
   records: ReadonlyArray<DecodedTranscriptRecord>,
-  claudeFields: ClaudeFields,
-  droppedMessageCount: number,
 ): AgentSessionThread | "empty" | null {
-  if (input.source === "claudeAgent" && claudeFields.customTitle === CLAUDE_COMPACTION_TITLE)
-    return "empty";
   const fallbackTimestamp = DateTime.formatIso(DateTime.makeUnsafe(input.lastActiveAtMs));
-  // Claude filenames are session IDs. Codex rollout filenames include extra
-  // timestamp text, so only transcript metadata can provide a resumable ID.
-  let providerSessionId =
-    input.source === "codex"
-      ? ""
-      : input.source === "pi"
-        ? records.find((record) => record.type === "session")?.id?.trim() || input.fallbackSessionId
-        : (claudeFields.sessionId ?? input.fallbackSessionId);
+  const providerSessionId =
+    records.find((record) => record.type === "session")?.id?.trim() || input.fallbackSessionId;
   // Pi titles a session by its latest session_info on any branch; an empty name clears it.
-  const title =
-    input.source === "pi"
-      ? records.findLast((record) => record.type === "session_info")?.name?.trim() || null
-      : (claudeFields.title ?? null);
-  let model = claudeFields.model ?? null;
+  const title = records.findLast((record) => record.type === "session_info")?.name?.trim() || null;
   let derivedTitle: string | undefined;
-  // Names a session whose only request was a bare command, such as `/review`.
-  let bareCommandTitle: string | undefined;
-  let hasAssistantMessage = false;
-  let hasClaudeSyntheticReply = false;
-  let hasClaudeModelReply = false;
-  let hasCodexSessionId = false;
-  const messages: Array<AgentSessionThreadMessage & { readonly codexResponseUser: boolean }> = [];
-  let firstUserMessage:
-    | (AgentSessionThreadMessage & { readonly codexResponseUser: boolean })
-    | undefined;
-  const canonicalCodexResponseUserIndices = new Set<number>();
-  let canonicalUserTextsInTurn = new Set<string>();
-  let responseUsersInTurn: Array<{
-    readonly index: number;
-    readonly turnId: string;
-    readonly text: string;
-  }> = [];
-  const finishCodexTurn = () => {
-    const canonicalTurnIds = new Set(
-      responseUsersInTurn.flatMap((responseUser) =>
-        canonicalUserTextsInTurn.has(responseUser.text) ? [responseUser.turnId] : [],
-      ),
-    );
-    for (const responseUser of responseUsersInTurn) {
-      if (canonicalTurnIds.has(responseUser.turnId)) {
-        canonicalCodexResponseUserIndices.add(responseUser.index);
-      }
-    }
-    canonicalUserTextsInTurn = new Set();
-    responseUsersInTurn = [];
-  };
-  if (input.source === "codex") {
-    let recordIndex = -1;
-    for (const record of records) {
-      recordIndex += 1;
-      if (
-        record.type === "response_item" &&
-        record.payload?.type === "message" &&
-        record.payload.role === "assistant"
-      ) {
-        finishCodexTurn();
-        continue;
-      }
-      if (record.type === "event_msg" && record.payload?.type === "user_message") {
-        const text = record.payload.message?.trim() ?? "";
-        if (text.length > 0) canonicalUserTextsInTurn.add(text);
-        continue;
-      }
-      if (
-        record.type === "response_item" &&
-        record.payload?.type === "message" &&
-        record.payload.role === "user"
-      ) {
-        const turnId = codexTurnId(record.payload.internal_chat_message_metadata_passthrough);
-        const text = extractText(record.payload.content);
-        if (turnId !== null && text.length > 0) {
-          responseUsersInTurn.push({ index: recordIndex, turnId, text: text.trim() });
-        }
-      }
-    }
-    finishCodexTurn();
-  }
-
+  const messages: Array<AgentSessionThreadMessage> = [];
+  let firstUserMessage: AgentSessionThreadMessage | undefined;
   let conversationMessageCount = 0;
-  const retainMessage = (
-    message: AgentSessionThreadMessage & { readonly codexResponseUser: boolean },
-    titleText = message.text,
-  ) => {
+  const retainMessage = (message: AgentSessionThreadMessage) => {
     if (firstUserMessage === undefined && message.role === "user") {
       firstUserMessage = message;
     }
     if (derivedTitle === undefined && message.role === "user") {
-      derivedTitle = deriveTitle(input.source, titleText);
-      bareCommandTitle ??= deriveTitle(input.source, message.text);
+      derivedTitle = deriveTitle(message.text);
     }
-    hasAssistantMessage ||= message.role === "assistant";
     conversationMessageCount += 1;
     messages.push(message);
     if (messages.length > MAX_IMPORTED_MESSAGES) messages.shift();
   };
 
-  const hasMatchingCodexEventInTurn = (text: string) => {
-    const comparisonText = text.trim();
-    for (let index = messages.length - 1; index >= 0; index--) {
-      const message = messages[index];
-      if (message?.role === "assistant") return false;
-      if (
-        message?.role === "user" &&
-        !message.codexResponseUser &&
-        message.text.trim() === comparisonText
-      ) {
-        return true;
-      }
-    }
-    return false;
-  };
-
-  let recordIndex = -1;
-  for (const record of input.source === "pi" ? activePiBranch(records) : records) {
-    recordIndex += 1;
-    if (input.source === "pi") {
-      if (!isPiConversationRecord(record)) continue;
-      const text = extractText(record.message.content);
-      if (text.length === 0) continue;
-      retainMessage({
-        role: record.message.role,
-        text,
-        createdAt: normalizeTimestamp(record.timestamp, fallbackTimestamp),
-        codexResponseUser: false,
-      });
-      continue;
-    }
-    if (input.source === "claudeAgent") {
-      const role = claudeRole(record);
-      if (isHiddenClaudeRecord(record) || role === undefined) continue;
-      const { text, titleText } = claudeVisibleText(record);
-      if (text.length === 0) continue;
-      if (role === "assistant") {
-        if (record.message?.model?.trim() === CLAUDE_SYNTHETIC_MODEL)
-          hasClaudeSyntheticReply = true;
-        else hasClaudeModelReply = true;
-      }
-      retainMessage(
-        {
-          role,
-          text,
-          createdAt: normalizeTimestamp(record.timestamp, fallbackTimestamp),
-          codexResponseUser: false,
-        },
-        titleText,
-      );
-      continue;
-    }
-
-    if (record.type === "session_meta") {
-      const sessionId = record.payload?.id?.trim() || record.payload?.session_id?.trim();
-      if (!hasCodexSessionId && sessionId) {
-        providerSessionId = sessionId;
-        hasCodexSessionId = true;
-      }
-      continue;
-    }
-    if (record.type === "turn_context" && record.payload?.model?.trim()) {
-      model = record.payload.model.trim();
-      continue;
-    }
-    if (record.type === "event_msg" && record.payload?.type === "user_message") {
-      const text = record.payload.message ?? "";
-      if (text.trim().length === 0) continue;
-      // Codex can duplicate prompts across formats; remove only matching response copies.
-      for (let index = messages.length - 1; index >= 0; index--) {
-        const message = messages[index];
-        if (message?.role === "assistant") break;
-        if (message?.codexResponseUser === true && message.text.trim() === text.trim()) {
-          if (firstUserMessage === message) firstUserMessage = undefined;
-          messages.splice(index, 1);
-          conversationMessageCount -= 1;
-          break;
-        }
-      }
-      retainMessage({
-        role: "user",
-        text,
-        createdAt: normalizeTimestamp(record.timestamp, fallbackTimestamp),
-        codexResponseUser: false,
-      });
-      continue;
-    }
-    if (
-      record.type !== "response_item" ||
-      record.payload?.type !== "message" ||
-      (record.payload.role !== "user" && record.payload.role !== "assistant")
-    ) {
-      continue;
-    }
-
-    const extractedText = extractText(record.payload.content);
-    if (extractedText.length === 0) continue;
-    if (record.payload.role === "user" && canonicalCodexResponseUserIndices.has(recordIndex)) {
-      continue;
-    }
-    if (record.payload.role === "user" && hasMatchingCodexEventInTurn(extractedText)) {
-      continue;
-    }
+  for (const record of activePiBranch(records)) {
+    if (!isPiConversationRecord(record)) continue;
+    const text = extractText(record.message.content);
+    if (text.length === 0) continue;
     retainMessage({
-      role: record.payload.role,
-      text: extractedText,
+      role: record.message.role,
+      text,
       createdAt: normalizeTimestamp(record.timestamp, fallbackTimestamp),
-      codexResponseUser: record.payload.role === "user",
     });
   }
 
-  if (messages.length === 0 && droppedMessageCount === 0) return "empty";
-  const visibleMessages = messages.map(
-    ({ codexResponseUser: _codexResponseUser, ...message }) => message,
-  );
-  if (
-    providerSessionId.trim().length === 0 ||
-    firstUserMessage === undefined ||
-    // A Claude session of bare commands such as `/clear` that no reply followed did nothing.
-    (input.source === "claudeAgent" && derivedTitle === undefined && !hasAssistantMessage) ||
-    // Nor did one whose only replies are Claude Code's own errors.
-    (input.source === "claudeAgent" &&
-      droppedMessageCount === 0 &&
-      hasClaudeSyntheticReply &&
-      !hasClaudeModelReply)
-  ) {
-    return null;
-  }
-  const firstUserMessageRetained = messages.includes(firstUserMessage);
-  const { codexResponseUser: _codexResponseUser, ...visibleFirstUserMessage } = firstUserMessage;
-  const retainedMessages = firstUserMessageRetained
-    ? visibleMessages
-    : [visibleFirstUserMessage, ...visibleMessages.slice(-(MAX_IMPORTED_MESSAGES - 1))];
+  if (messages.length === 0) return "empty";
+  // Without a resumable session ID or a first user message there is no thread to open.
+  if (providerSessionId.trim().length === 0 || firstUserMessage === undefined) return null;
+  const retainedMessages = messages.includes(firstUserMessage)
+    ? messages
+    : [firstUserMessage, ...messages.slice(-(MAX_IMPORTED_MESSAGES - 1))];
 
   return {
     source: input.source,
     providerInstanceId: input.providerInstanceId,
     providerSessionId,
-    title:
-      claudeFields.customTitle ?? title ?? derivedTitle ?? bareCommandTitle ?? "Imported thread",
-    model,
+    title: title ?? derivedTitle ?? "Imported thread",
+    model: null,
     createdAt: retainedMessages[0]?.createdAt ?? fallbackTimestamp,
     updatedAt: fallbackTimestamp,
     messages: retainedMessages,
-    omittedMessageCount: conversationMessageCount + droppedMessageCount - retainedMessages.length,
+    omittedMessageCount: conversationMessageCount - retainedMessages.length,
   };
 }
 
 const nonBlankCwd = (value: unknown): string | null =>
   typeof value === "string" && value.trim().length > 0 ? value : null;
 
-function extractDecodedCwd(record: DecodedTranscriptRecord): string | null {
-  // A recorded working directory is a literal path, not a pasted form value.
-  return nonBlankCwd(record.cwd) ?? nonBlankCwd(record.payload?.cwd);
-}
-
-function shouldRetainDecodedRecord(
-  source: AgentSessionSource,
-  record: DecodedTranscriptRecord,
-): boolean {
-  // Any Pi entry can be a link on the active branch.
-  if (source === "pi") return true;
-  if (source === "claudeAgent") {
-    if (isHiddenClaudeRecord(record) || claudeRole(record) === undefined) {
-      return false;
-    }
-    // Same rule as the parser, so Claude Code's own output never takes a history window slot.
-    return claudeVisibleText(record).text.length > 0;
-  }
-  if (extractDecodedCwd(record) !== null) return true;
-  return (
-    record.type === "session_meta" ||
-    record.type === "turn_context" ||
-    (record.type === "event_msg" && record.payload?.type === "user_message") ||
-    (record.type === "response_item" &&
-      record.payload?.type === "message" &&
-      (record.payload.role === "user" || record.payload.role === "assistant"))
-  );
-}
-
-// The import shows only the first user message and the latest messages, so a
-// long Claude session holds just those and counts the rest as dropped.
-function createClaudeHistoryWindow() {
-  const recent: Array<{ readonly record: DecodedTranscriptRecord; readonly bytes: number }> = [];
-  let firstUser: DecodedTranscriptRecord | undefined;
-  let droppedMessageCount = 0;
-  return {
-    // Takes a record shouldRetainDecodedRecord kept; returns the bytes it released.
-    push: (record: DecodedTranscriptRecord, bytes: number): number => {
-      if (firstUser === undefined && claudeRole(record) === "user") firstUser = record;
-      recent.push({ record, bytes });
-      if (recent.length <= MAX_IMPORTED_MESSAGES) return 0;
-      const evicted = recent.shift();
-      if (evicted === undefined || evicted.record === firstUser) return 0;
-      droppedMessageCount += 1;
-      return evicted.bytes;
-    },
-    records: () => {
-      const held = recent.map((entry) => entry.record);
-      return firstUser === undefined || held.includes(firstUser) ? held : [firstUser, ...held];
-    },
-    droppedMessageCount: () => droppedMessageCount,
-  };
+// Only the session header names the directory a Pi run started in.
+function extractCwd(parsed: unknown): string | null {
+  if (typeof parsed !== "object" || parsed === null) return null;
+  const record = parsed as Record<string, unknown>;
+  return record.type === "session" ? nonBlankCwd(record.cwd) : null;
 }
 
 function normalizeForWorktreeMatch(value: string, caseFold: boolean): string {
@@ -968,38 +445,6 @@ function isT3ManagedWorktree(
     normalized.startsWith(normalizeForWorktreeMatch(worktreesDir, caseFold)) ||
     normalized.includes("/.t3/worktrees/")
   );
-}
-
-// false stops metadata scanning for an excluded rollout, even if later records contain a cwd.
-function extractCwd(parsed: unknown, source: AgentSessionSource): string | null | false {
-  if (typeof parsed !== "object" || parsed === null) return null;
-
-  const record = parsed as Record<string, unknown>;
-  if (source === "pi") {
-    return record.type === "session" ? nonBlankCwd(record.cwd) : null;
-  }
-  if (typeof record.cwd === "string" && record.cwd.trim().length > 0) {
-    return record.cwd;
-  }
-  const payload = record.payload;
-  if (typeof payload === "object" && payload !== null) {
-    if (source === "codex" && record.type === "session_meta") {
-      const sessionSource = (payload as Record<string, unknown>).source;
-      if (
-        typeof sessionSource === "object" &&
-        sessionSource !== null &&
-        !Array.isArray(sessionSource) &&
-        (Object.hasOwn(sessionSource, "subagent") || Object.hasOwn(sessionSource, "subAgent"))
-      ) {
-        return false;
-      }
-    }
-    const nested = (payload as Record<string, unknown>).cwd;
-    if (typeof nested === "string" && nested.trim().length > 0) {
-      return nested;
-    }
-  }
-  return null;
 }
 
 function transcriptIdentity(filePath: string, stats: FileSystem.File.Info) {
@@ -1074,18 +519,9 @@ export const make = Effect.gen(function* () {
       normalizeProjectPathForComparison(path.resolve(directory)),
     ),
   );
-  const excludedProjectAncestors = [
-    path.join(homeDir, "Downloads"),
-    path.join(homeDir, "Documents", "Codex"),
-  ];
 
   const isScratchPath = (candidatePath: string) =>
-    excludedProjectRoots.has(normalizeProjectPathForComparison(candidatePath)) ||
-    excludedProjectAncestors.some((ancestor) =>
-      normalizeForWorktreeMatch(candidatePath, foldWorktreeCase).startsWith(
-        normalizeForWorktreeMatch(ancestor, foldWorktreeCase),
-      ),
-    );
+    excludedProjectRoots.has(normalizeProjectPathForComparison(candidatePath));
   const isT3OwnedPath = (candidatePath: string, t3Dirs = configuredT3Dirs) =>
     normalizeForWorktreeMatch(candidatePath, foldWorktreeCase).startsWith(
       normalizeForWorktreeMatch(t3Dirs.baseDir, foldWorktreeCase),
@@ -1108,33 +544,6 @@ export const make = Effect.gen(function* () {
 
   const statOption = (target: string) =>
     fileSystem.stat(target).pipe(Effect.asSome, Effect.orElseSucceed(Option.none));
-
-  const transcriptChunkReader = Effect.fn("AgentSessionScanner.transcriptChunkReader")(function* (
-    file: FileSystem.File,
-    filePath: string,
-  ) {
-    if (!isCompressedTranscript(filePath)) return (size: number) => file.readAlloc(size);
-    const pull = yield* Stream.toPull(
-      fileSystem
-        .stream(filePath)
-        .pipe(NodeStream.pipeThroughSimple(() => NodeZlib.createZstdDecompress())),
-    );
-    let pending: Array<Uint8Array> = [];
-    let done = false;
-    // Untraced: called once per chunk inside the caller's traced read.
-    return Effect.fnUntraced(function* (size: number) {
-      while (pending.length === 0) {
-        if (done) return Option.none<Uint8Array>();
-        const next = yield* pull.pipe(Pull.catchDone(() => Effect.undefined));
-        if (next === undefined) done = true;
-        else pending = [...next];
-      }
-      const chunk = pending.shift();
-      if (chunk === undefined) return Option.none<Uint8Array>();
-      if (chunk.byteLength > size) pending.unshift(chunk.subarray(size));
-      return Option.some(chunk.subarray(0, size));
-    });
-  });
 
   const directoryIdentity = Effect.fn("AgentSessionScanner.directoryIdentity")(function* (
     target: string,
@@ -1355,7 +764,6 @@ export const make = Effect.gen(function* () {
   );
 
   const readCwd = Effect.fn("AgentSessionScanner.readCwd")(function* (
-    source: AgentSessionSource,
     transcript: TranscriptCandidate,
     budget: MetadataReadBudget,
   ) {
@@ -1373,10 +781,8 @@ export const make = Effect.gen(function* () {
       fileSystem.open(transcript.filePath, { flag: "r" }).pipe(
         Effect.flatMap((file) =>
           Effect.gen(function* () {
-            const readChunk = yield* transcriptChunkReader(file, transcript.filePath);
-            const size = isCompressedTranscript(transcript.filePath)
-              ? Number.POSITIVE_INFINITY
-              : transcript.identity.size;
+            const readChunk = (size: number) => file.readAlloc(size);
+            const size = transcript.identity.size;
             let bytesRead = 0;
             let recordsRead = 0;
             let selectedBytes = 0;
@@ -1388,17 +794,9 @@ export const make = Effect.gen(function* () {
                 });
               }
             };
-            // Claude writes cwd before message, so a record with a large image need not be read to its end.
             // Pi uses a small header, which must be complete before its cwd is trusted.
-            let topLevelCwd: string | null = null;
             const createReader = () =>
-              createTranscriptJsonReader(reserveSelected, selectCwdPath, {
-                onTopLevelString: (key, value) => {
-                  if (source !== "pi" && key === "cwd" && value.trim().length > 0) {
-                    topLevelCwd ??= value;
-                  }
-                },
-              });
+              createTranscriptJsonReader(reserveSelected, selectSessionCwdPath);
             let reader = createReader();
             let decoder = new TextDecoder();
             let recordStarted = false;
@@ -1421,9 +819,9 @@ export const make = Effect.gen(function* () {
               decoder = new TextDecoder();
               recordStarted = false;
               selectedBytes = 0;
-              return extractCwd(value, source);
+              return extractCwd(value);
             };
-            const scanChunk = (chunk: Uint8Array): string | false | null | undefined => {
+            const scanChunk = (chunk: Uint8Array): string | null | undefined => {
               let start = 0;
               while (start < chunk.byteLength) {
                 const newline = chunk.indexOf(10, start);
@@ -1431,7 +829,6 @@ export const make = Effect.gen(function* () {
                 if (end > start) {
                   recordStarted = true;
                   reader.write(decoder.decode(chunk.subarray(start, end), { stream: true }));
-                  if (topLevelCwd !== null) return reserveRecord() ? topLevelCwd : null;
                 }
                 if (newline === -1) return undefined;
                 if (!reserveRecord()) return null;
@@ -1487,20 +884,9 @@ export const make = Effect.gen(function* () {
   const readTranscript = Effect.fn("AgentSessionScanner.readTranscript")(function* (
     filePath: string,
     expected: ReturnType<typeof transcriptIdentity>,
-    source: AgentSessionSource,
-    decompressionBudget: { bytesRemaining: number },
-    prefix?: { readonly endByteOffset: number; readonly historyBytes: number },
   ) {
-    const compressed = isCompressedTranscript(filePath);
-    const readToEnd = compressed && prefix === undefined;
-    const readBytes =
-      prefix?.endByteOffset ??
-      (compressed
-        ? Math.min(MAX_IMPORTED_TRANSCRIPT_BYTES, decompressionBudget.bytesRemaining)
-        : expected.size);
-    if ((!compressed && readBytes > expected.size) || readBytes > MAX_IMPORTED_TRANSCRIPT_BYTES) {
-      return null;
-    }
+    const readBytes = expected.size;
+    if (readBytes > MAX_IMPORTED_TRANSCRIPT_BYTES) return null;
 
     return yield* Effect.scoped(
       fileSystem.open(filePath, { flag: "r" }).pipe(
@@ -1509,12 +895,10 @@ export const make = Effect.gen(function* () {
             if (!sameTranscriptIdentity(expected, transcriptIdentity(filePath, yield* file.stat))) {
               return null;
             }
-            const readChunk = yield* transcriptChunkReader(file, filePath);
+            const readChunk = (size: number) => file.readAlloc(size);
             const records: Array<DecodedTranscriptRecord> = [];
-            const claudeHistory = createClaudeHistoryWindow();
             let cwd = Option.none<string>();
-            let claudeFields = emptyClaudeFields;
-            let historyBytes = prefix?.historyBytes ?? 0;
+            let historyBytes = 0;
             let recordBytes = 0;
             let bytesRead = 0;
             const reserve = (bytes: number) => {
@@ -1532,36 +916,23 @@ export const make = Effect.gen(function* () {
             const finishRecord = () => {
               reader.write(decoder.decode());
               const value = reader.finish();
-              if (source === "pi" && Option.isNone(cwd)) {
-                cwd = Option.fromNullOr(extractCwd(value, source) || null);
+              if (Option.isNone(cwd)) {
+                cwd = Option.fromNullOr(extractCwd(value) || null);
               }
               const decoded = decodeTranscriptValue(value);
-              if (Option.isNone(decoded) && source === "pi") {
+              if (Option.isNone(decoded)) {
                 // Pi accepts messages this schema rejects, such as null content; keep their tree links.
                 records.push(...Option.toArray(decodePiEntryLinks(value)));
-              } else if (Option.isSome(decoded)) {
-                if (source !== "pi" && Option.isNone(cwd)) {
-                  cwd = Option.fromNullOr(extractDecodedCwd(decoded.value));
-                }
-                if (source === "claudeAgent") {
-                  claudeFields = foldClaudeFields(claudeFields, decoded.value);
-                }
-                if (shouldRetainDecodedRecord(source, decoded.value)) {
-                  if (source === "claudeAgent") {
-                    historyBytes += recordBytes - claudeHistory.push(decoded.value, recordBytes);
-                  } else if (
-                    source === "pi" &&
-                    decoded.value.type === "message" &&
-                    !isPiConversationRecord(decoded.value)
-                  ) {
-                    // Tool output can dwarf the conversation; keep only the tree links.
-                    const { message: _message, ...links } = decoded.value;
-                    records.push(links);
-                  } else {
-                    records.push(decoded.value);
-                    historyBytes += recordBytes;
-                  }
-                }
+              } else if (
+                decoded.value.type === "message" &&
+                !isPiConversationRecord(decoded.value)
+              ) {
+                // Tool output can dwarf the conversation; keep only the tree links.
+                const { message: _message, ...links } = decoded.value;
+                records.push(links);
+              } else {
+                records.push(decoded.value);
+                historyBytes += recordBytes;
               }
               recordBytes = 0;
               reader = createTranscriptJsonReader(reserve, selectTranscriptPath);
@@ -1574,14 +945,9 @@ export const make = Effect.gen(function* () {
               const next = yield* readChunk(
                 Math.min(TRANSCRIPT_PREFIX_BYTES, readBytes - bytesRead),
               );
-              if (Option.isNone(next)) {
-                // A compressed rollout's decompressed length is only known at its end.
-                if (readToEnd) break;
-                return null;
-              }
+              if (Option.isNone(next)) return null;
 
               bytesRead += next.value.byteLength;
-              if (compressed) decompressionBudget.bytesRemaining -= next.value.byteLength;
               const withinBudget = yield* Effect.try({
                 try: () => {
                   let start = 0;
@@ -1601,11 +967,6 @@ export const make = Effect.gen(function* () {
               if (!withinBudget) return null;
             }
 
-            // A full rollout that fills the budget is only usable if it ends here.
-            if (readToEnd && bytesRead === readBytes && Option.isSome(yield* readChunk(1))) {
-              return null;
-            }
-
             if (
               recordStarted &&
               !(yield* Effect.try({
@@ -1615,13 +976,7 @@ export const make = Effect.gen(function* () {
             )
               return null;
             return sameTranscriptIdentity(expected, transcriptIdentity(filePath, yield* file.stat))
-              ? {
-                  records: source === "claudeAgent" ? claudeHistory.records() : records,
-                  droppedMessageCount: claudeHistory.droppedMessageCount(),
-                  cwd,
-                  claudeFields,
-                  historyBytes,
-                }
+              ? { records, cwd }
               : null;
           }),
         ),
@@ -1634,247 +989,6 @@ export const make = Effect.gen(function* () {
       ),
     );
   });
-
-  const readCodexThreadNames = Effect.fn("AgentSessionScanner.readCodexThreadNames")(function* (
-    homePath: string,
-  ) {
-    const indexPath = path.join(homePath, "session_index.jsonl");
-    return yield* Effect.scoped(
-      Effect.gen(function* () {
-        const file = yield* fileSystem.open(indexPath, { flag: "r" });
-        const size = Number((yield* file.stat).size);
-        const start = Math.max(0, size - MAX_CODEX_SESSION_INDEX_BYTES - 1);
-        yield* file.seek(BigInt(start), "start");
-        const bytes = yield* file.readAlloc(size - start);
-        const contents = Option.match(bytes, {
-          onNone: () => "",
-          onSome: (value) => new TextDecoder().decode(value),
-        });
-        // A tail read starts one byte early so a preceding newline keeps the first complete record.
-        return parseCodexThreadNames(
-          start > 0 ? contents.slice(contents.indexOf("\n") + 1) : contents,
-        );
-      }),
-    ).pipe(Effect.orElseSucceed((): ReadonlyMap<string, string> => new Map()));
-  });
-
-  const resolveClaudeConfigDir = (homePath: string, environmentHome?: string): string => {
-    const configured = homePath.trim();
-    if (configured.length > 0) {
-      return path.resolve(expandHomePath(configured, homeDir));
-    }
-    const fromEnvironment = environmentHome?.trim() ?? "";
-    if (fromEnvironment.length > 0) {
-      return path.resolve(expandHomePath(fromEnvironment, homeDir));
-    }
-    return path.join(homeDir, ".claude");
-  };
-
-  const discoverClaudeTranscripts = Effect.fn("AgentSessionScanner.discoverClaudeTranscripts")(
-    function* (homePath: string, providerInstanceId: ProviderInstanceId, operationBudget: number) {
-      const projectsDir = path.join(homePath, "projects");
-      let operationsRemaining = operationBudget;
-      let truncated = false;
-      const readDirectory = (directory: string, contents: "files" | "folders" = "files") => {
-        if (operationsRemaining <= 0) {
-          truncated = true;
-          return Effect.succeed<ReadonlyArray<string>>([]);
-        }
-        operationsRemaining -= 1;
-        return listDirectory(directory, contents);
-      };
-      // Folder names carry no date, so read the newest folders first: a budget that runs out
-      // then drops the oldest sessions. Dating has its own allowance, apart from the reads.
-      let datesRemaining = operationBudget;
-      const dated: Array<{ readonly name: string; readonly mtimeMs: number }> = [];
-      const undated: Array<string> = [];
-      for (const name of yield* readDirectory(projectsDir, "folders")) {
-        if (datesRemaining <= 0) {
-          undated.push(name);
-          continue;
-        }
-        datesRemaining -= 1;
-        const stats = yield* statOption(path.join(projectsDir, name));
-        if (Option.isNone(stats) || stats.value.type !== "Directory") continue;
-        dated.push({
-          name,
-          mtimeMs: Option.match(stats.value.mtime, {
-            onNone: () => 0,
-            onSome: (mtime) => mtime.getTime(),
-          }),
-        });
-      }
-      const projectDirectories = [
-        ...dated
-          .toSorted(
-            (left, right) => right.mtimeMs - left.mtimeMs || left.name.localeCompare(right.name),
-          )
-          .map((entry) => entry.name),
-        ...undated,
-      ];
-      const transcripts: Array<TranscriptCandidate> = [];
-
-      for (const projectDirectory of projectDirectories) {
-        if (operationsRemaining <= 0) {
-          truncated = true;
-          break;
-        }
-        const directory = path.join(projectsDir, projectDirectory);
-        const directoryTranscripts = (yield* readDirectory(directory))
-          .filter((entry) => entry.endsWith(".jsonl"))
-          .map((entry) => path.join(directory, entry));
-
-        for (const filePath of directoryTranscripts) {
-          if (operationsRemaining <= 0) {
-            truncated = true;
-            break;
-          }
-          operationsRemaining -= 1;
-          const stats = yield* statOption(filePath);
-          if (
-            Option.isNone(stats) ||
-            stats.value.type !== "File" ||
-            Option.isNone(stats.value.mtime)
-          ) {
-            continue;
-          }
-          transcripts.push({
-            filePath,
-            mtimeMs: stats.value.mtime.value.getTime(),
-            providerInstanceId,
-            homePath,
-            identity: transcriptIdentity(filePath, stats.value),
-          });
-        }
-      }
-      return { transcripts, truncated, operationsUsed: operationBudget - operationsRemaining };
-    },
-  );
-
-  const readCodexProjectRoots = Effect.fn("AgentSessionScanner.readCodexProjectRoots")(function* (
-    homePath: string,
-  ) {
-    const rootsByThread = new Map<string, Array<string>>();
-    const databasePath = path.join(homePath, CODEX_STATE_DATABASE);
-    return yield* Effect.try({
-      try: () => {
-        const database = new NodeSqlite.DatabaseSync(databasePath, { readOnly: true });
-        try {
-          database.exec("PRAGMA busy_timeout = 100");
-          const rows = database
-            .prepare(
-              `SELECT threads.id AS id, project_roots.path AS path
-               FROM threads JOIN project_roots ON project_roots.project_id = threads.project_id
-               ORDER BY threads.rowid DESC, project_roots.position LIMIT ?`,
-            )
-            .all(MAX_CODEX_PROJECT_ROOT_ROWS);
-          for (const { id, path: root } of rows) {
-            if (typeof id !== "string" || typeof root !== "string" || root.trim().length === 0) {
-              continue;
-            }
-            const roots = rootsByThread.get(id);
-            if (roots === undefined) rootsByThread.set(id, [root]);
-            else roots.push(root);
-          }
-          return rootsByThread;
-        } finally {
-          database.close();
-        }
-      },
-      catch: (cause) => new CodexStateReadError({ databasePath, cause }),
-    }).pipe(Effect.orElseSucceed((): ReadonlyMap<string, ReadonlyArray<string>> => new Map()));
-  });
-
-  // Only chats left in a scratch folder, such as Codex's, take their project's root; T3's own stay excluded.
-  const projectCwd = Effect.fnUntraced(function* (
-    cwd: string,
-    projectRoots: ReadonlyArray<string> | undefined,
-  ) {
-    if (projectRoots === undefined) return cwd;
-    const resolved = path.resolve(expandHomePath(cwd, homeDir));
-    if (!isScratchPath(resolved) || isT3OwnedPath(resolved)) return cwd;
-    const realCwd = yield* realPathOf(resolved);
-    return isT3OwnedPath(realCwd, realT3Dirs) ? cwd : projectRoots[0]!;
-  });
-
-  const discoverCodexTranscripts = Effect.fn("AgentSessionScanner.discoverCodexTranscripts")(
-    function* (homePath: string, providerInstanceId: ProviderInstanceId, operationBudget: number) {
-      const sessionsDir = path.join(homePath, "sessions");
-
-      const transcripts: Array<TranscriptCandidate> = [];
-      let operationsRemaining = operationBudget;
-      let truncated = false;
-      const readDirectory = (directory: string, contents: "files" | "folders" = "files") => {
-        if (operationsRemaining <= 0) {
-          truncated = true;
-          return Effect.succeed<ReadonlyArray<string>>([]);
-        }
-        operationsRemaining -= 1;
-        return listDirectory(directory, contents);
-      };
-      for (const year of (yield* readDirectory(sessionsDir, "folders")).toSorted().toReversed()) {
-        if (operationsRemaining <= 0) {
-          truncated = true;
-          break;
-        }
-        for (const month of (yield* readDirectory(path.join(sessionsDir, year), "folders"))
-          .toSorted()
-          .toReversed()) {
-          if (operationsRemaining <= 0) {
-            truncated = true;
-            break;
-          }
-          for (const day of (yield* readDirectory(path.join(sessionsDir, year, month), "folders"))
-            .toSorted()
-            .toReversed()) {
-            if (operationsRemaining <= 0) {
-              truncated = true;
-              break;
-            }
-            const directory = path.join(sessionsDir, year, month, day);
-            for (const entry of (yield* readDirectory(directory)).toSorted().toReversed()) {
-              if (
-                !entry.startsWith("rollout-") ||
-                !(entry.endsWith(".jsonl") || isCompressedTranscript(entry))
-              ) {
-                continue;
-              }
-              if (operationsRemaining <= 0) {
-                truncated = true;
-                break;
-              }
-              const filePath = path.join(directory, entry);
-              operationsRemaining -= 1;
-              const stats = yield* statOption(filePath);
-              if (
-                Option.isSome(stats) &&
-                stats.value.type === "File" &&
-                Option.isSome(stats.value.mtime)
-              ) {
-                transcripts.push({
-                  filePath,
-                  mtimeMs: stats.value.mtime.value.getTime(),
-                  providerInstanceId,
-                  homePath,
-                  identity: transcriptIdentity(filePath, stats.value),
-                });
-              }
-            }
-          }
-        }
-      }
-      const projectRoots = yield* readCodexProjectRoots(homePath);
-      return {
-        transcripts: transcripts.map((transcript) => {
-          const threadId = CODEX_ROLLOUT_ID_PATTERN.exec(transcript.filePath)?.[1];
-          const roots = threadId === undefined ? undefined : projectRoots.get(threadId);
-          return roots === undefined ? transcript : { ...transcript, projectRoots: roots };
-        }),
-        truncated,
-        operationsUsed: operationBudget - operationsRemaining,
-      };
-    },
-  );
 
   // Pi nests sessions in one directory per cwd, but a custom session directory holds them flat.
   const discoverPiTranscripts = Effect.fn("AgentSessionScanner.discoverPiTranscripts")(function* (
@@ -1931,7 +1045,6 @@ export const make = Effect.gen(function* () {
   });
 
   const groupTranscriptsByCwd = Effect.fn("AgentSessionScanner.groupTranscriptsByCwd")(function* (
-    source: AgentSessionSource,
     transcripts: ReadonlyArray<TranscriptCandidate>,
     budget: MetadataReadBudget,
     importedByFile: ReadonlyMap<
@@ -1952,27 +1065,20 @@ export const make = Effect.gen(function* () {
 
     for (const transcript of transcripts) {
       // Unchanged imported transcripts keep their import cwd, so they never spend the read budget.
-      // Codex is excluded: its first record carries the cwd and the subagent marker, and
-      // rollouts imported before subagents were skipped must still be excluded by it.
       const rolloutCwd =
-        (source === "codex"
-          ? undefined
-          : importedByFile.get(`${transcript.providerInstanceId}\0${transcript.filePath}`)
-        )?.find(
-          (imported) =>
-            imported.source.provider === source &&
-            sameTranscriptIdentity(imported.source, transcript.identity),
-        )?.cwd ?? (yield* readCwd(source, transcript, budget));
-      if (rolloutCwd === null || rolloutCwd === false) continue;
-      const cwd = yield* projectCwd(rolloutCwd, transcript.projectRoots);
-      const key = `${transcript.providerInstanceId}\0${cwd}`;
+        importedByFile
+          .get(`${transcript.providerInstanceId}\0${transcript.filePath}`)
+          ?.find((imported) => sameTranscriptIdentity(imported.source, transcript.identity))?.cwd ??
+        (yield* readCwd(transcript, budget));
+      if (rolloutCwd === null) continue;
+      const key = `${transcript.providerInstanceId}\0${rolloutCwd}`;
       const existing = byOwnerAndCwd.get(key);
       if (existing) {
         existing.lastActiveAtMs = Math.max(existing.lastActiveAtMs, transcript.mtimeMs);
         existing.transcripts.push(transcript);
       } else {
         byOwnerAndCwd.set(key, {
-          cwd,
+          cwd: rolloutCwd,
           providerInstanceId: transcript.providerInstanceId,
           homePath: transcript.homePath,
           lastActiveAtMs: transcript.mtimeMs,
@@ -1983,7 +1089,7 @@ export const make = Effect.gen(function* () {
 
     return Array.from(byOwnerAndCwd.values(), (group): RawCandidate => ({
       cwd: group.cwd,
-      source,
+      source: SESSION_SOURCE,
       providerInstanceId: group.providerInstanceId,
       homePath: group.homePath,
       threadCount: group.transcripts.length,
@@ -1997,97 +1103,59 @@ export const make = Effect.gen(function* () {
       Effect.mapError((cause) => new AgentSessionScanError({ operation: "read-settings", cause })),
     );
 
-    const bySource = new Map<
-      AgentSessionSource,
-      Array<{ homePath: string; providerInstanceId: ProviderInstanceId }>
-    >();
-    for (const source of ["claudeAgent", "codex", "pi"] as const) {
-      const instances: Array<{
-        readonly instanceId: ProviderInstanceId;
-        readonly config: ProviderInstanceConfig;
-      }> = Object.entries(settings.providerInstances)
-        .filter(
-          ([, instance]) => instance.driver === source && resolveProviderInstanceEnabled(instance),
-        )
-        .map(([instanceId, config]) => ({
-          instanceId: ProviderInstanceId.make(instanceId),
-          config,
-        }));
-      if (!Object.hasOwn(settings.providerInstances, source)) {
-        const defaultInstance = {
-          instanceId: ProviderInstanceId.make(source),
-          config: { driver: ProviderDriverKind.make(source) },
-        };
-        if (resolveProviderInstanceEnabled(defaultInstance.config)) {
-          instances.push(defaultInstance);
-        }
+    const instances: Array<{
+      readonly instanceId: ProviderInstanceId;
+      readonly config: ProviderInstanceConfig;
+    }> = Object.entries(settings.providerInstances)
+      .filter(
+        ([, instance]) =>
+          instance.driver === SESSION_SOURCE && resolveProviderInstanceEnabled(instance),
+      )
+      .map(([instanceId, config]) => ({
+        instanceId: ProviderInstanceId.make(instanceId),
+        config,
+      }));
+    if (!Object.hasOwn(settings.providerInstances, SESSION_SOURCE)) {
+      const defaultInstance = {
+        instanceId: ProviderInstanceId.make(SESSION_SOURCE),
+        config: { driver: ProviderDriverKind.make(SESSION_SOURCE) },
+      };
+      if (resolveProviderInstanceEnabled(defaultInstance.config)) {
+        instances.push(defaultInstance);
       }
-
-      instances.sort((left, right) => {
-        const leftDefault = left.instanceId === source ? 0 : 1;
-        const rightDefault = right.instanceId === source ? 0 : 1;
-        return leftDefault - rightDefault;
-      });
-      const homes: Array<{ homePath: string; providerInstanceId: ProviderInstanceId }> = [];
-      const seenHomes = new Set<string>();
-      for (const { instanceId, config: instance } of instances) {
-        const environmentHome = (name: "CLAUDE_CONFIG_DIR" | "CODEX_HOME") => {
-          const configured = instance.environment?.findLast(
-            (variable) => variable.name === name,
-          )?.value;
-          return typeof configured === "string" ? configured : hostEnvironment[name];
-        };
-
-        let homePath: string;
-        if (source === "pi") {
-          const environment = yield* mergeProviderInstanceEnvironment(
-            instance.environment,
-            hostEnvironment,
-          ).pipe(Effect.provideService(HostProcess.HomeDirectory, homeDir));
-          homePath = yield* resolvePiSessionsDir(
-            environment,
-            piHome(environment, homeDir, platform),
-          ).pipe(
-            Effect.provideService(Path.Path, path),
-            Effect.provideService(FileSystem.FileSystem, fileSystem),
-          );
-        } else if (source === "claudeAgent") {
-          const config = decodeClaudeSettings(instance.config ?? {});
-          if (Option.isNone(config)) continue;
-          homePath = resolveClaudeConfigDir(
-            config.value.homePath,
-            environmentHome("CLAUDE_CONFIG_DIR"),
-          );
-        } else {
-          const config = decodeCodexSettings(instance.config ?? {});
-          if (Option.isNone(config)) continue;
-          const codexHome = environmentHome("CODEX_HOME");
-          const codexSettings = {
-            ...config.value,
-            homePath:
-              config.value.homePath.trim().length === 0 && codexHome?.trim()
-                ? codexHome
-                : config.value.homePath,
-          };
-          homePath =
-            codexSettings.homePath.trim().length > 0
-              ? codexSettings.homePath
-              : path.join(homeDir, ".codex");
-        }
-
-        const homeKey = `${source}\0${yield* directoryIdentity(homePath)}`;
-        if (seenHomes.has(homeKey)) continue;
-        seenHomes.add(homeKey);
-        homes.push({ homePath, providerInstanceId: instanceId });
-      }
-
-      bySource.set(source, homes);
     }
-    return bySource;
+
+    instances.sort((left, right) => {
+      const leftDefault = left.instanceId === SESSION_SOURCE ? 0 : 1;
+      const rightDefault = right.instanceId === SESSION_SOURCE ? 0 : 1;
+      return leftDefault - rightDefault;
+    });
+    const homes: Array<{ homePath: string; providerInstanceId: ProviderInstanceId }> = [];
+    const seenHomes = new Set<string>();
+    for (const { instanceId, config: instance } of instances) {
+      const environment = yield* mergeProviderInstanceEnvironment(
+        instance.environment,
+        hostEnvironment,
+      ).pipe(Effect.provideService(HostProcess.HomeDirectory, homeDir));
+      const homePath = yield* resolvePiSessionsDir(
+        environment,
+        piHome(environment, homeDir, platform),
+      ).pipe(
+        Effect.provideService(Path.Path, path),
+        Effect.provideService(FileSystem.FileSystem, fileSystem),
+      );
+
+      const homeKey = yield* directoryIdentity(homePath);
+      if (seenHomes.has(homeKey)) continue;
+      seenHomes.add(homeKey);
+      homes.push({ homePath, providerInstanceId: instanceId });
+    }
+
+    return homes;
   });
 
   const collectCandidates = Effect.fn("AgentSessionScanner.collectCandidates")(function* () {
-    const homesBySource = yield* resolveHomes();
+    const homes = yield* resolveHomes();
     const runtimeRows = yield* runtimes
       .list()
       .pipe(
@@ -2108,76 +1176,66 @@ export const make = Effect.gen(function* () {
     let truncated = false;
     let metadataTruncated = false;
 
-    for (const [source, homes] of homesBySource) {
-      const transcriptCandidates: Array<TranscriptCandidate> = [];
-      const discover =
-        source === "claudeAgent"
-          ? discoverClaudeTranscripts
-          : source === "codex"
-            ? discoverCodexTranscripts
-            : discoverPiTranscripts;
-      const shares = splitOperationBudget(MAX_DISCOVERY_OPERATIONS_PER_SOURCE, homes.length);
-      const discovered: Array<{
-        readonly transcripts: ReadonlyArray<TranscriptCandidate>;
-        readonly truncated: boolean;
-        readonly operationsUsed: number;
-      }> = [];
-      for (const [index, home] of homes.entries()) {
-        const operationBudget = shares[index] ?? 0;
-        discovered.push(
-          operationBudget === 0
-            ? { transcripts: [], truncated: true, operationsUsed: 0 }
-            : yield* discover(home.homePath, home.providerInstanceId, operationBudget),
-        );
-      }
-      // Budget that small homes left unused goes to the homes that ran out, which rescan with it.
-      // Each takes an even split of what is still unused; a pass in which no home finishes spends
-      // it all, so every repeat has fewer starved homes.
-      let unused =
-        MAX_DISCOVERY_OPERATIONS_PER_SOURCE -
-        discovered.reduce((total, result) => total + result.operationsUsed, 0);
-      let starved = discovered.flatMap((result, index) => (result.truncated ? [index] : []));
-      while (unused > 0 && starved.length > 0) {
-        for (const [position, index] of starved.entries()) {
-          if (unused <= 0) break;
-          const home = homes[index]!;
-          const before = discovered[index]!.operationsUsed;
-          const extra = Math.ceil(unused / (starved.length - position));
-          const result = yield* discover(home.homePath, home.providerInstanceId, before + extra);
-          discovered[index] = result;
-          unused -= result.operationsUsed - before;
-        }
-        starved = starved.filter((index) => discovered[index]!.truncated);
-      }
-      for (const result of discovered) {
-        truncated ||= result.truncated;
-        transcriptCandidates.push(...result.transcripts);
-      }
-
-      transcriptCandidates.sort(
-        (left, right) =>
-          right.mtimeMs - left.mtimeMs || left.filePath.localeCompare(right.filePath),
+    const transcriptCandidates: Array<TranscriptCandidate> = [];
+    const shares = splitOperationBudget(MAX_DISCOVERY_OPERATIONS_PER_SOURCE, homes.length);
+    const discovered: Array<{
+      readonly transcripts: ReadonlyArray<TranscriptCandidate>;
+      readonly truncated: boolean;
+      readonly operationsUsed: number;
+    }> = [];
+    for (const [index, home] of homes.entries()) {
+      const operationBudget = shares[index] ?? 0;
+      discovered.push(
+        operationBudget === 0
+          ? { transcripts: [], truncated: true, operationsUsed: 0 }
+          : yield* discoverPiTranscripts(home.homePath, home.providerInstanceId, operationBudget),
       );
-      if (transcriptCandidates.length > MAX_TRANSCRIPTS_PER_SOURCE) {
-        truncated = true;
-      }
-      const selectedTranscripts = selectMetadataTranscripts(transcriptCandidates);
-      const metadataBudget: MetadataReadBudget = {
-        bytesRemaining: MAX_METADATA_BYTES_PER_SOURCE,
-        operationsRemaining: MAX_METADATA_OPERATIONS_PER_SOURCE,
-        recordsRemaining: MAX_METADATA_RECORDS_PER_SOURCE,
-        truncated: false,
-      };
-      raw.push(
-        ...(yield* groupTranscriptsByCwd(
-          source,
-          selectedTranscripts,
-          metadataBudget,
-          importedByFile,
-        )),
-      );
-      metadataTruncated ||= metadataBudget.truncated;
     }
+    // Budget that small homes left unused goes to the homes that ran out, which rescan with it.
+    // Each takes an even split of what is still unused; a pass in which no home finishes spends
+    // it all, so every repeat has fewer starved homes.
+    let unused =
+      MAX_DISCOVERY_OPERATIONS_PER_SOURCE -
+      discovered.reduce((total, result) => total + result.operationsUsed, 0);
+    let starved = discovered.flatMap((result, index) => (result.truncated ? [index] : []));
+    while (unused > 0 && starved.length > 0) {
+      for (const [position, index] of starved.entries()) {
+        if (unused <= 0) break;
+        const home = homes[index]!;
+        const before = discovered[index]!.operationsUsed;
+        const extra = Math.ceil(unused / (starved.length - position));
+        const result = yield* discoverPiTranscripts(
+          home.homePath,
+          home.providerInstanceId,
+          before + extra,
+        );
+        discovered[index] = result;
+        unused -= result.operationsUsed - before;
+      }
+      starved = starved.filter((index) => discovered[index]!.truncated);
+    }
+    for (const result of discovered) {
+      truncated ||= result.truncated;
+      transcriptCandidates.push(...result.transcripts);
+    }
+
+    transcriptCandidates.sort(
+      (left, right) => right.mtimeMs - left.mtimeMs || left.filePath.localeCompare(right.filePath),
+    );
+    if (transcriptCandidates.length > MAX_TRANSCRIPTS_PER_SOURCE) {
+      truncated = true;
+    }
+    const selectedTranscripts = selectMetadataTranscripts(transcriptCandidates);
+    const metadataBudget: MetadataReadBudget = {
+      bytesRemaining: MAX_METADATA_BYTES_PER_SOURCE,
+      operationsRemaining: MAX_METADATA_OPERATIONS_PER_SOURCE,
+      recordsRemaining: MAX_METADATA_RECORDS_PER_SOURCE,
+      truncated: false,
+    };
+    raw.push(
+      ...(yield* groupTranscriptsByCwd(selectedTranscripts, metadataBudget, importedByFile)),
+    );
+    metadataTruncated ||= metadataBudget.truncated;
 
     return { candidates: raw, truncated: truncated || metadataTruncated, metadataTruncated };
   });
@@ -2310,13 +1368,11 @@ export const make = Effect.gen(function* () {
     } else {
       const homes = yield* resolveHomes();
       candidates = cached.candidates.filter((candidate) =>
-        homes
-          .get(candidate.source)
-          ?.some(
-            (home) =>
-              home.providerInstanceId === candidate.providerInstanceId &&
-              home.homePath === candidate.homePath,
-          ),
+        homes.some(
+          (home) =>
+            home.providerInstanceId === candidate.providerInstanceId &&
+            home.homePath === candidate.homePath,
+        ),
       );
     }
 
@@ -2411,91 +1467,8 @@ export const make = Effect.gen(function* () {
       (source) => `${source.providerInstanceId}\0${source.filePath}`,
     );
     const importedSessions = new Set<string>();
-    const codexThreadNamesByHome = new Map<string, ReadonlyMap<string, string>>();
     let bytesRemaining = MAX_IMPORT_BYTES;
-    const decompressionBudget = { bytesRemaining: MAX_IMPORT_BYTES };
     let transcriptsRemaining = MAX_IMPORT_TRANSCRIPTS;
-    const codexRolloutPaths = new Map<ProviderInstanceId, ReadonlyMap<string, string>>();
-    const codexArchivedRolloutPaths = new Map<string, ReadonlyMap<string, string>>();
-    const indexCodexRollouts = (filePaths: ReadonlyArray<string>) =>
-      new Map(
-        filePaths.flatMap((filePath) => {
-          const match = CODEX_ROLLOUT_ID_PATTERN.exec(filePath);
-          const id = match?.[2] ?? match?.[1];
-          return id === undefined ? [] : [[id, filePath] as const];
-        }),
-      );
-    // A history base may have been archived; archived rollouts are only read as bases, never imported.
-    const codexRolloutPath = Effect.fnUntraced(function* (
-      providerInstanceId: ProviderInstanceId,
-      homePath: string,
-      rolloutId: string,
-    ) {
-      let paths = codexRolloutPaths.get(providerInstanceId);
-      if (paths === undefined) {
-        paths = indexCodexRollouts(
-          candidates.flatMap((candidate) =>
-            candidate.source === "codex" && candidate.providerInstanceId === providerInstanceId
-              ? candidate.transcripts.map((transcript) => transcript.filePath)
-              : [],
-          ),
-        );
-        codexRolloutPaths.set(providerInstanceId, paths);
-      }
-      const found = paths.get(rolloutId);
-      if (found !== undefined) return found;
-      let archived = codexArchivedRolloutPaths.get(homePath);
-      if (archived === undefined) {
-        const archiveDir = path.join(homePath, "archived_sessions");
-        archived = indexCodexRollouts(
-          (yield* listDirectory(archiveDir))
-            .filter((entry) => entry.startsWith("rollout-"))
-            .map((entry) => path.join(archiveDir, entry)),
-        );
-        codexArchivedRolloutPaths.set(homePath, archived);
-      }
-      return archived.get(rolloutId);
-    });
-    // Reads the prefixes a rewound rollout inherits, oldest first. Without all of
-    // them the rollout is imported on its own, as before.
-    const readCodexHistoryBase = Effect.fn("AgentSessionScanner.readCodexHistoryBase")(function* (
-      providerInstanceId: ProviderInstanceId,
-      homePath: string,
-      records: ReadonlyArray<DecodedTranscriptRecord>,
-      historyBytes: number,
-    ) {
-      const prefixes: Array<ReadonlyArray<DecodedTranscriptRecord>> = [];
-      const visited = new Set<string>();
-      for (let base = codexHistoryBase(records); base !== undefined;) {
-        const filePath = visited.has(base.thread_id)
-          ? undefined
-          : yield* codexRolloutPath(providerInstanceId, homePath, base.thread_id);
-        if (filePath === undefined) return null;
-        const compressed = isCompressedTranscript(filePath);
-        if (
-          base.end_byte_offset > (compressed ? decompressionBudget.bytesRemaining : bytesRemaining)
-        ) {
-          return null;
-        }
-        visited.add(base.thread_id);
-        const stats = yield* statOption(filePath);
-        if (Option.isNone(stats) || stats.value.type !== "File") return null;
-        if (!compressed) bytesRemaining -= base.end_byte_offset;
-        const inherited = yield* readTranscript(
-          filePath,
-          transcriptIdentity(filePath, stats.value),
-          "codex",
-          decompressionBudget,
-          { endByteOffset: base.end_byte_offset, historyBytes },
-        );
-        if (inherited === null) return null;
-        historyBytes = inherited.historyBytes;
-        // The rollout's own session_meta names the thread; inherited ones may name a fork parent.
-        prefixes.unshift(inherited.records.filter((record) => record.type !== "session_meta"));
-        base = codexHistoryBase(inherited.records);
-      }
-      return prefixes.flat();
-    });
     return Stream.fromIteratorSucceed(eligibleTranscripts.values(), 1).pipe(
       Stream.mapEffect(({ candidate, transcript }) =>
         Effect.gen(function* () {
@@ -2510,9 +1483,8 @@ export const make = Effect.gen(function* () {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
           const identity = transcriptIdentity(transcript.filePath, stats.value);
-          const completedSource = completed?.find(
-            (source) =>
-              source.provider === candidate.source && sameTranscriptIdentity(source, identity),
+          const completedSource = completed?.find((source) =>
+            sameTranscriptIdentity(source, identity),
           );
           if (completedSource !== undefined) {
             const sessionKey = `${completedSource.providerInstanceId}\0${completedSource.providerSessionId}`;
@@ -2526,19 +1498,12 @@ export const make = Effect.gen(function* () {
           if (
             transcriptsRemaining === 0 ||
             identity.size > MAX_IMPORTED_TRANSCRIPT_BYTES ||
-            identity.size > bytesRemaining ||
-            (isCompressedTranscript(transcript.filePath) &&
-              decompressionBudget.bytesRemaining === 0)
+            identity.size > bytesRemaining
           ) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
           bytesRemaining -= identity.size;
-          const snapshot = yield* readTranscript(
-            transcript.filePath,
-            identity,
-            candidate.source,
-            decompressionBudget,
-          );
+          const snapshot = yield* readTranscript(transcript.filePath, identity);
           if (snapshot === null) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
@@ -2546,47 +1511,22 @@ export const make = Effect.gen(function* () {
           if (Option.isNone(snapshot.cwd)) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
-          const expandedCwd = expandHomePath(
-            yield* projectCwd(snapshot.cwd.value, transcript.projectRoots),
-            homeDir,
-          );
+          const expandedCwd = expandHomePath(snapshot.cwd.value, homeDir);
           if (!path.isAbsolute(expandedCwd) || !(yield* belongsToRoot(path.resolve(expandedCwd)))) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
           const worktree = yield* rootWorktree(path.resolve(expandedCwd));
 
-          const inheritedRecords =
-            candidate.source === "codex"
-              ? yield* readCodexHistoryBase(
-                  candidate.providerInstanceId,
-                  candidate.homePath,
-                  snapshot.records,
-                  snapshot.historyBytes,
-                )
-              : null;
           const parsedThread = parseAgentSessionRecords(
             {
               source: candidate.source,
               providerInstanceId: candidate.providerInstanceId,
-              fallbackSessionId: path.basename(
-                transcript.filePath,
-                isCompressedTranscript(transcript.filePath)
-                  ? COMPRESSED_TRANSCRIPT_SUFFIX
-                  : ".jsonl",
-              ),
+              fallbackSessionId: path.basename(transcript.filePath, ".jsonl"),
               lastActiveAtMs: transcript.mtimeMs,
             },
-            inheritedRecords === null
-              ? snapshot.records
-              : [...inheritedRecords, ...snapshot.records],
-            snapshot.claudeFields,
-            snapshot.droppedMessageCount,
+            snapshot.records,
           );
           if (parsedThread === "empty") {
-            // null means an unreadable history base, which may hold the conversation.
-            if (candidate.source === "codex" && inheritedRecords === null) {
-              return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
-            }
             return Option.none<AgentSessionRecentThread>();
           }
           if (parsedThread === null) {
@@ -2595,14 +1535,6 @@ export const make = Effect.gen(function* () {
           // Unusable transcripts still cost bytes, but charging a slot would block older
           // sessions on every retry because those files are never recorded as imported.
           transcriptsRemaining -= 1;
-          let savedTitle: string | undefined;
-          if (candidate.source === "codex") {
-            const names =
-              codexThreadNamesByHome.get(candidate.homePath) ??
-              (yield* readCodexThreadNames(candidate.homePath));
-            codexThreadNamesByHome.set(candidate.homePath, names);
-            savedTitle = names.get(parsedThread.providerSessionId);
-          }
 
           const source: AgentSessionImportSource = {
             ...identity,
@@ -2617,8 +1549,7 @@ export const make = Effect.gen(function* () {
           importedSessions.add(sessionKey);
           return Option.some<AgentSessionRecentThread>({
             _tag: "Importable",
-            thread:
-              savedTitle === undefined ? parsedThread : { ...parsedThread, title: savedTitle },
+            thread: parsedThread,
             source,
             worktree,
           });

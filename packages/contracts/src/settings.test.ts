@@ -10,7 +10,6 @@ import {
 } from "./providerInstance.ts";
 import {
   ClientSettingsSchema,
-  ClaudeSettings,
   DEFAULT_SERVER_SETTINGS,
   requiredScopesForProjectMutation,
   resolveIdleCompaction,
@@ -36,7 +35,6 @@ const decodeStringOnlyEnvironment = Schema.decodeUnknownSync(
 const decodeServerSettingsPatch = Schema.decodeUnknownSync(ServerSettingsPatch);
 const encodeServerSettings = Schema.encodeSync(ServerSettings);
 const encodeServerSettingsPatch = Schema.encodeSync(ServerSettingsPatch);
-const decodeClaudeSettings = Schema.decodeUnknownSync(ClaudeSettings);
 
 describe("storage cleanup settings", () => {
   it("keeps cleanup disabled for existing installations", () => {
@@ -120,43 +118,18 @@ describe("ServerSettings secret providers", () => {
   });
 });
 
-describe("custom model settings", () => {
-  const capabilities = {
-    optionDescriptors: [
-      {
-        id: "effort",
-        label: "Reasoning",
-        type: "select",
-        options: [{ id: "high", label: "High", isDefault: true }],
-      },
-    ],
-  };
-
-  it("accepts legacy bare slugs alongside full entries", () => {
-    const decoded = decodeClaudeSettings({
-      customModels: ["bare-slug", { slug: "named", name: "Named", capabilities }],
-    });
-    expect(decoded.customModels).toEqual([
-      "bare-slug",
-      { slug: "named", name: "Named", capabilities },
-    ]);
-  });
-});
-
 describe("resolveIdleCompaction", () => {
-  it("lets a Claude instance override the global default", () => {
+  it("lets a provider instance override the global default", () => {
     const settings = decodeServerSettings({
       idleCompaction: "off",
       providerInstances: {
-        claude_work: { driver: "claudeAgent", config: { idleCompaction: "onReturn" } },
-        claude_personal: { driver: "claudeAgent" },
+        pi_work: { driver: "pi", config: { idleCompaction: "onReturn" } },
+        pi_personal: { driver: "pi" },
       },
     });
-    expect(resolveIdleCompaction(settings, ProviderInstanceId.make("claude_work"))).toBe(
-      "onReturn",
-    );
-    expect(resolveIdleCompaction(settings, ProviderInstanceId.make("claude_personal"))).toBe("off");
-    expect(resolveIdleCompaction(settings, ProviderInstanceId.make("claudeAgent"))).toBe("off");
+    expect(resolveIdleCompaction(settings, ProviderInstanceId.make("pi_work"))).toBe("onReturn");
+    expect(resolveIdleCompaction(settings, ProviderInstanceId.make("pi_personal"))).toBe("off");
+    expect(resolveIdleCompaction(settings, ProviderInstanceId.make("pi"))).toBe("off");
   });
 
   it("keeps the legacy switch a boolean, as shipped clients decode it", () => {

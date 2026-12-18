@@ -65,7 +65,6 @@ import {
   type OnboardingProjectGroup,
   splitOnboardingProjectPath,
 } from "../../onboarding/projectImport.logic";
-import { resolveOnboardingProviderLoginCommand } from "../../onboarding/providerReadiness.logic";
 import {
   groupWelcomeAgents,
   isBrokenVersion,
@@ -513,9 +512,6 @@ interface AgentTerminalSession {
 function terminalCommandFor(provider: ServerProvider, serverConfig: ServerConfig | null) {
   if (serverConfig === null) return null;
   const os = serverConfig.environment.platform.os;
-  if (provider.installed) {
-    return resolveOnboardingProviderLoginCommand(provider, serverConfig.settings, os);
-  }
   return isFirstClassAgentDriver(provider.driver)
     ? vendorCliInstallCommand(provider.driver, os)
     : null;
@@ -2101,8 +2097,6 @@ function ImportCandidateRow({
 }
 
 const IMPORT_SOURCE_NAMES: Record<AgentSessionSource, string> = {
-  claudeAgent: "Claude Code",
-  codex: "Codex",
   pi: "Pi",
 };
 // The scan reads only agents that are turned on, so name only those.
