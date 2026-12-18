@@ -171,6 +171,22 @@ const modelSelection = {
 } satisfies ModelSelection;
 const alternateInstanceId = ProviderInstanceId.make("codex_alternate");
 
+const fixtureProviderInstances = {
+  [ProviderInstanceId.make("codex")]: { driver: ProviderDriverKind.make("codex"), enabled: true },
+  [ProviderInstanceId.make("codex_alternate")]: {
+    driver: ProviderDriverKind.make("codex"),
+    enabled: true,
+  },
+  [ProviderInstanceId.make("claude_test")]: {
+    driver: ProviderDriverKind.make("claudeAgent"),
+    enabled: true,
+  },
+  [ProviderInstanceId.make("antigravity_test")]: {
+    driver: ProviderDriverKind.make("antigravity"),
+    enabled: true,
+  },
+} as const;
+
 const layerVcsProcess = VcsProcess.layer.pipe(Layer.provide(NodeServices.layer));
 
 const layerGitVcsDriverTest = GitVcsDriver.layer.pipe(
@@ -191,7 +207,7 @@ const layerSourceControlProviderRegistryTest = SourceControlProviderRegistry.lay
   Layer.provide(layerVcsProcess),
   Layer.provide(layerGitVcsDriverTest),
   Layer.provide(layerServerConfig),
-  Layer.provide(ServerSettings.layerTest()),
+  Layer.provide(ServerSettings.layerTest({ providerInstances: fixtureProviderInstances })),
   Layer.provide(FeatureFlags.layer),
   Layer.provide(FetchHttpClient.layer),
   Layer.provide(ProcessRunner.layer),
@@ -411,7 +427,7 @@ const layerTest = Layer.mergeAll(
   Layer.provide(SqlitePersistence.layerMemory),
   Layer.provide(layerCheckpointStoreTest),
   Layer.provide(layerServerConfig),
-  Layer.provideMerge(ServerSettings.layerTest()),
+  Layer.provideMerge(ServerSettings.layerTest({ providerInstances: fixtureProviderInstances })),
   Layer.provide(layerTestProviderInstanceRegistry),
   Layer.provide(layerPlatformTest),
 );
@@ -424,7 +440,7 @@ const layerLegacyImportTest = Layer.merge(RuntimeLayer.layer, layerProjectionRep
   Layer.provideMerge(SqlitePersistence.layerMemory),
   Layer.provide(layerCheckpointStoreTest),
   Layer.provide(layerServerConfig),
-  Layer.provide(ServerSettings.layerTest()),
+  Layer.provide(ServerSettings.layerTest({ providerInstances: fixtureProviderInstances })),
   Layer.provide(layerTestProviderInstanceRegistry),
   Layer.provide(layerPlatformTest),
 );
@@ -542,7 +558,7 @@ const layerProjectDeletionTest = Layer.mergeAll(
   Layer.provide(layerCheckpointStoreTest),
   // Exposed so tests can reach the attachments directory that resource cleanup removes from.
   Layer.provideMerge(layerServerConfig),
-  Layer.provide(ServerSettings.layerTest()),
+  Layer.provide(ServerSettings.layerTest({ providerInstances: fixtureProviderInstances })),
   Layer.provide(layerTestProviderInstanceRegistry),
   Layer.provideMerge(layerPlatformTest),
 );
@@ -1201,7 +1217,7 @@ const layerSharedApplicationDataPlaneTest = Layer.mergeAll(
   Layer.provideMerge(SqlitePersistence.layerMemory),
   Layer.provide(layerCheckpointStoreTest),
   Layer.provide(layerServerConfig),
-  Layer.provide(ServerSettings.layerTest()),
+  Layer.provide(ServerSettings.layerTest({ providerInstances: fixtureProviderInstances })),
   Layer.provide(layerTestProviderInstanceRegistry),
   Layer.provide(layerPlatformTest),
 );
@@ -4385,7 +4401,7 @@ const layerWorkflowAgentThreadsDependencies = Layer.mergeAll(
   ),
   Layer.provideMerge(
     Layer.mergeAll(
-      ServerSettings.layerTest(),
+      ServerSettings.layerTest({ providerInstances: fixtureProviderInstances }),
       layerTestProviderInstanceRegistry,
       layerPlatformTest,
     ),
@@ -5698,6 +5714,7 @@ const layerQueueResumeDisabledInstanceTest = Layer.mergeAll(
   Layer.provide(
     ServerSettings.layerTest({
       providerInstances: {
+        ...fixtureProviderInstances,
         [alternateInstanceId]: { driver: "codex", enabled: true },
       },
       projectSettingsOverrides: {

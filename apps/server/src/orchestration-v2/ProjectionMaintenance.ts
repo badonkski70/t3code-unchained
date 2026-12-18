@@ -217,7 +217,7 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
               WHEN event.application_event_version = 1 THEN 0
               -- The legacy importer treats a thread without thread.created as not yet imported.
               WHEN event.event_type = 'thread.created' THEN 0
-              -- Codex usage history reads the selection a run attempt started with.
+              -- Usage history reads the selection a run attempt started with.
               WHEN event.event_type = 'run.updated'
                 AND json_extract(event.payload_json, '$.status') = 'running' THEN 0
               -- The newest row keeps each stream's high water, stream_version, and snapshot sequence.

@@ -13,8 +13,7 @@ import type {
 import { modelSelectionsEqual } from "@t3tools/shared/model";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 
-// Codex starts its own background compaction at 65% of its compaction point
-// (model_async_compact_threshold_percent), so other harnesses start there too.
+// Start background compaction at 65% of the model's compaction point.
 const BACKGROUND_COMPACTION_START_RATIO = 0.65;
 
 /** What a background compaction was made from, kept to tell whether the session moved on since. */

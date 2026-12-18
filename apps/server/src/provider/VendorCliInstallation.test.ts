@@ -23,7 +23,7 @@ const testLayer = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
 const isTerminal = (state: ProviderInstallState) =>
   state.phase === "succeeded" || state.phase === "failed" || state.phase === "cancelled";
 
-const claudeCli = `#!/bin/sh\nprintf '%s\\n' '2.1.400 (Claude Code)'\n`;
+const antigravityCli = `#!/bin/sh\nprintf '%s\\n' '1.6.0 (Antigravity)'\n`;
 
 /** A temp HOME and a fake vendor script; the service runs `sh <script>` in place of the vendor's. */
 const makeHarness = Effect.fn("VendorCliInstallation.test.makeHarness")(function* (script: string) {
@@ -58,11 +58,11 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
   it.live("runs the vendor script and finds the CLI it put in ~/.local/bin", () =>
     Effect.gen(function* () {
       const { home, service, env } = yield* makeHarness(
-        `mkdir -p "$HOME/.local/bin"\ncat > "$HOME/.local/bin/claude" <<'EOF'\n${claudeCli}EOF\nchmod +x "$HOME/.local/bin/claude"\n`,
+        `mkdir -p "$HOME/.local/bin"\ncat > "$HOME/.local/bin/agy" <<'EOF'\n${antigravityCli}EOF\nchmod +x "$HOME/.local/bin/agy"\n`,
       );
       const phases: Array<ProviderInstallState["phase"]> = [];
       const subscribed = yield* Deferred.make<void>();
-      const watching = yield* service.changes("claudeAgent").pipe(
+      const watching = yield* service.changes("antigravity").pipe(
         Stream.tap((state) =>
           Effect.sync(() => phases.push(state.phase)).pipe(
             Effect.andThen(Deferred.succeed(subscribed, undefined)),
@@ -74,15 +74,15 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
         Effect.forkScoped,
       );
       yield* Deferred.await(subscribed);
-      const started = yield* service.start({ driver: "claudeAgent", env });
+      const started = yield* service.start({ driver: "antigravity", env });
       const done = yield* Fiber.join(watching);
       assert.strictEqual(done.operationId, started.operationId);
       assert.deepInclude(done, {
-        driver: ProviderDriverKind.make("claudeAgent"),
+        driver: ProviderDriverKind.make("antigravity"),
         phase: "succeeded",
         source: "local",
-        executablePath: `${home}/.local/bin/claude`,
-        installedVersion: "2.1.400",
+        executablePath: `${home}/.local/bin/agy`,
+        installedVersion: "1.6.0",
       });
       assert.includeMembers(phases, ["downloading", "verifying", "succeeded"]);
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
@@ -94,9 +94,9 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
         `touch "$T3_TEST_HOME/script-ran"\n`,
       );
       yield* fs.makeDirectory(`${home}/.local/bin`, { recursive: true });
-      yield* fs.writeFileString(`${home}/.local/bin/claude`, claudeCli, { mode: 0o755 });
-      const started = yield* service.start({ driver: "claudeAgent", env });
-      assert.strictEqual((yield* finished("claudeAgent", started.operationId)).phase, "succeeded");
+      yield* fs.writeFileString(`${home}/.local/bin/agy`, antigravityCli, { mode: 0o755 });
+      const started = yield* service.start({ driver: "antigravity", env });
+      assert.strictEqual((yield* finished("antigravity", started.operationId)).phase, "succeeded");
       assert.isFalse(yield* fs.exists(`${home}/script-ran`));
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
@@ -106,11 +106,11 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
       const { service, env, finished } = yield* makeHarness(
         `echo "Downloading https://downloads.example/cli?token=hunter2"\necho "Proxy http://alice:hunter3@proxy.example:8080 refused"\necho "Unsupported platform" >&2\nexit 3\n`,
       );
-      const started = yield* service.start({ driver: "codex", env });
-      const done = yield* finished("codex", started.operationId);
+      const started = yield* service.start({ driver: "antigravity", env });
+      const done = yield* finished("antigravity", started.operationId);
       assert.strictEqual(done.phase, "failed");
       // Every subscriber sees this message, so it names the CLI and the exit code only.
-      assert.strictEqual(done.message, "The Codex installer failed (exit code 3).");
+      assert.strictEqual(done.message, "The Antigravity installer failed (exit code 3).");
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
 
@@ -239,29 +239,29 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
     Effect.gen(function* () {
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
       const { fs, home, service, env, finished } = yield* makeHarness(
-        `[ -e "$T3_TEST_HOME/ran" ] && exit 0\ntouch "$T3_TEST_HOME/ran"\necho ready > "$T3_TEST_HOME/ready"\nread _ < "$T3_TEST_HOME/gate"\nmkdir -p "$HOME/.local/bin"\ncat > "$HOME/.local/bin/claude" <<'EOF'\n${claudeCli}EOF\nchmod +x "$HOME/.local/bin/claude"\n`,
+        `[ -e "$T3_TEST_HOME/ran" ] && exit 0\ntouch "$T3_TEST_HOME/ran"\necho ready > "$T3_TEST_HOME/ready"\nread _ < "$T3_TEST_HOME/gate"\nmkdir -p "$HOME/.local/bin"\ncat > "$HOME/.local/bin/agy" <<'EOF'\n${antigravityCli}EOF\nchmod +x "$HOME/.local/bin/agy"\n`,
       );
       yield* spawner.exitCode(ChildProcess.make("mkfifo", [`${home}/gate`, `${home}/ready`]));
-      const first = yield* service.start({ driver: "claudeAgent", env });
+      const first = yield* service.start({ driver: "antigravity", env });
       yield* fs.readFileString(`${home}/ready`);
-      const joined = yield* service.start({ driver: "claudeAgent", env });
+      const joined = yield* service.start({ driver: "antigravity", env });
       assert.strictEqual(joined.operationId, first.operationId);
       // Without the vendor folder on PATH, the CLI the script installs stays out of reach.
       const other = { HOME: home, PATH: `${home}/empty` };
-      const refused = yield* Effect.flip(service.start({ driver: "claudeAgent", env: other }));
+      const refused = yield* Effect.flip(service.start({ driver: "antigravity", env: other }));
       assert.strictEqual(
         refused.message,
-        "Another Claude Code install is running on this computer. Try again when it finishes.",
+        "Another Antigravity install is running on this computer. Try again when it finishes.",
       );
-      yield* Effect.flip(service.cancel("codex", first.operationId!));
-      const firstDone = yield* finished("claudeAgent", first.operationId).pipe(
+      yield* Effect.flip(service.cancel("antigravity", first.operationId!));
+      const firstDone = yield* finished("antigravity", first.operationId).pipe(
         Effect.forkScoped({ startImmediately: true }),
       );
       yield* fs.writeFileString(`${home}/gate`, "go\n");
       assert.strictEqual((yield* Fiber.join(firstDone)).phase, "succeeded");
       // Afterwards it verifies on its own PATH; the first install's success never covers it.
-      const later = yield* service.start({ driver: "claudeAgent", env: other });
-      assert.strictEqual((yield* finished("claudeAgent", later.operationId)).phase, "failed");
+      const later = yield* service.start({ driver: "antigravity", env: other });
+      assert.strictEqual((yield* finished("antigravity", later.operationId)).phase, "failed");
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
 });

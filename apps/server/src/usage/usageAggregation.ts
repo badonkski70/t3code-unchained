@@ -416,7 +416,7 @@ interface Contribution {
   readonly bucket: MutableBucket | null;
 }
 
-/** Deduplicates across the whole scan; Claude copies records into resumed/forked transcripts. */
+/** Deduplicates across the whole scan; resumed and forked transcripts copy records. */
 export class UsageAggregator {
   readonly #buckets = new Map<string, MutableBucket>();
   readonly #seen = new Map<string, Contribution>();

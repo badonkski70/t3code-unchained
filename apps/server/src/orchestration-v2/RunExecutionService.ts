@@ -1060,7 +1060,7 @@ export const layer: Layer.Layer<
                   },
                 ]
               : []),
-            // Codex reports a hook that stops the turn as completed; keep its reason visible.
+            // A hook that stops the turn still reports it as completed; keep its reason visible.
             ...(input.terminal.status === "completed" && input.terminal.reason !== undefined
               ? [
                   {
@@ -1346,7 +1346,7 @@ export const layer: Layer.Layer<
         const latestTurnItemOrdinal = yield* Ref.make(input.providerTurnOrdinal * 100);
         const latestProviderThread = yield* Ref.make(input.providerThread);
         const latestRootProviderTurn = yield* Ref.make<OrchestrationV2ProviderTurn | null>(null);
-        // Later root turns in one attempt are provider continuations, such as Codex goal turns.
+        // Later root turns in one attempt are provider continuations, such as native goal turns.
         let firstRootProviderTurnId: ProviderTurnId | undefined;
         const analyticsContext = {
           runId: input.run.id,
@@ -1802,7 +1802,7 @@ export const layer: Layer.Layer<
           const childSubagents = yield* Ref.get(activeChildSubagents);
           return childSubagents.size === 0;
         });
-        // Claude background Bash has no turn-item projection. Use only the
+        // Native background work need not have a turn-item projection. Use only the
         // thread-scoped probe: session-wide pending work (siblings, wake
         // buffers, session subagents) must not pin this root subscription.
         const threadHasPendingBackgroundWork = Effect.gen(function* () {

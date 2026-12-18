@@ -315,7 +315,7 @@ function bedrockBaseModelName(key: string): string {
   return key.startsWith("anthropic.") ? key.slice("anthropic.".length) : key;
 }
 
-// Price Claude's bracketed context variants at the base tier, the only name the rate table knows.
+// Price bracketed context variants at the base tier, the only name the rate table knows.
 function stripVariantSuffix(key: string): string {
   const bracket = key.indexOf("[");
   return bracket === -1 ? key : key.slice(0, bracket);

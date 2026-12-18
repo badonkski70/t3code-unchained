@@ -259,7 +259,7 @@ export const layer = Layer.effectDiscard(
             attachments: [],
             dispatchMode: { type: "queue_after_active" },
             createdBy: "agent",
-            // Only buffered wakes use creationSource "provider"; Claude would drain an empty buffer instead of prompting message_text.
+            // Only buffered wakes use creationSource "provider".
             creationSource: request.delivery === "message_text" ? "server" : "provider",
           })
           .pipe(Effect.tap((dispatched) => releaseIfNeverStarted(request, messageId, dispatched)));

@@ -9,9 +9,6 @@ import * as Schema from "effect/Schema";
 import { mergeUsageCopies } from "./usageAggregation.ts";
 import { GUARD_LENGTH, type TranscriptParsePosition } from "./usageTranscriptReader.ts";
 
-/** The model name Claude Code writes for its own local errors, such as "Invalid API key". */
-const CLAUDE_SYNTHETIC_MODEL = "<synthetic>";
-
 const USAGE_SCAN_CACHE_VERSION = 21 as const;
 const SPEED_COMPATIBLE_SINCE_VERSION = 4;
 
@@ -253,7 +250,6 @@ export function decodeScanCache(
     provider: UsageProviderKind,
   ): UsageRecord[] | null => {
     const records: UsageRecord[] = [];
-    const isClaude = provider === "claude";
     const isLegacyGrok = provider === "grok" && version < 17;
     const supportsUnresolvedTier = version >= 7;
     for (let i = 0; i < rows.length; i++) {
@@ -303,10 +299,6 @@ export function decodeScanCache(
       ) {
         return null;
       }
-
-      // Unchanged and deleted transcripts may only exist in the cache, so the
-      // parser cannot remove their previously saved local placeholders.
-      if (isClaude && model === CLAUDE_SYNTHETIC_MODEL) continue;
 
       const calls = Math.trunc(modelCalls);
       const record: {
@@ -402,22 +394,14 @@ export function decodeScanCache(
       continue;
     }
     // Keep history for deleted rollouts, but re-parse incompatible reducer state:
-    // v13 1h cache writes, v14 Codex ledgers, v15 rewound Codex counters,
-    // v17 time-keyed Grok turns, v18 Grok modelCalls, v19 Claude thinking tokens,
+    // v13 1h cache writes, v17 time-keyed Grok turns, v18 Grok modelCalls,
     // v21 Grok negative model costs.
     const legacy =
-      (entry.p === "claude" && version < 19) ||
-      (entry.p === "grok" && version < 21) ||
-      (format.state !== undefined &&
-        (version < 6 ||
-          (entry.p === "codex" && (version < 14 || (version < 15 && malformedCount > 0)))));
+      (entry.p === "grok" && version < 21) || (format.state !== undefined && version < 6);
     // A corrupt state disqualifies the entry: resuming with it would attach
     // appended usage to the wrong model or replay fork-copied history.
     if (!legacy && !isValidState.get(entry.p)?.(entry.cs)) continue;
-    // Before v16 a Codex baseline can lack the time of its latest move, or carry an older one,
-    // and that time keeps a re-emitted older snapshot from billing twice. A grown file re-parses
-    // whole instead of resuming.
-    const resumable = !legacy && !undated && !(entry.p === "codex" && version < 16);
+    const resumable = !legacy && !undated;
 
     const provider = entry.p;
     const records = decodeRecords(entry.r, provider);

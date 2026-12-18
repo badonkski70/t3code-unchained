@@ -1,5 +1,5 @@
 /**
- * Quotes plain `key: value` scalars that contain `': '`, which Claude and agy accept but YAML rejects.
+ * Quotes plain `key: value` scalars that contain `': '`, which agy accepts but YAML rejects.
  * Leaves comments, quoted and flow values, block scalars and YAML structure untouched.
  */
 export function quoteColonPlainScalars(frontmatter: string): string {

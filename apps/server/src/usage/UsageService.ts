@@ -1079,8 +1079,6 @@ export const make = Effect.gen(function* () {
   });
 
   const SAFE_USAGE_ENV_KEYS = new Set([
-    "CLAUDE_CONFIG_DIR",
-    "CODEX_HOME",
     "HOME",
     "USERPROFILE",
     "PI_CODING_AGENT_DIR",

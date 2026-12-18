@@ -173,7 +173,7 @@ export const isCheckpointRestoreIsolated = Effect.fn("orchestrationV2.isCheckpoi
                     (providerThread.pendingBackgroundTasks?.length ?? 0) > 0,
                 )
               ) {
-                // Claude can keep a child's unattributed background commands on an ancestor session.
+                // Background commands can live on an ancestor session without attribution.
                 let pendingAncestorWork = false;
                 for (const ancestorId of ancestors) {
                   let providers = ancestorProviders.get(ancestorId);

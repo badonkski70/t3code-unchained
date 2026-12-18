@@ -45,7 +45,7 @@ function readGrokUsageTotals(value: unknown): GrokUsageTotals | null {
 function grokTotalsToUsage(totals: GrokUsageTotals): UsageTokenTotals {
   const cachedInputTokens = totals.cachedReadTokens;
   const cacheCreationTokens = totals.cacheCreationTokens;
-  // Grok reports `inputTokens` inclusive of the cached portion, matching Codex.
+  // Grok reports `inputTokens` inclusive of the cached portion.
   const uncachedInputTokens = Math.max(
     0,
     totals.inputTokens - cachedInputTokens - cacheCreationTokens,

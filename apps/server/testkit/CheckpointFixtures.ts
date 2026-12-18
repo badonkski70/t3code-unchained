@@ -186,7 +186,7 @@ export function makeRollbackAdapter(options: {
     input: ProviderAdapter.ProviderAdapterRollbackThreadInput,
   ) => Effect.Effect<void>;
 }): ProviderAdapter.ProviderAdapter["Service"] {
-  const driver = options.driver ?? ProviderDriverKind.make("codex");
+  const driver = options.driver ?? ProviderDriverKind.make("pi");
   const capabilities = options.capabilities ?? TestProviderCapabilities;
   return {
     instanceId: options.instanceId,

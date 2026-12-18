@@ -41,7 +41,7 @@ function labelWithId(name: unknown, fallback: string, suffix: string): string {
   return `${compactLabel(name, budget) ?? compactLabel(fallback, budget)}${suffix}`;
 }
 
-/** resumeId overrides the item id for native resume, such as Codex's child provider-thread id. */
+/** resumeId overrides the item id for native resume, such as a native child provider-thread id. */
 export function cancelledTurnItemWork(
   item: OrchestrationV2TurnItem,
   resumeId?: string,
@@ -55,11 +55,7 @@ export function cancelledTurnItemWork(
         label: labelWithId(
           compactLabel(item.title) === undefined ? item.prompt : item.title,
           "subagent",
-          nativeId == null
-            ? ""
-            : item.nativeItemRef?.driver === "claudeAgent"
-              ? ` (id ${nativeId}; resume it with SendMessage to '${nativeId}')`
-              : ` (id ${nativeId})`,
+          nativeId == null ? "" : ` (id ${nativeId})`,
         ),
         // Resuming a native child can give it a new turn item on each restart.
         id:
@@ -307,7 +303,6 @@ export function stoppedPullRequestWatchesNote(links: ReadonlyArray<ThreadPullReq
 
 /**
  * Whether the run before this one on its provider thread failed and T3 interrupted its turn.
- * Claude records that interrupt as the user rejecting the running tool, so the next turn corrects it.
  */
 export function previousTurnInterruptedOnFailure(input: {
   readonly run: Pick<OrchestrationV2Run, "id" | "providerThreadId">;

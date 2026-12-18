@@ -570,15 +570,14 @@ export const layerWithOptions = (
               .hasAgentServerForThreads(threadIds)
               .pipe(Effect.catchCause(() => Effect.succeed(false)));
       const installationGate = yield* ProviderInstallationGate.ProviderInstallationGate;
-      // Read live: Codex per turn (its shared session outlives a toggle), Claude per query.
-      // Unreadable settings keep it off.
+      // Read live, per turn. Unreadable settings keep it off.
       const promptSuggestionsEnabled = Option.isNone(serverSettings)
         ? Effect.succeed(false)
         : serverSettings.value.getSettings.pipe(
             Effect.map((settings) => settings.promptSuggestionsEnabled),
             Effect.orElseSucceed(() => false),
           );
-      // Labs flag, read live: Codex picks it up when a thread loads, the others at once.
+      // Labs flag, read live.
       const backgroundCompactionEnabled = Option.isNone(serverSettings)
         ? Effect.succeed(false)
         : serverSettings.value.getSettings.pipe(
@@ -2919,8 +2918,8 @@ export const layerWithOptions = (
                         providerSessionId,
                         markIdle(providerSessionId, input.providerThread.id, input.runOrdinal),
                       ).pipe(
-                        // A failed start can leave its native thread gone (Claude rejecting a
-                        // resume), so the next start must ask the adapter to resume it again.
+                        // A failed start can leave its native thread gone, so the next
+                        // start must ask the adapter to resume it again.
                         Effect.andThen(
                           forgetProviderThreadLoaded({
                             providerSessionId,
@@ -3184,7 +3183,7 @@ export const layerWithOptions = (
         const runningRetries = new Map<ProviderTurnId, ProviderRetryItem>();
         const stalledRetries = new Map<ProviderTurnId, ProviderRetryItem>();
         const stallTimers = new Map<ProviderTurnId, Fiber.Fiber<void>>();
-        // Claude and Pi keep the retry row running while a recovered reply streams, so any
+        // Pi keeps the retry row running while a recovered reply streams, so any
         // event on the retry's thread counts as the provider being alive.
         const activeSinceCheck = new Set<ProviderTurnId>();
         const noteThreadActivity = (event: ProviderAdapter.ProviderAdapterEvent) => {
