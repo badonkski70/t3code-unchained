@@ -3,17 +3,6 @@
  * these and the clients show them, so both read this one table. None needs Node or sudo.
  */
 const VENDOR_CLI_INSTALL_COMMANDS = {
-  claudeAgent: {
-    binary: "claude",
-    posix: "curl -fsSL https://claude.ai/install.sh | bash",
-    windows: "irm https://claude.ai/install.ps1 | iex",
-  },
-  codex: {
-    binary: "codex",
-    // CODEX_NON_INTERACTIVE skips the script's "Start Codex now?" prompt.
-    posix: "curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh",
-    windows: "$env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex",
-  },
   antigravity: {
     binary: "agy",
     posix: "curl -fsSL https://antigravity.google/cli/install.sh | bash",
@@ -62,10 +51,6 @@ function vendorCliInstallDirectory(
   const profile = read("USERPROFILE") ?? input.home;
   const localAppData = read("LOCALAPPDATA") ?? `${profile}\\AppData\\Local`;
   switch (driver) {
-    case "claudeAgent":
-      return `${profile}\\.local\\bin`;
-    case "codex":
-      return `${localAppData}\\Programs\\OpenAI\\Codex\\bin`;
     case "antigravity":
       return `${localAppData}\\agy\\bin`;
   }

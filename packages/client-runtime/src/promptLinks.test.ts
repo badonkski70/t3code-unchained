@@ -38,7 +38,7 @@ describe("parseNewThreadLink", () => {
   it("reads a repository by GitHub short form or by any known host's URL", () => {
     expect(
       parseNewThreadLink(
-        "?prompt=Rate+me&repo=https://github.com/pingdotgg/t3code.git&provider=Codex&model=gpt-5",
+        "?prompt=Rate+me&repo=https://github.com/pingdotgg/t3code.git&provider=Pi&model=pi-default",
       ),
     ).toEqual({
       ok: true,
@@ -46,8 +46,8 @@ describe("parseNewThreadLink", () => {
         kind: "new",
         prompt: { text: "Rate me", hiddenCharacters: 0 },
         repository: github("pingdotgg/t3code"),
-        provider: "codex",
-        model: "gpt-5",
+        provider: "pi",
+        model: "pi-default",
       },
     });
     for (const [repo, repository] of [
@@ -344,27 +344,21 @@ describe("resolvePromptLinkModelSelection", () => {
   });
 
   it("maps the requested provider and model onto a usable instance", () => {
-    const providers = [provider("broken", "claudeAgent", "error"), provider("work", "claudeAgent")];
-    expect(
-      resolvePromptLinkModelSelection(providers, { provider: "claude", model: "small" }),
-    ).toEqual({
+    const providers = [provider("broken", "pi", "error"), provider("work", "pi")];
+    expect(resolvePromptLinkModelSelection(providers, { provider: "pi", model: "small" })).toEqual({
       selection: { instanceId: "work", model: "small" },
       exact: true,
     });
-    expect(
-      resolvePromptLinkModelSelection(providers, { provider: "claudeagent", model: "opus" }),
-    ).toEqual({
+    expect(resolvePromptLinkModelSelection(providers, { provider: "pi", model: "opus" })).toEqual({
       selection: { instanceId: "work", model: "big" },
       exact: true,
     });
   });
 
   it("uses the instance default for an unknown model, and nothing for a missing provider", () => {
-    const providers = [provider("codex", "codex")];
-    expect(
-      resolvePromptLinkModelSelection(providers, { provider: "codex", model: "nope" }),
-    ).toEqual({
-      selection: { instanceId: "codex", model: "big" },
+    const providers = [provider("pi", "pi")];
+    expect(resolvePromptLinkModelSelection(providers, { provider: "pi", model: "nope" })).toEqual({
+      selection: { instanceId: "pi", model: "big" },
       exact: false,
     });
     expect(

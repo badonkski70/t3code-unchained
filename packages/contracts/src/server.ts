@@ -142,9 +142,9 @@ export const ServerProviderSkill = Schema.Struct({
   enabled: Schema.Boolean,
   displayName: Schema.optional(TrimmedNonEmptyString),
   shortDescription: Schema.optional(TrimmedNonEmptyString),
-  /** Claude disable-model-invocation: only users can invoke; composers must offer a slash command. */
+  /** Skill frontmatter's disable-model-invocation: only users can invoke; composers must offer a slash command. */
   userInvocationOnly: Schema.optional(Schema.Boolean),
-  /** Claude user-invocable:false: only agents can invoke; composers must hide the slash command. */
+  /** Skill frontmatter's user-invocable:false: only agents can invoke; composers must hide the slash command. */
   userInvocable: Schema.optional(Schema.Boolean),
 });
 export type ServerProviderSkill = typeof ServerProviderSkill.Type;

@@ -599,36 +599,7 @@ it.layer(
       Effect.provideService(HostProcess.Platform, input.platform ?? "win32"),
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, noSpawn),
     );
-  const userWinGetLink = "C:\\Users\\me\\AppData\\Local\\Microsoft\\WinGet\\Links\\claude.exe";
-  const userWinGetPackage =
-    "C:\\Users\\me\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe\\claude.exe";
   const nativeClaude = "C:\\Users\\me\\.local\\bin\\claude.exe";
-
-  it.effect.each([
-    { name: "a user-scope link", resolved: userWinGetLink, real: userWinGetPackage },
-  ] as const)("keeps a WinGet Claude install manual-only through $name", (fixture) =>
-    Effect.gen(function* () {
-      const capabilities = yield* resolveInstall({ definition: claudeUpdate, ...fixture });
-
-      expect(capabilities.update).toBeNull();
-    }),
-  );
-
-  const chocolateyShim = "C:\\ProgramData\\chocolatey\\bin\\claude.exe";
-
-  it.effect.each([
-    { name: "the shimgen shim", resolved: chocolateyShim, real: chocolateyShim },
-  ] as const)("keeps a Chocolatey Claude install manual-only through $name", (fixture) =>
-    Effect.gen(function* () {
-      const capabilities = yield* resolveInstall({ definition: claudeUpdate, ...fixture });
-
-      expect(capabilities.update).toBeNull();
-      expect(capabilities.installPath).toBe(fixture.real);
-      expect(capabilities.latestVersion).toBeNull();
-      expect(capabilities.lookupLatestVersion).toBeDefined();
-      expect(capabilities.manualCommand).toBe("choco upgrade claude-code");
-    }),
-  );
 
   it.effect.each([
     {

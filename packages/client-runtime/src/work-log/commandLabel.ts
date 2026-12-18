@@ -2131,7 +2131,7 @@ export function withVisibleControlCharacters(text: string): string {
 }
 
 // A wrapper whose quoting does not balance is kept: the script's end cannot be
-// known, which happens when Codex's secret redaction removes the backslash of
+// known, which happens when a provider's secret redaction removes the backslash of
 // an escaped quote inside `-lc "…"`.
 function withoutShellWrapper(command: string): string {
   const trimmed = command.trim();

@@ -228,7 +228,7 @@ export function subagentStopNotice(
   projection: Pick<OrchestrationV2ThreadProjection, "turnItems">,
   run: OrchestrationV2Run,
 ) {
-  // Codex ends a hook-stopped turn as completed or interrupted, depending on its version.
+  // A provider can end a hook-stopped turn as completed or interrupted, depending on its version.
   const ids = [
     derive.runSignalTurnItem({ runId: run.id, signal: PROVIDER_STOP_REASON_SIGNAL }),
     derive.runSignalTurnItem({ runId: run.id, signal: "interrupt-result" }),

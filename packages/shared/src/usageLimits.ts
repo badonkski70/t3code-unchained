@@ -24,23 +24,8 @@ import { isLocalLoopbackHost, isWildcardHost } from "./hostClassification.ts";
 
 const MINUTE = 60_000;
 
-// Seat-based Codex plans spend credits only after their plan windows. An empty
-// credit balance is a hard limit only on plans without those windows.
-export function planUsageWindows(
-  driver: string | undefined,
-  windows: ReadonlyArray<ServerProviderUsageWindow>,
-) {
-  return driver === "codex" && windows.some(({ id }) => id === "primary" || id === "secondary")
-    ? windows.filter(({ id }) => id !== "individual")
-    : windows;
-}
-
 const SCOPED_WINDOW_PREFIX = "seven_day_";
 const scopeToken = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
-
-export function claudeScopedWindowId(displayName: string): string {
-  return `${SCOPED_WINDOW_PREFIX}${scopeToken(displayName)}`;
-}
 
 /** A model-scoped weekly allowance blocks only its own model; an unknown model is not blocked. */
 export function windowLimitsModel(
@@ -56,14 +41,9 @@ export function exhaustedUsageWindow(
   now: number,
   model?: string | null,
 ) {
-  const windows = planUsageWindows(provider?.driver, provider?.usageLimits?.windows ?? []);
-  // Claude's monthly spend cap covers extra usage when the account has plan windows.
-  const hasClaudePlanWindows =
-    provider?.driver === "claudeAgent" &&
-    windows.some((window) => window.id === "five_hour" || window.id === "seven_day");
+  const windows = provider?.usageLimits?.windows ?? [];
   const exhausted = windows.filter(
     (window) =>
-      !(hasClaudePlanWindows && window.id === "monthly_spend") &&
       (window.usedPercent ?? 0) >= 100 &&
       (model == null || window.modelIds === undefined || window.modelIds.includes(model)) &&
       (model == null ||
@@ -81,13 +61,6 @@ export function exhaustedUsageWindow(
       .filter((window) => !window.modelIds && !window.providerIds)
       .sort((a, b) => (Date.parse(b.resetsAt ?? "") || 0) - (Date.parse(a.resetsAt ?? "") || 0));
     switch (provider?.driver) {
-      case "claudeAgent": {
-        // Extra spend is a fallback when the subscription includes rolling allowances.
-        const rolling = windows.some(({ id }) => id === "five_hour" || id === "seven_day");
-        return limits.find(
-          ({ id }) => !id.startsWith("seven_day_") && !(rolling && id === "monthly_spend"),
-        );
-      }
       case "cursor":
         if (
           !windows.some(({ id }) => id === "apiPercentUsed") ||
@@ -109,8 +82,6 @@ export function exhaustedUsageWindow(
     }
   }
   switch (provider?.driver) {
-    case "claudeAgent":
-      return exhausted.find((window) => windowLimitsModel(window, model));
     case "cursor": {
       const api = exhausted.find((window) => window.id === "apiPercentUsed");
       const auto = exhausted.find((window) => window.id === "autoPercentUsed");
@@ -1084,7 +1055,7 @@ export function hubRoutes(
   driver: ServerProvider["driver"],
   model: string | null,
 ): (account: UsageLimitSourceAccount) => boolean {
-  // Claude Code's 1M-context suffix is not part of the model id a hub routes.
+  // A Claude model's 1M-context suffix is not part of the model id a hub routes.
   const full = model?.replace(/\[1m\]$/i, "");
   // The hub routes a thinking suffix such as "gpt-5.2(high)" by its base model when one lists it.
   const base = full?.replace(/\([^)]*\)$/, "");

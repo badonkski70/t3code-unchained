@@ -204,8 +204,6 @@ export function pickPromptLinkPullRequestThread(
   return null;
 }
 
-const PROVIDER_ALIASES: Record<string, string> = { claude: "claudeagent" };
-
 /**
  * Ready instances are searched before warning ones for the requested model. `exact` is
  * false when none offers it, so the first instance's default model stands in. Null when no
@@ -221,7 +219,7 @@ export function resolvePromptLinkModelSelection(
   >,
   request: { readonly provider: string; readonly model: string | null },
 ): { readonly selection: ModelSelection; readonly exact: boolean } | null {
-  const driver = PROVIDER_ALIASES[request.provider] ?? request.provider;
+  const driver = request.provider;
   const usable = providers.filter(
     (provider) =>
       provider.driver.toLowerCase() === driver &&

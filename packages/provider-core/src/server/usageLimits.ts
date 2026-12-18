@@ -4,7 +4,6 @@ import type {
   ServerProviderUsageLimits,
   ServerProviderUsageWindow,
 } from "@t3tools/contracts";
-import { planUsageWindows } from "@t3tools/shared/usageLimits";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
@@ -84,10 +83,7 @@ export function usageReports(provider: ServerProvider): UsageReport[] {
   const probe = probes.get(limits.windows);
   if (probe === undefined) return [provider];
   const reports: UsageReport[] = probe ? [{ ...provider, usageLimits: probe }] : [];
-  for (const [checkedAt, windows] of Map.groupBy(
-    planUsageWindows(provider.driver, limits.windows),
-    (w) => updateTimes.get(w),
-  )) {
+  for (const [checkedAt, windows] of Map.groupBy(limits.windows, (w) => updateTimes.get(w))) {
     if (checkedAt && (!probe || checkedAt > probe.checkedAt))
       reports.push({ ...provider, partial: true, usageLimits: { checkedAt, windows } });
   }
@@ -104,7 +100,7 @@ export function applyUsageLimitsUpdate(input: {
     return previous;
   }
   const merged = new Map(previous?.windows.map((window) => [window.id, window] as const));
-  // Codex repeats unchanged limits on token ticks; avoid allocating snapshots for no-ops.
+  // A provider can repeat unchanged limits on token ticks; avoid allocating snapshots for no-ops.
   let changed = false;
   for (const window of update.windows) {
     const existing = merged.get(window.id);

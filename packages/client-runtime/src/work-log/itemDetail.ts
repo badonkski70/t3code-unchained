@@ -254,7 +254,7 @@ function formatToolValue(
   if (value === undefined || value === null) return null;
   if (hasImagePreview && isRecord(value)) {
     if (value.type === "image") return null;
-    // Claude pairs a structured Read image with the tool_result blocks it came from.
+    // A provider pairs a structured image result with the tool_result blocks it came from.
     if (isRecord(value.structuredContent) && value.structuredContent.type === "image") {
       return formatToolValue(value.content, true, previewedImageBlocks);
     }

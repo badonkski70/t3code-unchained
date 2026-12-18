@@ -357,7 +357,7 @@ export function deriveWorkflowGroups(
         .filter((member) => member.phaseIndex === phase.index)
         .sort((a, b) => (a.agentIndex ?? 0) - (b.agentIndex ?? 0));
       const hasActiveMember = phaseMembers.some(
-        // Idle members count as active for phase-liveness: a resumable Codex
+        // Idle members count as active for phase-liveness: a resumable
         // member has not finished the phase.
         (member) => isActiveSubagentStatus(member.status) || member.status === "idle",
       );

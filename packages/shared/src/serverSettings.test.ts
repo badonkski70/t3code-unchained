@@ -66,16 +66,16 @@ describe("fallbackTextGenerationModelSelection", () => {
       applyServerSettingsPatch(custom, { defaultSidebarRowLayout: {} }).defaultSidebarRowLayout,
     ).toEqual({});
   });
-  it.each(["claude_work"])("uses the configured driver's text model for %s", (id) => {
+  it.each(["opencode_work"])("uses the configured driver's text model for %s", (id) => {
     const configured = ProviderInstanceId.make(id);
     const providerInstances = {
-      [configured]: { driver: ProviderDriverKind.make("claudeAgent"), config: {} },
+      [configured]: { driver: ProviderDriverKind.make("opencode"), config: {} },
     };
     const fallback = fallbackTextGenerationModelSelection(
       providerInstances,
       (instanceId) => instanceId === configured,
     );
-    expect(fallback).toEqual({ instanceId: configured, model: "claude-haiku-5-5" });
+    expect(fallback).toEqual({ instanceId: configured, model: "opencode/big-pickle" });
   });
   // Cursor retired Composer 2; its runs now fail with "Composer 2 is retired".
   it("uses Composer 2.5 when only Cursor is enabled", () => {
@@ -706,11 +706,22 @@ describe("synchronized model preferences", () => {
 
 describe("resolveSpeechPostProcessingModelSelection", () => {
   it("follows the text generation model until a usable cleanup model is set", () => {
-    const textGeneration = createModelSelection(ProviderInstanceId.make("codex"), "gpt-6-luna");
-    const cleanup = createModelSelection(ProviderInstanceId.make("claudeAgent"), "claude-haiku", [
+    const textGeneration = createModelSelection(ProviderInstanceId.make("pi"), "pi-default");
+    const cleanupInstance = ProviderInstanceId.make("opencode_work");
+    const cleanup = createModelSelection(cleanupInstance, "opencode/cleanup", [
       { id: "effort", value: "low" },
     ]);
-    const base = { ...DEFAULT_SERVER_SETTINGS, textGenerationModelSelection: textGeneration };
+    const base = {
+      ...DEFAULT_SERVER_SETTINGS,
+      textGenerationModelSelection: textGeneration,
+      providerInstances: {
+        [cleanupInstance]: {
+          driver: ProviderDriverKind.make("opencode"),
+          enabled: true,
+          config: {},
+        },
+      },
+    };
     expect(resolveSpeechPostProcessingModelSelection(base)).toBe(textGeneration);
     const pinned = applyServerSettingsPatch(base, { speechPostProcessingModelSelection: cleanup });
     expect(resolveSpeechPostProcessingModelSelection(pinned)).toEqual(cleanup);
@@ -718,8 +729,8 @@ describe("resolveSpeechPostProcessingModelSelection", () => {
       resolveSpeechPostProcessingModelSelection({
         ...pinned,
         providerInstances: {
-          [ProviderInstanceId.make("claudeAgent")]: {
-            driver: ProviderDriverKind.make("claudeAgent"),
+          [cleanupInstance]: {
+            driver: ProviderDriverKind.make("opencode"),
             enabled: false,
             config: {},
           },
@@ -729,7 +740,7 @@ describe("resolveSpeechPostProcessingModelSelection", () => {
     expect(
       resolveSpeechPostProcessingModelSelection(pinned, [
         {
-          instanceId: "claudeAgent",
+          instanceId: cleanupInstance,
           enabled: true,
           installed: true,
           supportsTextGeneration: false,

@@ -154,7 +154,7 @@ function isMcpContentBlock(block: unknown): boolean {
 
 /**
  * The MCP Apps SDK rejects the whole notification or response over one field it
- * does not accept: null for an absent field (Codex sends `_meta: null`), or a
+ * does not accept: null for an absent field (a provider may send `_meta: null`), or a
  * content block MCP does not define, such as an image whose bytes storage stripped.
  */
 function normalizeMcpAppToolResult(result: McpAppCallToolResult): McpAppCallToolResult {

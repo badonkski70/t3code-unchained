@@ -53,7 +53,7 @@ describe("resolveProjectSettings", () => {
   });
 
   it("honours the aggregate's own fields only until the server has folded them", () => {
-    const aggregateModel = createModelSelection(ProviderInstanceId.make("codex"), "gpt-5.5");
+    const aggregateModel = createModelSelection(ProviderInstanceId.make("pi"), "pi-default");
     const project = {
       defaultModelSelection: aggregateModel,
       defaultThreadEnvMode: "local" as const,
@@ -86,11 +86,11 @@ describe("resolveProjectSettings", () => {
   });
 
   it("keeps the environment default model when the override's provider is disabled", () => {
-    const disabledSelection = createModelSelection(ProviderInstanceId.make("claudeAgent"), "opus");
+    const disabledSelection = createModelSelection(ProviderInstanceId.make("pi"), "pi-default");
     const settings = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
       providerInstances: {
-        [ProviderInstanceId.make("claudeAgent")]: {
-          driver: ProviderDriverKind.make("claudeAgent"),
+        [ProviderInstanceId.make("pi")]: {
+          driver: ProviderDriverKind.make("pi"),
           enabled: false,
         },
       },
@@ -127,17 +127,21 @@ describe("resolveProjectSettings", () => {
   );
 
   it("moves text generation off an instance the project turned off", () => {
-    const codex = ProviderInstanceId.make("codex");
+    const turnedOff = ProviderInstanceId.make("pi");
+    const backup = ProviderInstanceId.make("opencode_work");
     const settings = {
       ...DEFAULT_SERVER_SETTINGS,
-      textGenerationModelSelection: createModelSelection(codex, "gpt-5"),
+      textGenerationModelSelection: createModelSelection(turnedOff, "pi-default"),
+      providerInstances: {
+        [backup]: { driver: ProviderDriverKind.make("opencode"), enabled: true, config: {} },
+      },
       projectSettingsOverrides: {
-        [projectId]: { providerInstances: { [codex]: { enabled: false } } },
+        [projectId]: { providerInstances: { [turnedOff]: { enabled: false } } },
       },
     };
     expect(
-      resolveProjectSettings(settings, projectId).settings.textGenerationModelSelection.instanceId,
-    ).toBe(ProviderInstanceId.make("claudeAgent"));
+      resolveProjectSettings(settings, projectId).settings.textGenerationModelSelection,
+    ).toEqual({ instanceId: backup, model: "opencode/big-pickle" });
     expect(
       resolveProjectSettings(settings, otherProjectId).settings.textGenerationModelSelection,
     ).toEqual(settings.textGenerationModelSelection);

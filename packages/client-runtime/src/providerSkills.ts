@@ -53,7 +53,7 @@ export function dedupeProviderSkillsByName(
 }
 
 /**
- * Exclude disabled and agent-only skills (Claude Code's `user-invocable: false`).
+ * Exclude disabled and agent-only skills (`user-invocable: false`).
  * Skills the agent cannot start on its own can still be invoked by users in the provider's native form.
  */
 export function isProviderSkillUserInvocable(
@@ -72,7 +72,7 @@ export function getProviderSkillsForSlashMenu(
 }
 
 /**
- * Claude Code lists each user-invocable skill as a native command too; those stay hidden even when skills are.
+ * An agent that lists each user-invocable skill as a native command too keeps skills hidden even when they are shown.
  * Providers whose same-named commands run natively keep them, and `dedupeSlashMenuItems` drops the skill instead.
  */
 export function getProviderSlashCommandsForSlashMenu(
@@ -109,7 +109,7 @@ export function resolveProviderSkillSourceKind(
   skill: Pick<ServerProviderSkill, "path" | "scope">,
 ): ProviderSkillSourceKind {
   const normalizedPath = normalizePathSeparators(skill.path);
-  if (normalizedPath.includes("/.codex/plugins/") || normalizedPath.includes("/.agents/plugins/")) {
+  if (normalizedPath.includes("/.agents/plugins/")) {
     return "app";
   }
 

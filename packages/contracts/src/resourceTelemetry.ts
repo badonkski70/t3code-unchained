@@ -16,9 +16,9 @@ export const HostPressureLevel = Schema.Literals(["none", "elevated", "severe"])
 export type HostPressureLevel = typeof HostPressureLevel.Type;
 
 export const HostPressureAgent = Schema.Struct({
-  /** Null for a process several threads share, such as a Codex app-server. */
+  /** Null for a process several threads share, such as a shared daemon. */
   threadId: Schema.NullOr(ThreadId),
-  /** What launched it, such as `claude` or `codex`. */
+  /** What launched it, such as `opencode` or `pi`. */
   agent: TrimmedNonEmptyString,
   memoryBytes: NonNegativeInt,
   /** CPU cores in use, coarsely rounded; null until two samples exist. */

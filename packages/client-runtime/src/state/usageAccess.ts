@@ -75,7 +75,6 @@ export function unansweredUsageAccessRequests(input: {
 /** What usage access lets T3 Code read for an agent, as the short note beside its switch. */
 export function usageAccessReadsLabel(driver: string, resolve: M = mSource): string {
   switch (driver) {
-    case "claudeAgent":
     case "grok":
     case "antigravity":
       return resolve(msg("Session history and sign-in"));

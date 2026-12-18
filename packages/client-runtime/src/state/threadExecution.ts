@@ -607,7 +607,7 @@ export interface UsageLimitNoticeRows {
   readonly providerNoticeItemId: ThreadStructureTurnItem["id"] | null;
 }
 
-// Claude Code's own limit messages, such as "You've hit your 5-hour limit · resets 7:10am".
+// Provider limit messages written as assistant text, such as "You've hit your 5-hour limit · resets 7:10am".
 const PROVIDER_LIMIT_NOTICE =
   /^(?:You[’']ve hit your (?:(?:5-hour|session|weekly|usage) )?limit|You[’']re out of extra usage|Claude AI usage limit reached)(?: · resets (?:[1-9]|1[0-2])(?::[0-5]\d)?(?:am|pm)(?: \([A-Za-z0-9_+-]+(?:\/[A-Za-z0-9_+-]+)*\))?)?\.?$/i;
 
@@ -880,7 +880,7 @@ export function compactBackgroundWorkLabels<Label>(
   });
 }
 
-// The Claude adapter forces a stuck query closed after 10 seconds.
+// A provider can force a stuck query closed after 10 seconds.
 export const BACKGROUND_WORK_STOP_RETRY_AFTER_MS = 10_000;
 
 export interface BackgroundWorkStopRequest {
@@ -1014,8 +1014,8 @@ export interface ProviderGoalPresentation {
 }
 
 /**
- * The goal controls to offer. The server rejects every Antigravity goal control and Claude
- * resume. Resume would stop unrelated work, so it waits for the thread to go idle.
+ * The goal controls to offer. The server rejects every Antigravity goal control.
+ * Resume would stop unrelated work, so it waits for the thread to go idle.
  */
 export function providerGoalControls(input: {
   readonly goal: OrchestrationV2ProviderGoal;
@@ -1027,12 +1027,7 @@ export function providerGoalControls(input: {
   const canClear = driver !== "antigravity";
   return {
     canClear,
-    canResume:
-      canClear &&
-      driver !== "claudeAgent" &&
-      !input.busy &&
-      goal.status !== "active" &&
-      goal.status !== "complete",
+    canResume: canClear && !input.busy && goal.status !== "active" && goal.status !== "complete",
   };
 }
 

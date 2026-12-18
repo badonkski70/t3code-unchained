@@ -12,8 +12,6 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { copySorted } from "./Array.ts";
 
-const DEFAULT_PROVIDER_DRIVER_KIND = ProviderDriverKind.make("codex");
-
 export function modelSelectionCommandType(
   currentInstanceId: ProviderInstanceId,
   selection: ModelSelection,
@@ -380,10 +378,6 @@ export function isClaudeUltrathinkPrompt(text: string | null | undefined): boole
   return typeof text === "string" && /\bultrathink\b/i.test(text);
 }
 
-export function codexModelFamily(slug: string): string {
-  return slug.startsWith("openai.gpt-") ? slug.slice("openai.".length) : slug;
-}
-
 export function formatModelSlugName(slug: string): string {
   const separator = slug.lastIndexOf("/") + 1;
   const prefix = slug.slice(0, separator);
@@ -406,14 +400,14 @@ export function formatModelSlugName(slug: string): string {
 
 export function normalizeModelSlug(
   model: string | null | undefined,
-  provider: ProviderDriverKind = DEFAULT_PROVIDER_DRIVER_KIND,
+  provider?: ProviderDriverKind,
 ): string | null {
   const trimmed = normalizeCustomModelSlug(model);
   if (!trimmed) {
     return null;
   }
 
-  const aliases = MODEL_SLUG_ALIASES_BY_PROVIDER[provider] ?? {};
+  const aliases = (provider && MODEL_SLUG_ALIASES_BY_PROVIDER[provider]) ?? {};
   const aliased = Object.prototype.hasOwnProperty.call(aliases, trimmed)
     ? aliases[trimmed]
     : undefined;
@@ -569,26 +563,7 @@ export function normalizeSelectionOptions(
   capabilities: ModelCapabilities | null | undefined,
 ): ModelSelection {
   if (!capabilities || !selection.options?.length || driver === "antigravity") return selection;
-  let selections = selection.options;
-  if (driver === "codex") {
-    const saved = getModelSelectionStringOptionValue(selection, "serviceTier");
-    const tier = capabilities.optionDescriptors?.find(({ id }) => id === "serviceTier");
-    const wantsFast =
-      saved === "fast" ||
-      saved === "priority" ||
-      (saved === undefined && getModelSelectionBooleanOptionValue(selection, "fastMode"));
-    if (wantsFast && tier?.type === "select" && !tier.options.some(({ id }) => id === saved)) {
-      const fast =
-        tier.options.find(({ id }) => id === "fast" || id === "priority") ??
-        tier.options.find(({ label }) => label === "Fast");
-      if (fast) {
-        selections = [
-          ...selections.filter(({ id }) => id !== "serviceTier"),
-          { id: "serviceTier", value: fast.id },
-        ];
-      }
-    }
-  }
+  const selections = selection.options;
   const options = buildExplicitProviderOptionSelectionsFromDescriptors(
     getProviderOptionDescriptors({ caps: capabilities, selections }),
     selections,
