@@ -11,7 +11,7 @@ function toolCallPatch(item: Pick<FileChange, "diffStr" | "fileName" | "changes"
   let patch = item.diffStr;
   if (!patch) return patch;
   const change = item.changes?.[0];
-  // Multi-file `Index:` (OpenCode) and `diff --git` (Codex) patches are never raw file contents.
+  // Multi-file `Index:` (OpenCode) and `diff --git` patches are never raw file contents.
   const multiFilePatch =
     (item.changes?.length ?? 0) > 1 &&
     (patch.startsWith("Index: ") || patch.startsWith("diff --git "));
@@ -43,7 +43,7 @@ function toolCallPatch(item: Pick<FileChange, "diffStr" | "fileName" | "changes"
     )
       return patch;
   }
-  // Codex can record added/deleted file contents or bare hunks instead of a complete patch.
+  // A patch can record added/deleted file contents or bare hunks instead of a complete patch.
   if (rawFileOperation || !patch.trimStart().startsWith("@@ ")) {
     if (!rawFileOperation) return patch;
     const lines = patch.split("\n");
@@ -66,7 +66,7 @@ function toolCallPatch(item: Pick<FileChange, "diffStr" | "fileName" | "changes"
   return `diff --git ${JSON.stringify(`a/${oldPath}`)} ${JSON.stringify(`b/${newPath}`)}\n${mode}--- ${before}\n+++ ${after}\n${patch.trimStart()}`;
 }
 
-// Claude records absolute paths; name files under the workspace relative to it, as other diffs do.
+// Diffs can record absolute paths; name files under the workspace relative to it, as other diffs do.
 // Only headers change: from the start, `diff --git`, `Index:`, or `---`/`+++` after an empty line.
 function relativeHeaderPaths(patch: string | undefined, workspaceRoot: string | undefined) {
   const windows = /^(?:[A-Za-z]:[\\/]|\\\\)/.test(workspaceRoot ?? "");

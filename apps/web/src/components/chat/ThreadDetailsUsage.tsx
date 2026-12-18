@@ -121,15 +121,7 @@ export function ThreadDetailsUsage({
       key,
       reading: limitReading(window, now, showUsed),
     }));
-    // Only native Claude windows use seven_day to distinguish the general allowance.
-    const { driver, accountLabel } = group[0];
-    const weeklyLimits = limits.filter(
-      ({ reading }) =>
-        reading.window.kind === "weekly" &&
-        (accountLabel !== undefined ||
-          driver !== "claudeAgent" ||
-          reading.window.id === "seven_day"),
-    );
+    const weeklyLimits = limits.filter(({ reading }) => reading.window.kind === "weekly");
     return { key, group, limits, weeklyLimits };
   });
   const [saved, setCollapsed] = useLocalStorage(

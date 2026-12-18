@@ -94,7 +94,7 @@ export function installOutcome(
   return state.phase === "succeeded" || state.phase === "idle";
 }
 
-/** The host a sign-in page lives on, such as `claude.ai`, which the row names. */
+/** The host a sign-in page lives on, such as `antigravity.google`, which the row names. */
 function signInHost(url: string | null | undefined) {
   if (!url) return null;
   try {
@@ -126,7 +126,7 @@ export type AgentSetupStep =
   | {
       readonly kind: "pasteCode";
       readonly host: string | null;
-      // Claude's page gives a code for the auth `complete` RPC; Antigravity's form takes it as a response.
+      // A code either completes the auth RPC, or answers an interaction the page opened.
       readonly via:
         | { readonly type: "complete" }
         | {

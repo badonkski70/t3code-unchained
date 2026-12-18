@@ -143,11 +143,11 @@ function useCopyMcpUrl() {
       unavailableMessage: msg("Clipboard API is unavailable while copying MCP URL."),
       failureMessage: msg("Failed to copy MCP URL to the clipboard."),
     },
-    onCopy: ({ url }) => {
+    onCopy: () => {
       toastManager.add({
         type: "success",
         title: gt`MCP URL copied`,
-        description: gt`Add it to an agent, e.g. claude mcp add --transport http t3 ${{ url }}`,
+        description: gt`Add it to your agent's MCP settings.`,
       });
     },
     onError: (error) => {

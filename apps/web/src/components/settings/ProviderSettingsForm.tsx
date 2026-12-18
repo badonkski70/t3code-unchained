@@ -105,11 +105,7 @@ function fieldAcceptsString(
 // also imports. Keyed by that English; text not listed here shows as authored.
 const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["Binary path", msg("Binary path")],
-  ["CODEX_HOME path", msg("CODEX_HOME path")],
-  ["Shadow home path", msg("Shadow home path")],
   ["Launch arguments", msg("Launch arguments")],
-  ["CLAUDE_CONFIG_DIR path", msg("CLAUDE_CONFIG_DIR path")],
-  ["Auto-compact after", msg("Auto-compact after")],
   ["Compact idle threads", msg("Compact idle threads")],
   ["Sign-in method", msg("Sign-in method")],
   ["API key", msg("API key")],
@@ -126,35 +122,8 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["API token", msg("API token")],
   ["Token", msg({ context: "settings field, an access token" })`Token`],
   [
-    "Path to the Codex binary used by this instance.",
-    msg("Path to the Codex binary used by this instance."),
-  ],
-  ["Custom Codex home and config directory.", msg("Custom Codex home and config directory.")],
-  [
-    "Account-specific Codex home. Keeps auth.json separate while sharing state from CODEX_HOME.",
-    msg(
-      "Account-specific Codex home. Keeps auth.json separate while sharing state from CODEX_HOME.",
-    ),
-  ],
-  [
-    "Additional CLI arguments passed to codex app-server on session start.",
-    msg("Additional CLI arguments passed to codex app-server on session start."),
-  ],
-  [
-    "Path to the Claude binary used by this instance.",
-    msg("Path to the Claude binary used by this instance."),
-  ],
-  [
-    "Custom Claude home and config directory. Keeps .claude.json and .claude separate.",
-    msg("Custom Claude home and config directory. Keeps .claude.json and .claude separate."),
-  ],
-  [
     "Additional CLI arguments passed on session start.",
     msg("Additional CLI arguments passed on session start."),
-  ],
-  [
-    "Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default.",
-    msg("Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default."),
   ],
   [
     "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Overrides the default in Providers > Advanced.",

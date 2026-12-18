@@ -22,12 +22,7 @@ import {
 } from "@t3tools/shared/orchestrationV2ThreadError";
 import * as Option from "effect/Option";
 import type { SetStateAction } from "react";
-import {
-  applyClaudePromptEffortPrefix,
-  resolvePromptInjectedEffort,
-  trimMessageText,
-} from "@t3tools/shared/model";
-import { getProviderModelCapabilities } from "../providerModels";
+import { trimMessageText } from "@t3tools/shared/model";
 import {
   translatableError,
   sanitizeThreadErrorMessage,
@@ -1060,7 +1055,7 @@ export async function waitForRevertedMessage(
         thread.providerThreads.some(
           (providerThread) =>
             (providerThread.id === providerThreadId ||
-              // Claude resets to a fresh root session when rewinding to thread start.
+              // A provider resets to a fresh root session when rewinding to thread start.
               ((turnCount === 0 || initialProviderThread?.firstRunOrdinal === turnCount + 1) &&
                 providerThread.ownerNodeId === null &&
                 providerThread.appThreadId === initial?.thread.id &&
@@ -1299,9 +1294,7 @@ export function formatOutgoingPrompt(params: {
   effort: string | null;
   text: string;
 }): string {
-  const caps = getProviderModelCapabilities(params.models, params.model, params.provider);
-  const promptEffort = resolvePromptInjectedEffort(caps, params.effort);
-  return applyClaudePromptEffortPrefix(params.text, promptEffort);
+  return trimMessageText(params.text);
 }
 
 export function isCompactCommandMessage(message: ChatMessage): boolean {
@@ -1537,7 +1530,7 @@ export function planComposerTurn(input: {
     !input.sendQueuesBehindSetup && (!input.isServerThread || input.activeMessageCount === 0);
   const shouldCreateWorktree =
     isFirstMessage && input.sendEnvMode === "worktree" && !input.worktreePath;
-  // A stale Claude session compacts before this message so the turn does not re-read the
+  // A stale provider session compacts before this message so the turn does not re-read the
   // old history. The message queues behind the /compact run, since steering into it is
   // rejected.
   const compactBeforeSend =

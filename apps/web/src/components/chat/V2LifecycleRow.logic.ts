@@ -7,7 +7,7 @@ const ACTIVE_SUBAGENT_STATUSES = new Set<OrchestrationV2Subagent["status"]>([
   "waiting",
 ]);
 
-/** Claude can reuse resumed agent ids. Active agents supersede outcomes; settled agents must start after notification. */
+/** An agent can reuse resumed agent ids. Active agents supersede outcomes; settled agents must start after notification. */
 export function subagentResumedSince(
   agent: Pick<OrchestrationV2Subagent, "status" | "startedAt">,
   notifiedAt: string,

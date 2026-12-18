@@ -44,8 +44,8 @@ export function welcomeAgentState(
   return state === "checking" && provider.driver === ACP_REGISTRY_DRIVER ? "attention" : state;
 }
 
-/** Claude Code, Codex, and Antigravity head the Welcome page in this order, whatever their state. */
-const FIRST_CLASS_AGENT_DRIVERS = ["claudeAgent", "codex", "antigravity"] as const;
+/** Antigravity heads the Welcome page, whatever its state. */
+const FIRST_CLASS_AGENT_DRIVERS = ["antigravity"] as const;
 export type FirstClassAgentDriver = (typeof FIRST_CLASS_AGENT_DRIVERS)[number];
 export const isFirstClassAgentDriver = (driver: string): driver is FirstClassAgentDriver =>
   (FIRST_CLASS_AGENT_DRIVERS as ReadonlyArray<string>).includes(driver);
@@ -60,7 +60,7 @@ const firstClassAgents = (allowed: ReadonlyArray<ServerProvider>) =>
 
 /**
  * Whether the Welcome page guides this instance's setup. It guides only the first-class rows, so
- * a second account of the same agent, such as `codex-work`, is set up in Settings instead.
+ * a second account of the same agent, such as `pi-work`, is set up in Settings instead.
  */
 export const welcomeGuidesInstance = (
   allowed: ReadonlyArray<ServerProvider>,

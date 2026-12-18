@@ -945,7 +945,6 @@ export function ThreadRelationshipsPanel(props: {
       agent &&
       (agent.origin === "app_owned" ||
         (agent.origin === "provider_native" &&
-          agent.driver === "claudeAgent" &&
           agent.runId != null &&
           agent.nativeTaskRef?.strength === "strong" &&
           agent.nativeTaskRef.nativeId !== null &&
@@ -973,7 +972,7 @@ export function ThreadRelationshipsPanel(props: {
       canOperateWorkflow &&
       workflowGroup?.workflow.status === "running" &&
       agent?.origin === "provider_native" &&
-      providerDriver === "claudeAgent";
+      agent.nativeTaskRef?.strength === "strong";
     const trailingVisibilityClass = (workflowGroup ? canStopWorkflow : canStop)
       ? "group-hover:opacity-0 group-focus-within:opacity-0 pointer-coarse:opacity-0 [@media(hover:none)]:opacity-0"
       : "";

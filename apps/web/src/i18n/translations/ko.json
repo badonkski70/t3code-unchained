@@ -32,10 +32,6 @@
   "3d01047596ba4f86": [["organization"], "에서 스레드를 편집 자동 수락 모드로 제한합니다."],
   "82c17aed007413e9": [["organization"], "에서 스레드를 자동 모드로 제한합니다."],
   "aa7a3de97e94ec43": [["organization"], "에서 스레드를 전체 액세스 모드로 제한합니다."],
-  "c1e039b61ec84041": "조직의 Claude 설정에서 자동 모드가 꺼져 있습니다.",
-  "d9d985895fec59a3": "내 Claude 설정에서 자동 모드가 꺼져 있습니다.",
-  "ee9ff58cbf4e181d": "이 프로젝트의 Claude 설정에서 자동 모드가 꺼져 있습니다.",
-  "4066a6fa46581d96": "Claude 설정에서 자동 모드가 꺼져 있습니다.",
   "38a44e5419e8155a": [["organization"], "의 정책상 다른 기기에서 연결할 수 없습니다."],
   "9f63780fba436eaf": [["organization"], "의 정책상 T3 Connect를 사용할 수 없습니다."],
   "ce3cd163937e0408": [["organization"], "의 정책상 웹후크 작업을 사용할 수 없습니다."],
@@ -48,12 +44,12 @@
     ["organization"],
     "의 정책상 프로젝트의 워크트리 레이아웃 명령을 사용할 수 없습니다."
   ],
-  "b13dfb8a465528df": [
-    "에이전트가 ",
+  "58c627a897b649a9": [
+    "Prepare context while the agent works with ",
     ["providers"],
-    " 사용 중에 컨텍스트를 준비합니다. ",
+    ". For ",
     ["openCode"],
-    "에서는 다음에 T3 Code가 서버를 시작할 때 변경 사항이 적용됩니다. Codex 테스트에서 대기 시간이 7~8초에서 약 20ms으로 줄었습니다. Codex는 원격 압축 v2가 필요하며 다음 턴에 변경 사항을 적용합니다."
+    ", changes apply the next time T3 Code starts the server."
   ],
   "5d32a2f2dc3fa825": "기본값 사용",
   "9166fb07e13f1ba7": "돌아왔을 때",
@@ -287,66 +283,27 @@
   "b6bcd5a674924f68": "풀 리퀘스트",
   "b1b6544a2908aef6": "이슈",
   "883cb1fd1467ce6f": "사용량",
-  "a4656c0da1840e7b": [
+  "1aac25c4c7221fa3": [
+    "Using ",
     ["names"],
-    "을(를) 사용하려면 ",
+    " requires ",
     ["providerName"],
     " ",
     ["version"],
-    " 이상이 필요하지만 Homebrew claude-code cask에는 ",
+    " or newer, but the newest this install can update to is ",
     ["latestVersion"],
-    "까지만 있습니다. claude-code@latest cask로 전환하세요: ",
-    ["command"]
+    ". Install ",
+    ["providerName"],
+    " another way or wait for a newer release."
   ],
-  "20538d70a2b66a9f": [
-    [
-      "runtime",
-      "select",
-      {
-        "codex": [
-          ["names"],
-          "을(를) 사용하려면 Codex CLI ",
-          ["version"],
-          " 이상이 필요하지만, 이 설치에서 업데이트할 수 있는 최신 버전은 ",
-          ["latestVersion"],
-          "입니다. 다른 방법으로 Codex CLI를 설치하거나 새 릴리스를 기다리세요."
-        ],
-        "other": [
-          ["names"],
-          "을(를) 사용하려면 ",
-          ["providerName"],
-          " ",
-          ["version"],
-          " 이상이 필요하지만, 이 설치에서 업데이트할 수 있는 최신 버전은 ",
-          ["latestVersion"],
-          "입니다. 다른 방법으로 ",
-          ["providerName"],
-          "을(를) 설치하거나 새 릴리스를 기다리세요."
-        ]
-      }
-    ]
-  ],
-  "0cf800d9fc9b0151": [
-    [
-      "runtime",
-      "select",
-      {
-        "codex": [
-          ["names"],
-          "을(를) 사용하려면 Codex CLI를 ",
-          ["version"],
-          " 이상으로 업데이트하세요."
-        ],
-        "other": [
-          ["names"],
-          "을(를) 사용하려면 ",
-          ["providerName"],
-          "을(를) ",
-          ["version"],
-          " 이상으로 업데이트하세요."
-        ]
-      }
-    ]
+  "ca7b1018d9d77119": [
+    "Update ",
+    ["providerName"],
+    " to ",
+    ["version"],
+    " or newer to use ",
+    ["names"],
+    "."
   ],
   "59f4536684883ae6": [
     "이 환경에는 ",
@@ -5324,16 +5281,6 @@
   "e15223b5e89cdd51": "이 환경에서 세션을 수락하지 않았습니다. 다시 연결해 보세요.",
   "599f8a0035749616": "권한을 확인할 수 없습니다. 자동으로 다시 시도합니다.",
   "1b394c980ee7868d": "권한 확인 중…",
-  "25d6c1f546c3d157": "문서 템플릿",
-  "b95a220c0339e4a2": "프레젠테이션 템플릿",
-  "4d102d9038bd645c": "스프레드시트 템플릿",
-  "9bc76e2b0ed0d8cf": "사이트 템플릿",
-  "36372bd5ec7f80c7": "Google Docs 템플릿",
-  "b483d6674dcd9068": "Google Slides 템플릿",
-  "6ae8c9dc23f19912": "Google Sheets 템플릿",
-  "099eef32a2cf82a1": "이미지 템플릿",
-  "26916b8f5cd2d44b": "이메일 템플릿",
-  "06b52c7c27f85367": "Slack 템플릿",
   "a9fc75232c0c5868": [["ms"], "ms"],
   "e52d745db2bfc09c": [["minutes"], "분 ", ["seconds"], "초"],
   "69643c4709fff61e": [["hours"], "시간 ", ["minutes"], "분 ", ["seconds"], "초"],
@@ -5534,18 +5481,13 @@
   "9de99270831274a7": "Cursor 모델",
   "897828fd7229e34a": "Grok, Composer, Auto가 이 사용량을 사용합니다.",
   "d434264a12bbb47c": "기타 모델",
-  "8fd193dc021bfb86": "Claude, GPT, Gemini 등 타사 모델의 사용 한도입니다.",
+  "a02feb2b54ca9669": "Usage allowance for third-party models such as Grok, GPT, and Gemini.",
   "0f3a7823d6ec8641": [["environment"], "의 ", ["provider"]],
   "bab82f0afb2e27af": "이 에이전트의 한도를 보려면 사용량 접근을 허용하세요.",
   "8d4299c18369f2e4": "이 계정에는 구독 한도가 없습니다.",
   "b44af9ec1c794684": "한도를 읽을 수 없습니다.",
   "7f885e0e9626b3d2": "보고된 한도가 없습니다.",
-  "0c6e1cc420310b66": [
-    ["source"],
-    ": Codex, Claude, Grok 계정이 없습니다. 건너뜀: ",
-    ["providers"],
-    "."
-  ],
+  "6b30ad918c13f123": [["source"], ": No Grok accounts. Skipped ", ["providers"], "."],
   "ae26cde57e70ff51": [["source"], ": 보고된 계정이 없습니다."],
   "b8b564f4038a8c82": [["days"], "일 ", ["hours"], "시간"],
   "f721d8b0131c9d36": [["label"], " · ", ["count"], "개 남음 · ", ["expires"], " 후 만료"],
@@ -6074,7 +6016,6 @@
   "26ed779f41b71a4d": "주의",
   "f7f865090f468286": "링크를 복사하는 중 클립보드 API를 사용할 수 없습니다.",
   "79b4b9784e2e167c": "링크를 클립보드에 복사하지 못했습니다.",
-  "dc1ba7aedde3017d": [["name"], " 템플릿"],
   "122d06b433fc7581": "파일을 불러올 수 없습니다. 이동되었거나 삭제되었을 수 있습니다.",
   "d3a1b1f242b3cb78": [["machine"], "의 ", ["path"], "에서 파일을 찾을 수 없습니다."],
   "fbeef3b406bf39c9": "미디어를 사용할 수 없음",
@@ -6195,7 +6136,6 @@
   "4cf9f622f256004d": "작업 폴더를 찾을 수 없음",
   "4a57287a5c4bd4c6": "머신 준비 중",
   "0d6d366bbbfd7ebe": "대화 되감는 중",
-  "5fe8a6634a3529f6": "피드백 보내는 중",
   "67a503b54c93e830": "메시지 불러오는 중",
   "1d71de619ed453a1": "워크트리 준비 중",
   "14e47f82040ceff1": "명령을 복사하는 중 클립보드 API를 사용할 수 없습니다.",
@@ -8911,7 +8851,7 @@
     },
     "(으)로 전환"
   ],
-  "bb5a5ea74c0d66a4": "이 ChatGPT 연결에서는 Fast와 Ultrafast를 사용할 수 없습니다. 계정에서 지원하는 속도 옵션을 사용하려면 기존 Codex CLI 로그인을 사용하세요.",
+  "9e88892f4271dd80": "Fast and Ultrafast are unavailable with this ChatGPT connection.",
   "5c0eb4217bb673bd": "ChatGPT 요금제 사용 중",
   "5ccdfad88d67abce": "스레드 탐색 경로",
   "e250dd3ecc9f364a": ["상위 스레드 열기: ", ["title"]],
@@ -9032,11 +8972,6 @@
   "c073826b4a985c97": "일치하는 명령이 없습니다.",
   "4d6e99a8f2d89906": "제공자 설정 열기",
   "4a2910e1cc245da8": "사용 가능한 제공자 없음",
-  "bfe31dadc9126bc6": "Codex 피드백 스레드 ID를 복사하는 중 클립보드 API를 사용할 수 없습니다.",
-  "d76cb55304e8b30c": "Codex 피드백 스레드 ID를 클립보드에 복사하지 못했습니다.",
-  "868c5460ca1ae356": "스레드 ID를 복사할 수 없습니다",
-  "134dda79db45a126": "ID 복사",
-  "faa445c38ffaeb3f": "피드백 알림 닫기",
   "aca49af80df5d1da": ["권한: ", ["mode"], ". ", ["description"]],
   "a780c1b51c861343": ["권한: ", ["mode"]],
   "77a5a402f217da4b": "권한",
@@ -10859,8 +10794,6 @@
   "7c4076aaba473d60": "여러 모델을 사용하려면 Git 프로젝트에 새 스레드가 필요합니다. 각 모델은 자체 워크트리를 받습니다.",
   "84c79b5ed7054100": "대기열 메시지가 업데이트되지 않음",
   "e18c29458a24c692": "대기열 메시지는 사이드 채팅으로 옮길 수 없습니다. 저장하려면 /side 또는 /btw를 제거하세요.",
-  "592397da9be96acd": "먼저 Codex 스레드를 시작하세요",
-  "bae08e8a0a01c39a": "피드백을 제출하기 전에 메시지를 보내세요.",
   "7d90f8c7db46c3e9": "먼저 프로젝트를 선택하세요",
   "b9d6cc05ed639b3c": "이 초안은 더 이상 사용 가능한 프로젝트를 가리키지 않습니다.",
   "6526628c1a28d2a6": "이 메시지를 준비하는 동안 초안이 변경되었습니다. 검토한 후 다시 보내세요.",
@@ -12407,7 +12340,6 @@
   "245104e37f2b1ee4": "여기 터미널에서 로그인하세요. 완료되면 이 페이지가 업데이트됩니다.",
   "6a33b3b66c6e7b3a": "다시 시작",
   "9f273d9038db2df4": "다시 열기",
-  "5925b078f4b29d31": "처음이신가요? ChatGPT 보안 설정에서 기기 코드 로그인을 켜세요.",
   "be77eeb30301c795": "코드 복사",
   "334f545e31230af8": "다른 로그인 방법",
   "082d6b5048cbd8b4": "터미널 사용",
@@ -14924,12 +14856,14 @@
     },
     "의 엔드포인트에서 할당량을 읽습니다."
   ],
-  "f371e2fcc7fad6bc": [
+  "6681a1ed3eee912c": [
+    "Show the quota of every Grok account the hub pools, next to the providers on",
+    " ",
     {
       "i": 1,
       "v": "v"
     },
-    "의 제공자 옆에 허브가 관리하는 모든 Codex, Claude, Grok 계정의 할당량을 표시합니다. 키는 해당 서버에 보관됩니다."
+    ". The key stays on that server."
   ],
   "2324770ba91371ac": "엔드포인트 URL",
   "556a695b117565ac": "허브 URL",
@@ -15452,6 +15386,7 @@
     " 사용"
   ],
   "a875ca0320fde4a2": "ChatGPT 계정",
+  "569ab4bcf3b1cbfe": "agents cli cursor grok fx kiro opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
   "f2acf239c3e064d4": [["downloaded"], "MB 다운로드 중."],
   "ba40572040ee5f0f": "브라우저에서 로그인을 완료하세요.",
   "ed66a38561f3551f": "계정 이메일 표시 전환",
@@ -15459,8 +15394,6 @@
   "7d0ec1fcdf687fe3": "클릭하여 이메일 숨기기",
   "d5f214a66343da58": "연결 다시 시도",
   "9a12ec418f919ea5": "바이너리 경로",
-  "9fe8ab688d5a67b8": "CODEX_HOME 경로",
-  "1f4893a50a931882": "섀도 홈 경로",
   "90f46dbf8782cfde": "연결",
   "a7c971fa72a5be93": "T3 Connect 기기",
   "9cadf972da80c2d7": [["name"], "을(를) 취소할까요?"],
@@ -16567,6 +16500,7 @@
   "bb45f1f3e73b1a88": "혼합",
   "8c876bf61f962449": "지원하는 제공자에서는 턴이 끝난 뒤 빈 입력창에 예상되는 다음 메시지를 표시합니다. 웹과 데스크톱에서는 Tab, 모바일에서는 스페이스로 사용합니다. 제안마다 요금제에서 캐시된 요청이 하나 더 발생합니다. 열려 있는 스레드는 변경 사항을 반영하려면 다시 시작해야 할 수 있습니다.",
   "ab8c13ed56c1c28b": "다음 프롬프트 제안",
+  "31dc1ef89f4f4d89": "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each provider can override this.",
   "bfe8496c33b2169d": "백그라운드 압축",
   "4674823505f89562": "에이전트가 T3 Code를 거쳐 HTTP MCP 서버에 연결합니다. T3 Code가 로그인하고 로그인 정보를 에이전트 설정에 남기지 않습니다. 다른 곳에서 로그인한 서버는 여기서 다시 로그인합니다. 열려 있는 스레드는 에이전트가 다시 시작될 때 전환됩니다.",
   "889c35cc22f62748": "MCP 게이트웨이",
@@ -16824,20 +16758,6 @@
   "9c44d877725e13a7": "휴대폰이나 태블릿에서 서버에 연결하세요.",
   "a70037f5ab490816": [["store"], " 링크"],
   "cdcdc54a444a3636": "휴대폰 카메라로 스캔하세요.",
-  "3f2d35c74165d3fb": [
-    "T3 Code에서 여러 ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 계정을 관리하는 것은 권장하지 않습니다.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "자세히 알아보기"
-    }
-  ],
   "b98758fde5f1896b": "스레드가 완료되거나 실패하거나, 입력 또는 승인이 필요할 때 시스템 알림을 표시합니다. T3 Code가 열려 있는 동안 이 기기에 적용됩니다.",
   "8f3543ce0f2efc8f": "알림을 사용하려면 HTTPS로 접속한 지원 브라우저나 데스크톱 앱이 필요합니다. 소리만 사용하는 옵션은 계속 사용할 수 있습니다.",
   "ef17f1556922239b": "이 브라우저에서는 알림을 사용할 수 없습니다. 소리만 사용하는 옵션은 계속 사용할 수 있습니다.",
@@ -17250,8 +17170,6 @@
   "b6ad307ba765d6f4": "이름 및 옵션 편집",
   "082c6baa31baf1c7": "사용자 지정 모델 제거",
   "6dd647ab5f06aad0": "실행 인수",
-  "1133859d617c8eea": "CLAUDE_CONFIG_DIR 경로",
-  "edc61db5a86061b3": "자동 압축 기준",
   "7fd508716da071e1": "유휴 스레드 압축",
   "5c23fb5b38762b09": "GCP 프로젝트",
   "fddda8ab066bb6b8": "GCP 위치",
@@ -17265,14 +17183,7 @@
   "2d451f6a5f3aa80f": "Atlassian 계정 이메일",
   "c70da95957fbc4d7": "API 토큰",
   "1d089571ab447acf": "토큰",
-  "e38cfe6e90541f57": "이 인스턴스에서 사용하는 Codex 바이너리 경로입니다.",
-  "54d4c057eb766ef7": "사용자 지정 Codex 홈 및 구성 디렉터리입니다.",
-  "2e4a6392eaf22792": "계정별 Codex 홈입니다. CODEX_HOME의 상태는 공유하면서 auth.json은 따로 유지합니다.",
-  "3942eafaea191250": "세션 시작 시 codex app-server에 전달할 추가 CLI 인수입니다.",
-  "ceb988ed045d885d": "이 인스턴스에서 사용하는 Claude 바이너리 경로입니다.",
-  "64c54bc5fecc68d1": "사용자 지정 Claude 홈 및 구성 디렉터리입니다. .claude.json과 .claude를 따로 유지합니다.",
   "a3b693fb7ca3174e": "세션 시작 시 전달할 추가 CLI 인수입니다.",
-  "551d98dc74df638a": "100,000~1,000,000 토큰 후 압축합니다. 비워 두면 Claude 기본값을 사용합니다.",
   "82b13c46005c2eab": "200,000 토큰을 넘는 유휴 스레드를 압축할 시점입니다. 돌아왔을 때, 프롬프트 캐시가 만료되기 직전, 또는 안 함 중에서 고릅니다. 제공자 > 고급의 기본값을 재정의합니다.",
   "64565bcf0b25ff9e": "Google 계정과 Gemini Enterprise는 기존 요금제를 사용합니다. Gemini API 키와 Agent Platform은 사용량에 따라 키 또는 Google Cloud 프로젝트로 요금이 청구됩니다.",
   "d7577da004121503": "Gemini 또는 Vertex AI 익스프레스 키입니다. 호스트에 따로 저장됩니다.",
@@ -17577,7 +17488,7 @@
   "217b8df0fc8e3f8c": "MCP URL을 복사하는 중 클립보드 API를 사용할 수 없습니다.",
   "1cd9f4b9279781b9": "MCP URL을 클립보드에 복사하지 못했습니다.",
   "874677ba5dd6e121": "MCP URL을 복사했습니다",
-  "1c2db511899e1153": ["에이전트에 추가하세요. 예: claude mcp add --transport http t3 ", ["url"]],
+  "aae2ef520bdd305e": "Add it to your agent's MCP settings.",
   "2fb402f2177b704f": "MCP URL을 복사할 수 없습니다",
   "98bf1d8f67015315": "추적 ID를 복사할 수 없습니다",
   "5e7f506d8ccf54bb": "다시 시작 중",
@@ -18190,7 +18101,6 @@
   "2af9803f8d97f2e2": "접힘",
   "0f2f621b14cb9594": "펼침",
   "04f0afcb696860e0": "패널 미리 열기 기본값으로 재설정",
-  "d0f59e3bd18a620a": "200,000 토큰이 넘는 유휴 Claude 스레드를 압축할 시점입니다. 돌아온 뒤, 프롬프트 캐시가 만료되기 직전, 또는 압축 안 함 중에서 선택합니다. 각 Claude 제공자에서 재정의할 수 있습니다.",
   "c4187917b1a58a7f": "유휴 스레드 압축 기본값으로 재설정",
   "e4ca6af30278cfd4": "새 프로젝트",
   "684552d8719c3a60": "프로젝트 추가 탐색기가 열릴 때 \"~/\"를 사용하려면 비워 두세요.",
@@ -19040,7 +18950,7 @@
   "d368f8bcfca38fdd": "사용자 지정 커밋 및 풀 리퀘스트 지침",
   "dbfe853f1c951250": "풀 리퀘스트에 가이드 탭을 추가합니다. 에이전트가 변경 사항을 설명하고 검토가 필요한 결정을 짚어 줍니다.",
   "1376d0133ea47960": "검토 가이드",
-  "d5369c73812d6bce": "여러 단계에 걸쳐 풀 리퀘스트를 읽으므로 코딩 에이전트여야 합니다. 끄면 작성 모델을 사용하며, 그 모델이 텍스트 생성기라면 Codex나 Claude를 사용합니다.",
+  "1768fa4ca33501ee": "Must be a coding agent: it reads the pull request over many steps. Off uses the writer model, or any coding agent if that model is a text generator.",
   "dec43e2a35a7a286": "검토 가이드 모델",
   "6250776b73dd2d26": "검토 가이드 모델이 저장되지 않았습니다",
   "74892f6cb1b355a4": "별도의 검토 가이드 모델 사용",
@@ -19685,7 +19595,7 @@
   "7d15dc75ec276b91": "에이전트 설정을 읽는 중…",
   "14f96c8b70800339": "에이전트 설정을 읽지 못했습니다",
   "afa0931235ed3081": "MCP 서버를 찾지 못했습니다",
-  "4002187b09b9de57": "Claude, Codex, Grok Build, Kiro, Antigravity, fx 중 어느 설정에도 서버가 없습니다.",
+  "4fd199b46df38d5e": "None of the configured agents names one in its config.",
   "3a47c1420ef44a91": "모든 에이전트",
   "e9f4c03a60bb16e0": "출처",
   "1c5d25b5c3efcf91": "SSE 전송",
@@ -19956,9 +19866,6 @@
   "bba997742bff6876": "보통",
   "822b2e379e3b5146": "높음",
   "e2e8d16bb34d30c9": "매우 높음",
-  "e3b9b812bf577bde": "속도",
-  "cbe8fe54536d2f1a": "표준",
-  "b708198b57dd1531": "빠름",
   "a2095e1dd5ceb0a2": "최대",
   "21c4783f565470ea": "빠른 모드",
   "6c454ad3dfb0f8f3": "사고",
@@ -20142,10 +20049,9 @@
   "88a0f175a2ee5030": "베타 공유 게스트 초대 링크 팀원 지켜보기 T3 Connect 터널",
   "250a9fc4b7e8bbda": "베타 워크플로 workflow 지속 실행 자동화 단계 일정 webhook 폴더",
   "ad9c3407cab83d7a": "워크플로 기록 보관 삭제 오래된 건너뛴 실행 webhook workflow history retention skipped runs",
-  "ab8f35e31aabf233": "베타 압축 컨텍스트 컨텍스트 창 요약 멈춤 Codex Claude Pi OpenCode",
-  "d2f2aa0fd4e21fc9": "tab complete Tab 완성 자동 완성 다음 프롬프트 다음 메시지 예측 Claude Codex 고스트 텍스트",
+  "55ebf2ff4448205f": "beta compact compaction context window summarize pause pi opencode",
+  "bb0371b94acad9be": "beta mcp server gateway sign in oauth token connector proxy",
   "c6fcc247fc1ddb08": "다음 프롬프트 제안을 기본값으로 재설정",
-  "68cb5aca87d53d1d": "베타 mcp 서버 게이트웨이 로그인 oauth 토큰 claude codex 커넥터 프록시",
   "6c09c8eca7fa5da8": "Simlock 기기 호스트(알파)",
   "f64cfb78d6194173": "베타 알파 simlock callstack 시뮬레이터 에뮬레이터 iOS Android 풀 임대 게이트웨이",
   "53893f6abff70b43": "베타 빠른 워크트리 체크아웃 복제 apfs copy-on-write 캐시 macOS 속도",
@@ -20168,7 +20074,7 @@
   "5d7351a5d05c8872": "모델 테스트",
   "4ee4305040332225": "음성 모델 테스트 받아쓰기 인식",
   "6038bf222888a552": "사이드바 비활성 일 활동 없음 자동",
-  "94f4f71d712505e4": "Claude 컨텍스트 압축 유휴 캐시 토큰 사용량 요약 재개",
+  "f326b73fb9258fae": "context compaction idle cache tokens usage summary resume",
   "3792d438dd71b999": "풀 리퀘스트 병합 닫힘 자동 사이드바",
   "6481013eafb34fdb": "풀 리퀘스트 비활성 자동 정리 병합 닫기 사이드바",
   "f1c5283ef348ebb4": "스레드 시간 제한 활동 사이드바",
@@ -20185,7 +20091,7 @@
   "6aa85bf2d9d5f5e1": "enter return command ctrl 여러 줄 프롬프트 새 줄 입력창",
   "f4746c09bca05263": "대기열 방향 조정 실행 중 턴 보내기 기본 동작 입력창",
   "638e14382e89a758": "서브에이전트 사이드 채팅 연결된 스레드 클릭 오른쪽 패널 사이드 패널 메인 보기 커맨드 ctrl 가운데 클릭",
-  "dc537c6650e2c7b3": "설치된 CLI 버전 최신 사용 가능 Codex Claude Cursor Grok fx Kiro OpenCode",
+  "6ef6f6dcc4c8f9fe": "installed cli versions newer available cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "재개 실행 중 활성 중단된 작업 다시 시작 재부팅 머신 충돌 데스크톱 업데이트 자동",
   "613eaeb9848690c9": "caffeinate 절전 방지 깨어 있기 전원 노트북 덮개 inhibit",
   "97da9f198299a802": "균형 성능 배터리 절약 고급 git 가져오기 제공자 상태 새로 고침 호스트 전원 모니터 유휴 정책",
@@ -20202,6 +20108,7 @@
   "897996e9c77ad677": "스레드 확인 요청 채팅 기록",
   "d5a157cc8a5c372f": "확인 데스크톱 앱 종료 바로 길게 누르기 두 번 클릭 두 번 누르기",
   "2446344cc0192553": "생성된 스레드 제목 소스 제어 콘텐츠 기본 제공자",
+  "579be5ee580b051d": "tab complete autocomplete completion predict next prompt message ghost text",
   "d503b7b5c884e329": "생성된 스레드 제목 프롬프트 사용자 지정 스타일 이름 지정 이름 바꾸기 다시 생성",
   "4a586e2689f2d497": "정보 업데이트 확인 다운로드 설치 업그레이드 릴리스",
   "44d8a71d6a8af6ff": "릴리스 채널 안정 latest nightly 사전 릴리스",
@@ -20224,7 +20131,6 @@
   "712489f7d888b1d7": "캡처 소리",
   "6cd876a197a18762": "캡처 깜박임",
   "5984818f07f6decd": "캡처 애니메이션",
-  "7d8c4fc69eb08bd8": "에이전트 CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google 로그인 로그아웃 설치 구독 인스턴스 인증 API 키 모델 구성 바이너리 경로 구성 디렉터리 codex_home 섀도 홈 엔드포인트 인수 환경 변수 표시 이름 강조 색상 사용자 지정 즐겨찾기 숨김 자동 압축 네이티브 세션 가져오기 재개",
   "c7d523a8080278d1": "사용량 제공자",
   "5adabd515ad931c3": "사용량 소스 CLIProxyAPI CLI 프록시 허브 할당량 구독 한도 관리 키 추가 제거",
   "9064800223f7e641": "텍스트 생성기",
@@ -20232,7 +20138,7 @@
   "ba742ef27be1950e": "상태 확인 간격",
   "17705d2a5c2f4986": "새로 고침 가용성 버전 인증 상태 모델 백그라운드 검사 초 끔",
   "d0a704131bf21945": "도구 tools mcp 서버 추가 편집 삭제 로그인 로그아웃 oauth 게이트웨이 커넥터 토큰 해지",
-  "152ac21fae301582": "가져오기 mcp 서버 claude codex grok cursor kiro antigravity 설정",
+  "f651525c91c9bb81": "import mcp servers grok cursor kiro antigravity config",
   "9218dce2812c9f0d": "허용 끄기 켜기 열기 조작 미리 보기 도구 세션 프로젝트 재정의",
   "81aca3de1b2118ca": "기기 호스트 ssh 원격 mac mini ID 키 연결 eas expo 클라우드 simlock 풀 게이트웨이 로컬 시뮬레이터",
   "13af20be1cca2a7e": "에이전트가 기기를 사용할 수 있음",
@@ -20952,7 +20858,6 @@
   "7722abfa18e471c0": "T3 Code는 시스템 전체에서 각 에이전트의 이 정보를 읽습니다. 허용할 에이전트를 선택하세요.",
   "d0eb90f0a42166b7": "허용 안 함",
   "c23c1f8ee3808edb": "허용",
-  "bdce0ad68690fdc1": "세션 기록과, 한도를 계정에 연결하고 Anthropic에 재설정 크레딧을 조회하기 위한 로그인 정보를 읽습니다.",
   "693a46777fff9c2c": "사용량 데이터베이스와, OpenCode에 Go 한도를 조회하기 위한 Go 키를 읽습니다.",
   "642b2fc0473884a4": "대화 기록과, Google에 한도를 조회하기 위한 로그인 정보를 읽습니다.",
   "c28218a21b0c1bc4": "T3 Code에 입력한 API 키로 Grok Build에 계정 사용량을 조회합니다.",
@@ -21019,8 +20924,8 @@
     },
     " 후"
   ],
+  "f8b3ac51c6ff2b2b": "T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT.",
   "8bd6f07136317c8f": "선택한 환경에 구독 한도를 보고하는 제공자가 없습니다.",
-  "2bebb2c9c65ced7b": "T3 Code에서는 ChatGPT 연결의 한도를 표시할 수 없습니다. ChatGPT에서 사용량을 확인하거나, Codex CLI 구독 로그인을 사용하면 여기에서 한도를 볼 수 있습니다.",
   "d57eef71f53204b9": "비용",
   "794c799ae95f95cd": "가격 없음",
   "f22f04439026c7a9": "토큰",

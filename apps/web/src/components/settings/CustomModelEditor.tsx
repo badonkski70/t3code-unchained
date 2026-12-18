@@ -128,7 +128,7 @@ export function CustomModelEditor({
     setError(null);
     updateDraft((current) => ({
       ...current,
-      descriptors: descriptorsFromCapabilities(model.capabilities, driverKind),
+      descriptors: descriptorsFromCapabilities(model.capabilities),
     }));
   };
 

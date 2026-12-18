@@ -36,10 +36,6 @@
   ],
   "82c17aed007413e9": [["organization"], " により、スレッドは「自動」に制限されています。"],
   "aa7a3de97e94ec43": [["organization"], " により、スレッドは「フルアクセス」に制限されています。"],
-  "c1e039b61ec84041": "組織の Claude 設定で自動モードが無効になっています。",
-  "d9d985895fec59a3": "あなたの Claude 設定で自動モードが無効になっています。",
-  "ee9ff58cbf4e181d": "このプロジェクトの Claude 設定で自動モードが無効になっています。",
-  "4066a6fa46581d96": "Claude の設定で自動モードが無効になっています。",
   "38a44e5419e8155a": [
     ["organization"],
     " のポリシーでは、他のデバイスからの接続は許可されていません。"
@@ -58,12 +54,12 @@
     ["organization"],
     " のポリシーでは、プロジェクトのワークツリーレイアウトコマンドは許可されていません。"
   ],
-  "b13dfb8a465528df": [
-    "エージェントが ",
+  "58c627a897b649a9": [
+    "Prepare context while the agent works with ",
     ["providers"],
-    " で作業中にコンテキストを準備します。",
+    ". For ",
     ["openCode"],
-    " では、次に T3 Code がサーバーを起動したときに変更が反映されます。Codex のテストでは待ち時間が 7～8 秒から 約 20 ミリ秒に短縮されました。Codex にはリモート圧縮 v2 が必要で、変更は次のターンで反映されます。"
+    ", changes apply the next time T3 Code starts the server."
   ],
   "5d32a2f2dc3fa825": "デフォルトを使用",
   "9166fb07e13f1ba7": "戻ってきたとき",
@@ -323,66 +319,27 @@
   "b6bcd5a674924f68": "プルリクエスト",
   "b1b6544a2908aef6": "課題",
   "883cb1fd1467ce6f": "使用量",
-  "a4656c0da1840e7b": [
+  "1aac25c4c7221fa3": [
+    "Using ",
     ["names"],
-    " を使うには ",
+    " requires ",
     ["providerName"],
     " ",
     ["version"],
-    " 以降が必要ですが、Homebrew の claude-code cask には ",
+    " or newer, but the newest this install can update to is ",
     ["latestVersion"],
-    " までしかありません。claude-code@latest cask に切り替えてください: ",
-    ["command"]
+    ". Install ",
+    ["providerName"],
+    " another way or wait for a newer release."
   ],
-  "20538d70a2b66a9f": [
-    [
-      "runtime",
-      "select",
-      {
-        "codex": [
-          ["names"],
-          " を使用するには Codex CLI ",
-          ["version"],
-          " 以降が必要ですが、このインストールで更新できる最新バージョンは ",
-          ["latestVersion"],
-          " です。別の方法で Codex CLI をインストールするか、新しいリリースをお待ちください。"
-        ],
-        "other": [
-          ["names"],
-          " を使用するには ",
-          ["providerName"],
-          " ",
-          ["version"],
-          " 以降が必要ですが、このインストールで更新できる最新バージョンは ",
-          ["latestVersion"],
-          " です。別の方法で ",
-          ["providerName"],
-          " をインストールするか、新しいリリースをお待ちください。"
-        ]
-      }
-    ]
-  ],
-  "0cf800d9fc9b0151": [
-    [
-      "runtime",
-      "select",
-      {
-        "codex": [
-          ["names"],
-          " を使用するには、Codex CLI を ",
-          ["version"],
-          " 以降に更新してください。"
-        ],
-        "other": [
-          ["names"],
-          " を使用するには、",
-          ["providerName"],
-          " を ",
-          ["version"],
-          " 以降に更新してください。"
-        ]
-      }
-    ]
+  "ca7b1018d9d77119": [
+    "Update ",
+    ["providerName"],
+    " to ",
+    ["version"],
+    " or newer to use ",
+    ["names"],
+    "."
   ],
   "59f4536684883ae6": [
     "この環境には ",
@@ -5424,16 +5381,6 @@
   "e15223b5e89cdd51": "この環境はセッションを受け付けませんでした。再接続してもう一度お試しください。",
   "599f8a0035749616": "権限を確認できませんでした。自動的に再試行しています。",
   "1b394c980ee7868d": "権限を確認しています…",
-  "25d6c1f546c3d157": "ドキュメントのテンプレート",
-  "b95a220c0339e4a2": "プレゼンテーションのテンプレート",
-  "4d102d9038bd645c": "スプレッドシートのテンプレート",
-  "9bc76e2b0ed0d8cf": "サイトのテンプレート",
-  "36372bd5ec7f80c7": "Google ドキュメントのテンプレート",
-  "b483d6674dcd9068": "Google スライドのテンプレート",
-  "6ae8c9dc23f19912": "Google スプレッドシートのテンプレート",
-  "099eef32a2cf82a1": "画像のテンプレート",
-  "26916b8f5cd2d44b": "メールのテンプレート",
-  "06b52c7c27f85367": "Slack のテンプレート",
   "a9fc75232c0c5868": [["ms"], "ms"],
   "e52d745db2bfc09c": [["minutes"], "分", ["seconds"], "秒"],
   "69643c4709fff61e": [["hours"], "時間", ["minutes"], "分", ["seconds"], "秒"],
@@ -5641,18 +5588,13 @@
   "9de99270831274a7": "Cursor のモデル",
   "897828fd7229e34a": "Grok、Composer、Auto はこの使用枠を使います。",
   "d434264a12bbb47c": "その他のモデル",
-  "8fd193dc021bfb86": "Claude、GPT、Gemini などのサードパーティモデル用の使用枠です。",
+  "a02feb2b54ca9669": "Usage allowance for third-party models such as Grok, GPT, and Gemini.",
   "0f3a7823d6ec8641": [["environment"], " の ", ["provider"]],
   "bab82f0afb2e27af": "このエージェントの制限を表示するには、使用状況へのアクセスを許可してください。",
   "8d4299c18369f2e4": "このアカウントにはサブスクリプションの上限がありません。",
   "b44af9ec1c794684": "上限を読み取れませんでした。",
   "7f885e0e9626b3d2": "報告された上限はありません。",
-  "0c6e1cc420310b66": [
-    ["source"],
-    ": Codex・Claude・Grok のアカウントはありません。スキップ: ",
-    ["providers"],
-    "。"
-  ],
+  "6b30ad918c13f123": [["source"], ": No Grok accounts. Skipped ", ["providers"], "."],
   "ae26cde57e70ff51": [["source"], ": 報告されたアカウントはありません。"],
   "b8b564f4038a8c82": [["days"], "日", ["hours"], "時間"],
   "f721d8b0131c9d36": [["label"], " · 残り ", ["count"], " · ", ["expires"], "後に期限切れ"],
@@ -6184,7 +6126,6 @@
   "26ed779f41b71a4d": "注意",
   "f7f865090f468286": "リンクをコピーする際にクリップボード API を利用できませんでした。",
   "79b4b9784e2e167c": "リンクをクリップボードにコピーできませんでした。",
-  "dc1ba7aedde3017d": [["name"], " テンプレート"],
   "122d06b433fc7581": "ファイルを読み込めませんでした。移動または削除された可能性があります。",
   "d3a1b1f242b3cb78": [["machine"], " の ", ["path"], " にファイルが見つかりませんでした。"],
   "fbeef3b406bf39c9": "メディアを利用できません",
@@ -6305,7 +6246,6 @@
   "4cf9f622f256004d": "作業フォルダーが見つかりません",
   "4a57287a5c4bd4c6": "マシンを準備しています",
   "0d6d366bbbfd7ebe": "会話を巻き戻しています",
-  "5fe8a6634a3529f6": "フィードバックを送信しています",
   "67a503b54c93e830": "メッセージを読み込んでいます",
   "1d71de619ed453a1": "ワークツリーを準備しています",
   "14e47f82040ceff1": "コマンドをコピーする際にクリップボード API を利用できませんでした。",
@@ -9014,7 +8954,7 @@
     " ",
     "に切り替え"
   ],
-  "bb5a5ea74c0d66a4": "この ChatGPT 接続では高速と超高速を利用できません。アカウントで利用できる速度オプションを使うには、既存の Codex CLI ログインを使用してください。",
+  "9e88892f4271dd80": "Fast and Ultrafast are unavailable with this ChatGPT connection.",
   "5c0eb4217bb673bd": "ChatGPT プランを使用中",
   "5ccdfad88d67abce": "スレッドのパンくずリスト",
   "e250dd3ecc9f364a": ["親スレッドを開く: ", ["title"]],
@@ -9135,11 +9075,6 @@
   "c073826b4a985c97": "一致するコマンドはありません。",
   "4d6e99a8f2d89906": "プロバイダー設定を開く",
   "4a2910e1cc245da8": "利用できるプロバイダーがありません",
-  "bfe31dadc9126bc6": "Codex のフィードバックスレッド ID をコピーする際にクリップボード API を利用できませんでした。",
-  "d76cb55304e8b30c": "Codex のフィードバックスレッド ID をクリップボードにコピーできませんでした。",
-  "868c5460ca1ae356": "スレッド ID をコピーできませんでした",
-  "134dda79db45a126": "ID をコピー",
-  "faa445c38ffaeb3f": "フィードバックの通知を閉じる",
   "aca49af80df5d1da": ["権限: ", ["mode"], "。", ["description"]],
   "a780c1b51c861343": ["権限: ", ["mode"]],
   "77a5a402f217da4b": "権限",
@@ -11002,8 +10937,6 @@
   "7c4076aaba473d60": "複数のモデルを使うには、Git プロジェクトの新しいスレッドが必要です。各モデルに専用のワークツリーが作られます。",
   "84c79b5ed7054100": "キュー内のメッセージは更新されませんでした",
   "e18c29458a24c692": "キュー内のメッセージはサイドチャットに移動できません。保存するには /side または /btw を削除してください。",
-  "592397da9be96acd": "まず Codex のスレッドを開始してください",
-  "bae08e8a0a01c39a": "フィードバックを送信する前にメッセージを送信してください。",
   "7d90f8c7db46c3e9": "まずプロジェクトを選択してください",
   "b9d6cc05ed639b3c": "この下書きは利用可能なプロジェクトを指していません。",
   "6526628c1a28d2a6": "このメッセージの準備中に下書きが変更されました。内容を確認して、もう一度送信してください。",
@@ -12570,7 +12503,6 @@
   "245104e37f2b1ee4": "ここのターミナルでサインインしてください。完了するとこのページが更新されます。",
   "6a33b3b66c6e7b3a": "やり直す",
   "9f273d9038db2df4": "もう一度開く",
-  "5925b078f4b29d31": "初めての場合は、ChatGPT のセキュリティ設定でデバイスコードによるサインインをオンにしてください。",
   "be77eeb30301c795": "コードをコピー",
   "334f545e31230af8": "ほかのサインイン方法",
   "082d6b5048cbd8b4": "ターミナルを使う",
@@ -15002,14 +14934,14 @@
     },
     " のエンドポイントからクォータを取得します。"
   ],
-  "f371e2fcc7fad6bc": [
-    "ハブがまとめているすべての Codex・Claude・Grok アカウントのクォータを、",
+  "6681a1ed3eee912c": [
+    "Show the quota of every Grok account the hub pools, next to the providers on",
     " ",
     {
       "i": 1,
       "v": "v"
     },
-    " のプロバイダーの横に表示します。キーはそのサーバーに保存されます。"
+    ". The key stays on that server."
   ],
   "2324770ba91371ac": "エンドポイント URL",
   "556a695b117565ac": "ハブの URL",
@@ -15538,6 +15470,7 @@
     " を使用"
   ],
   "a875ca0320fde4a2": "ChatGPT アカウント",
+  "569ab4bcf3b1cbfe": "agents cli cursor grok fx kiro opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
   "f2acf239c3e064d4": [["downloaded"], " MB をダウンロードしています。"],
   "ba40572040ee5f0f": "ブラウザーでサインインを完了してください。",
   "ed66a38561f3551f": "アカウントのメールアドレスの表示を切り替え",
@@ -15545,8 +15478,6 @@
   "7d0ec1fcdf687fe3": "クリックしてメールアドレスを非表示",
   "d5f214a66343da58": "接続を再試行",
   "9a12ec418f919ea5": "バイナリのパス",
-  "9fe8ab688d5a67b8": "CODEX_HOME のパス",
-  "1f4893a50a931882": "シャドウホームのパス",
   "90f46dbf8782cfde": "接続",
   "a7c971fa72a5be93": "T3 Connect のデバイス",
   "9cadf972da80c2d7": [["name"], " を取り消しますか？"],
@@ -16668,6 +16599,7 @@
   "bb45f1f3e73b1a88": "混在",
   "8c876bf61f962449": "対応しているプロバイダーでは、ターンの後、空の入力欄に次のメッセージの予測を表示します。Web とデスクトップでは Tab、モバイルではスペースで使用します。毎回、プランでキャッシュされたリクエストが 1 つ追加されます。開いているスレッドに変更を反映するには再起動が必要な場合があります。",
   "ab8c13ed56c1c28b": "次のプロンプトを提案",
+  "31dc1ef89f4f4d89": "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each provider can override this.",
   "bfe8496c33b2169d": "バックグラウンド圧縮",
   "4674823505f89562": "エージェントは T3 Code を経由して HTTP MCP サーバーに接続します。T3 Code がサインインを行い、その情報をエージェントの設定に含めません。他の場所でサインインしたサーバーは、ここで改めてサインインします。開いているスレッドは、エージェントの再起動時に切り替わります。",
   "889c35cc22f62748": "MCP ゲートウェイ",
@@ -16924,20 +16856,6 @@
   "9c44d877725e13a7": "スマートフォンやタブレットからサーバーに接続します。",
   "a70037f5ab490816": [["store"], " のリンク"],
   "cdcdc54a444a3636": "スマートフォンのカメラでスキャンしてください。",
-  "3f2d35c74165d3fb": [
-    "T3 Code で複数の ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " アカウントを管理することはお勧めしません。",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "詳細"
-    }
-  ],
   "b98758fde5f1896b": "スレッドが完了、失敗したとき、または入力や承認が必要なときにシステム通知を表示します。T3 Code を開いている間、このデバイスに適用されます。",
   "8f3543ce0f2efc8f": "通知には、HTTPS で接続した対応ブラウザーかデスクトップアプリが必要です。「サウンドのみ」は引き続き使用できます。",
   "ef17f1556922239b": "このブラウザーでは通知を利用できません。「サウンドのみ」は引き続き使用できます。",
@@ -17356,8 +17274,6 @@
   "b6ad307ba765d6f4": "名前とオプションを編集",
   "082c6baa31baf1c7": "カスタムモデルを削除",
   "6dd647ab5f06aad0": "起動引数",
-  "1133859d617c8eea": "CLAUDE_CONFIG_DIR のパス",
-  "edc61db5a86061b3": "自動圧縮のしきい値",
   "7fd508716da071e1": "アイドル状態のスレッドを圧縮",
   "5c23fb5b38762b09": "GCP プロジェクト",
   "fddda8ab066bb6b8": "GCP のロケーション",
@@ -17371,14 +17287,7 @@
   "2d451f6a5f3aa80f": "Atlassian アカウントのメールアドレス",
   "c70da95957fbc4d7": "API トークン",
   "1d089571ab447acf": "トークン",
-  "e38cfe6e90541f57": "このインスタンスで使用する Codex バイナリのパスです。",
-  "54d4c057eb766ef7": "カスタムの Codex ホームと構成ディレクトリです。",
-  "2e4a6392eaf22792": "アカウント専用の Codex ホームです。CODEX_HOME の状態を共有しつつ、auth.json を分けて保持します。",
-  "3942eafaea191250": "セッション開始時に codex app-server に渡す追加の CLI 引数です。",
-  "ceb988ed045d885d": "このインスタンスで使用する Claude バイナリのパスです。",
-  "64c54bc5fecc68d1": "カスタムの Claude ホームと構成ディレクトリです。.claude.json と .claude を分けて保持します。",
   "a3b693fb7ca3174e": "セッション開始時に渡す追加の CLI 引数です。",
-  "551d98dc74df638a": "100,000〜1,000,000 トークンを超えたら圧縮します。空欄にすると Claude のデフォルトを使用します。",
   "82b13c46005c2eab": "200,000 トークンを超えるアイドル状態のスレッドを圧縮するタイミングです。戻ってきた後、プロンプトキャッシュの期限切れ直前、またはしない、から選びます。プロバイダー > 詳細のデフォルトを上書きします。",
   "64565bcf0b25ff9e": "Google アカウントと Gemini Enterprise は既存のプランを使用します。Gemini API キーと Agent Platform は、キーまたは Google Cloud プロジェクトに使用量に応じて課金されます。",
   "d7577da004121503": "Gemini または Vertex AI エクスプレスのキーです。ホストに別途保存されます。",
@@ -17683,10 +17592,7 @@
   "217b8df0fc8e3f8c": "MCP の URL をコピーする際にクリップボード API を利用できませんでした。",
   "1cd9f4b9279781b9": "MCP の URL をクリップボードにコピーできませんでした。",
   "874677ba5dd6e121": "MCP URL をコピーしました",
-  "1c2db511899e1153": [
-    "エージェントに追加してください。例: claude mcp add --transport http t3 ",
-    ["url"]
-  ],
+  "aae2ef520bdd305e": "Add it to your agent's MCP settings.",
   "2fb402f2177b704f": "MCP URL をコピーできませんでした",
   "98bf1d8f67015315": "トレース ID をコピーできませんでした",
   "5e7f506d8ccf54bb": "再起動中",
@@ -18305,7 +18211,6 @@
   "2af9803f8d97f2e2": "折りたたみ",
   "0f2f621b14cb9594": "展開",
   "04f0afcb696860e0": "自動で開くパネルをデフォルトにリセット",
-  "d0f59e3bd18a620a": "200,000 トークンを超えるアイドル状態の Claude スレッドを圧縮するタイミングです。戻ってきた後、プロンプトキャッシュの有効期限の直前、またはしない、から選びます。Claude プロバイダーごとに上書きできます。",
   "c4187917b1a58a7f": "「アイドル状態のスレッドを圧縮」をデフォルトにリセット",
   "e4ca6af30278cfd4": "新しいプロジェクト",
   "684552d8719c3a60": "空のままにすると、「プロジェクトを追加」のブラウザーを開いたときに \"~/\" を使用します。",
@@ -19161,7 +19066,7 @@
   "d368f8bcfca38fdd": "コミットとプルリクエストのカスタム指示",
   "dbfe853f1c951250": "プルリクエストに「ガイド」タブを追加します。エージェントが変更内容を説明し、レビューが必要な判断を指摘します。",
   "1376d0133ea47960": "レビューガイド",
-  "d5369c73812d6bce": "コーディングエージェントである必要があります。多くのステップでプルリクエストを読み込むためです。オフの場合は文章作成モデルを使用し、そのモデルがテキスト生成専用の場合は Codex または Claude を使用します。",
+  "1768fa4ca33501ee": "Must be a coding agent: it reads the pull request over many steps. Off uses the writer model, or any coding agent if that model is a text generator.",
   "dec43e2a35a7a286": "レビューガイドのモデル",
   "6250776b73dd2d26": "レビューガイドのモデルを保存できませんでした",
   "74892f6cb1b355a4": "レビューガイドに別のモデルを使用",
@@ -19819,7 +19724,7 @@
   "7d15dc75ec276b91": "エージェントの設定を読み込んでいます…",
   "14f96c8b70800339": "エージェントの設定を読み込めませんでした",
   "afa0931235ed3081": "MCP サーバーが見つかりません",
-  "4002187b09b9de57": "Claude、Codex、Grok Build、Kiro、Antigravity、fx のいずれの設定にもサーバーがありません。",
+  "4fd199b46df38d5e": "None of the configured agents names one in its config.",
   "3a47c1420ef44a91": "すべてのエージェント",
   "e9f4c03a60bb16e0": "取得元",
   "1c5d25b5c3efcf91": "SSE トランスポート",
@@ -20090,9 +19995,6 @@
   "bba997742bff6876": "中",
   "822b2e379e3b5146": "高",
   "e2e8d16bb34d30c9": "超高",
-  "e3b9b812bf577bde": "速度",
-  "cbe8fe54536d2f1a": "標準",
-  "b708198b57dd1531": "高速",
   "a2095e1dd5ceb0a2": "最大",
   "21c4783f565470ea": "高速モード",
   "6c454ad3dfb0f8f3": "思考",
@@ -20282,10 +20184,9 @@
   "88a0f175a2ee5030": "ベータ 共有 ゲスト 招待 リンク チームメイト 閲覧 T3 Connect トンネル beta share guest",
   "250a9fc4b7e8bbda": "ベータ ワークフロー 永続 実行 自動化 ステップ スケジュール webhook フォルダー beta workflow",
   "ad9c3407cab83d7a": "ワークフロー 履歴 保持 削除 古い スキップ 実行 webhook workflow history retention skipped runs",
-  "ab8f35e31aabf233": "ベータ 圧縮 コンテキスト コンテキストウィンドウ 要約 停止 compact Codex Claude Pi OpenCode",
-  "d2f2aa0fd4e21fc9": "tab complete Tab 補完 オートコンプリート 次のプロンプト 次のメッセージを予測 Claude Codex ゴーストテキスト",
+  "55ebf2ff4448205f": "beta compact compaction context window summarize pause pi opencode",
+  "bb0371b94acad9be": "beta mcp server gateway sign in oauth token connector proxy",
   "c6fcc247fc1ddb08": "次のプロンプトの提案をデフォルトにリセット",
-  "68cb5aca87d53d1d": "ベータ mcp サーバー ゲートウェイ サインイン oauth トークン claude codex コネクタ プロキシ",
   "6c09c8eca7fa5da8": "Simlock デバイスホスト (アルファ版)",
   "f64cfb78d6194173": "ベータ アルファ simlock callstack シミュレーター エミュレーター iOS Android プール リース ゲートウェイ simulator",
   "53893f6abff70b43": "ベータ 高速 ワークツリー チェックアウト クローン APFS コピーオンライト キャッシュ macOS 速度 fast worktree",
@@ -20308,7 +20209,7 @@
   "5d7351a5d05c8872": "モデルをテスト",
   "4ee4305040332225": "テスト 音声 モデル 文字起こし 認識 test voice",
   "6038bf222888a552": "サイドバー 非アクティブ 日数 アクティビティなし 自動 inactivity",
-  "94f4f71d712505e4": "Claude コンテキスト 圧縮 アイドル キャッシュ トークン 使用量 要約 再開 compaction",
+  "f326b73fb9258fae": "context compaction idle cache tokens usage summary resume",
   "3792d438dd71b999": "プルリクエスト マージ クローズ 自動 サイドバー pull request",
   "6481013eafb34fdb": "プルリクエスト 非アクティブ 自動対応済み マージ クローズ サイドバー auto-settle",
   "f1c5283ef348ebb4": "スレッド タイムアウト アクティビティ サイドバー timeout",
@@ -20325,7 +20226,7 @@
   "6aa85bf2d9d5f5e1": "Enter Return Command Ctrl 複数行 プロンプト 改行 入力欄 shortcut",
   "f4746c09bca05263": "キュー 軌道修正 実行中 ターン 送信 デフォルト 動作 入力欄 queue steer",
   "638e14382e89a758": "サブエージェント サイドチャット リンクされたスレッド クリック 右パネル サイドパネル メインビュー コマンド ctrl 中クリック",
-  "dc537c6650e2c7b3": "インストール済み CLI バージョン 新しい 利用可能 Codex Claude Cursor Grok fx Kiro OpenCode update",
+  "6ef6f6dcc4c8f9fe": "installed cli versions newer available cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "再開 実行中 アクティブ 中断 作業 再起動 マシン クラッシュ デスクトップ 更新 自動 resume",
   "613eaeb9848690c9": "caffeinate スリープ 防止 スリープしない 電源 ノートパソコン 蓋 inhibit sleep",
   "97da9f198299a802": "バランス パフォーマンス バッテリー節約 詳細 Git フェッチ プロバイダー ヘルス 更新 ホスト 電源 モニター アイドル ポリシー battery",
@@ -20342,6 +20243,7 @@
   "897996e9c77ad677": "確認 スレッド チャット履歴 delete",
   "d5a157cc8a5c372f": "確認 デスクトップアプリ 終了 即時 長押し ダブルクリック 2 回押し quit",
   "2446344cc0192553": "生成 スレッドタイトル ソース管理 コンテンツ デフォルト プロバイダー titles",
+  "579be5ee580b051d": "tab complete autocomplete completion predict next prompt message ghost text",
   "d503b7b5c884e329": "生成 スレッドタイトル プロンプト カスタム スタイル 命名 名前の変更 再生成 titles",
   "4a586e2689f2d497": "情報 更新を確認 アップデート ダウンロード インストール アップグレード リリース update",
   "44d8a71d6a8af6ff": "リリース チャンネル stable latest nightly プレリリース channel",
@@ -20364,7 +20266,6 @@
   "712489f7d888b1d7": "キャプチャのサウンド",
   "6cd876a197a18762": "キャプチャの点滅",
   "5984818f07f6decd": "キャプチャのアニメーション",
-  "7d8c4fc69eb08bd8": "エージェント CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google サインイン サインアウト インストール サブスクリプション インスタンス 認証 API キー モデル 構成 バイナリ パス 構成ディレクトリ CODEX_HOME シャドウホーム エンドポイント 引数 環境変数 表示名 アクセントカラー カスタム お気に入り 非表示 自動圧縮 ネイティブセッション インポート 再開 agents",
   "c7d523a8080278d1": "使用量のプロバイダー",
   "5adabd515ad931c3": "使用量 ソース CLIProxyAPI CLI プロキシ ハブ クォータ サブスクリプション 上限 管理キー 追加 削除 usage sources",
   "9064800223f7e641": "テキスト生成",
@@ -20372,7 +20273,7 @@
   "ba742ef27be1950e": "ヘルスチェックの間隔",
   "17705d2a5c2f4986": "更新 可用性 バージョン 認証状態 モデル バックグラウンド プローブ 秒 オフ refresh",
   "d0a704131bf21945": "ツール tools mcp サーバー 追加 編集 削除 サインイン サインアウト oauth ゲートウェイ コネクタ トークン 取り消し",
-  "152ac21fae301582": "インポート 取り込み mcp サーバー claude codex grok cursor kiro antigravity 設定",
+  "f651525c91c9bb81": "import mcp servers grok cursor kiro antigravity config",
   "9218dce2812c9f0d": "許可 無効 有効 開く 操作 プレビュー ツール セッション プロジェクト 上書き preview",
   "81aca3de1b2118ca": "デバイス ホスト SSH リモート Mac mini ID キー 接続 EAS Expo クラウド simlock プール ゲートウェイ ローカル シミュレーター device hosts",
   "13af20be1cca2a7e": "エージェントによるデバイスの使用",
@@ -21107,7 +21008,6 @@
   "7722abfa18e471c0": "T3 Code はシステム全体から各エージェントのこれらの情報を読み取ります。許可するエージェントを選んでください。",
   "d0eb90f0a42166b7": "許可しない",
   "c23c1f8ee3808edb": "許可",
-  "bdce0ad68690fdc1": "セッション履歴と、上限をアカウントに紐づけて Anthropic にリセットクレジットを問い合わせるためのサインイン情報を読み取ります。",
   "693a46777fff9c2c": "使用状況データベースと、OpenCode に Go の上限を問い合わせるための Go キーを読み取ります。",
   "642b2fc0473884a4": "会話履歴と、Google に上限を問い合わせるためのサインイン情報を読み取ります。",
   "c28218a21b0c1bc4": "T3 Code に設定した API キーを使って、Grok Build にアカウントの使用状況を問い合わせます。",
@@ -21174,8 +21074,8 @@
     },
     "後"
   ],
+  "f8b3ac51c6ff2b2b": "T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT.",
   "8bd6f07136317c8f": "選択した環境には、サブスクリプションの上限を報告するプロバイダーがありません。",
-  "2bebb2c9c65ced7b": "T3 Code では ChatGPT 接続の上限を表示できません。使用量は ChatGPT で確認するか、Codex CLI のサブスクリプションログインを使用するとここに上限が表示されます。",
   "d57eef71f53204b9": "コスト",
   "794c799ae95f95cd": "価格不明",
   "f22f04439026c7a9": "トークン",

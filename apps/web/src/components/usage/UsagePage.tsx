@@ -377,13 +377,11 @@ export function UsagePage() {
     shownWindow.sinceTime === undefined || shownWindow.untilTime === undefined
       ? []
       : enumerateHourStarts(shownWindow.sinceTime, shownWindow.untilTime);
-  const showChatGptSharing =
-    !hiddenProviders.has("codex") &&
-    [...presentationsWithProviders].some(
-      ([id, presentation]) =>
-        (selectedEnvironmentIds === null || selectedEnvironmentIds.has(id)) &&
-        (presentation.serverConfig?.providers ?? []).some(usesChatGptSharing),
-    );
+  const showChatGptSharing = [...presentationsWithProviders].some(
+    ([id, presentation]) =>
+      (selectedEnvironmentIds === null || selectedEnvironmentIds.has(id)) &&
+      (presentation.serverConfig?.providers ?? []).some(usesChatGptSharing),
+  );
 
   const windowLabel =
     shownHourly && shownWindow.sinceTime !== undefined && shownWindow.untilTime !== undefined

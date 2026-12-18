@@ -35,10 +35,6 @@
   ],
   "82c17aed007413e9": [["organization"], " beschränkt Threads auf „Auto“."],
   "aa7a3de97e94ec43": [["organization"], " beschränkt Threads auf „Vollzugriff“."],
-  "c1e039b61ec84041": "Die Claude-Einstellungen deiner Organisation schalten den Auto-Modus ab.",
-  "d9d985895fec59a3": "Deine Claude-Einstellungen schalten den Auto-Modus ab.",
-  "ee9ff58cbf4e181d": "Die Claude-Einstellungen dieses Projekts schalten den Auto-Modus ab.",
-  "4066a6fa46581d96": "Die Claude-Einstellungen schalten den Auto-Modus ab.",
   "38a44e5419e8155a": [
     "Die Richtlinie von ",
     ["organization"],
@@ -61,12 +57,12 @@
     ["organization"],
     " erlaubt keine Worktree-Layout-Befehle von Projekten."
   ],
-  "b13dfb8a465528df": [
-    "Kontext vorbereiten, während der Agent mit ",
+  "58c627a897b649a9": [
+    "Prepare context while the agent works with ",
     ["providers"],
-    " arbeitet. Für ",
+    ". For ",
     ["openCode"],
-    " werden Änderungen beim nächsten Start des Servers durch T3 Code wirksam. In Codex-Tests sanken Pausen von 7–8 Sekunden auf etwa 20 ms. Codex benötigt Remote-Kompaktierung v2 und übernimmt Änderungen im nächsten Zug."
+    ", changes apply the next time T3 Code starts the server."
   ],
   "5d32a2f2dc3fa825": "Standard verwenden",
   "9166fb07e13f1ba7": "Wenn du zurückkommst",
@@ -331,68 +327,27 @@
   "b6bcd5a674924f68": "Pull Requests",
   "b1b6544a2908aef6": "Issues",
   "883cb1fd1467ce6f": "Nutzung",
-  "a4656c0da1840e7b": [
+  "1aac25c4c7221fa3": [
+    "Using ",
     ["names"],
-    " erfordert ",
+    " requires ",
     ["providerName"],
     " ",
     ["version"],
-    " oder neuer, aber der Homebrew-Cask claude-code hat nur ",
+    " or newer, but the newest this install can update to is ",
     ["latestVersion"],
-    ". Wechsle zum Cask claude-code@latest: ",
-    ["command"]
+    ". Install ",
+    ["providerName"],
+    " another way or wait for a newer release."
   ],
-  "20538d70a2b66a9f": [
-    [
-      "runtime",
-      "select",
-      {
-        "codex": [
-          ["names"],
-          " erfordert die Codex CLI ",
-          ["version"],
-          " oder neuer, aber diese Installation kann höchstens auf ",
-          ["latestVersion"],
-          " aktualisieren. Installiere die Codex CLI auf anderem Weg oder warte auf ein neueres Release."
-        ],
-        "other": [
-          ["names"],
-          " erfordert ",
-          ["providerName"],
-          " ",
-          ["version"],
-          " oder neuer, aber diese Installation kann höchstens auf ",
-          ["latestVersion"],
-          " aktualisieren. Installiere ",
-          ["providerName"],
-          " auf anderem Weg oder warte auf ein neueres Release."
-        ]
-      }
-    ]
-  ],
-  "0cf800d9fc9b0151": [
-    [
-      "runtime",
-      "select",
-      {
-        "codex": [
-          "Aktualisiere die Codex CLI auf ",
-          ["version"],
-          " oder neuer, um ",
-          ["names"],
-          " zu verwenden."
-        ],
-        "other": [
-          "Aktualisiere ",
-          ["providerName"],
-          " auf ",
-          ["version"],
-          " oder neuer, um ",
-          ["names"],
-          " zu verwenden."
-        ]
-      }
-    ]
+  "ca7b1018d9d77119": [
+    "Update ",
+    ["providerName"],
+    " to ",
+    ["version"],
+    " or newer to use ",
+    ["names"],
+    "."
   ],
   "59f4536684883ae6": [
     "Kein Projekt in dieser Umgebung kann ",
@@ -5799,16 +5754,6 @@
   "e15223b5e89cdd51": "Diese Umgebung hat deine Sitzung nicht akzeptiert. Verbinde dich erneut, um es noch einmal zu versuchen.",
   "599f8a0035749616": "Deine Berechtigungen konnten nicht überprüft werden. Wird automatisch erneut versucht.",
   "1b394c980ee7868d": "Berechtigungen werden geprüft…",
-  "25d6c1f546c3d157": "Dokumentvorlage",
-  "b95a220c0339e4a2": "Präsentationsvorlage",
-  "4d102d9038bd645c": "Tabellenvorlage",
-  "9bc76e2b0ed0d8cf": "Website-Vorlage",
-  "36372bd5ec7f80c7": "Google-Docs-Vorlage",
-  "b483d6674dcd9068": "Google-Slides-Vorlage",
-  "6ae8c9dc23f19912": "Google-Sheets-Vorlage",
-  "099eef32a2cf82a1": "Bildvorlage",
-  "26916b8f5cd2d44b": "E-Mail-Vorlage",
-  "06b52c7c27f85367": "Slack-Vorlage",
   "a9fc75232c0c5868": [["ms"], " ms"],
   "e52d745db2bfc09c": [["minutes"], " Min. ", ["seconds"], " s"],
   "69643c4709fff61e": [["hours"], " Std. ", ["minutes"], " Min. ", ["seconds"], " s"],
@@ -6019,18 +5964,13 @@
   "9de99270831274a7": "Cursor-Modelle",
   "897828fd7229e34a": "Grok, Composer und Auto nutzen dieses Kontingent.",
   "d434264a12bbb47c": "Andere Modelle",
-  "8fd193dc021bfb86": "Nutzungskontingent für Modelle von Drittanbietern wie Claude, GPT und Gemini.",
+  "a02feb2b54ca9669": "Usage allowance for third-party models such as Grok, GPT, and Gemini.",
   "0f3a7823d6ec8641": [["provider"], " auf ", ["environment"]],
   "bab82f0afb2e27af": "Erlaube den Nutzungszugriff, um die Limits dieses Agenten anzuzeigen.",
   "8d4299c18369f2e4": "Dieses Konto hat keine Abonnementlimits.",
   "b44af9ec1c794684": "Limits konnten nicht gelesen werden.",
   "7f885e0e9626b3d2": "Keine Limits gemeldet.",
-  "0c6e1cc420310b66": [
-    ["source"],
-    ": Keine Codex-, Claude- oder Grok-Konten. Übersprungen: ",
-    ["providers"],
-    "."
-  ],
+  "6b30ad918c13f123": [["source"], ": No Grok accounts. Skipped ", ["providers"], "."],
   "ae26cde57e70ff51": [["source"], ": Keine Konten gemeldet."],
   "b8b564f4038a8c82": [["days"], " T. ", ["hours"], " Std."],
   "f721d8b0131c9d36": [["label"], " · noch ", ["count"], " · läuft ab in ", ["expires"]],
@@ -6599,7 +6539,6 @@
   "26ed779f41b71a4d": "Vorsicht",
   "f7f865090f468286": "Die Zwischenablage-API ist beim Kopieren des Links nicht verfügbar.",
   "79b4b9784e2e167c": "Der Link konnte nicht in die Zwischenablage kopiert werden.",
-  "dc1ba7aedde3017d": ["Vorlage ", ["name"]],
   "122d06b433fc7581": "Die Datei konnte nicht geladen werden. Sie wurde möglicherweise verschoben oder gelöscht.",
   "d3a1b1f242b3cb78": [
     "Die Datei wurde auf ",
@@ -6728,7 +6667,6 @@
   "4cf9f622f256004d": "Arbeitsordner fehlt",
   "4a57287a5c4bd4c6": "Rechner wird vorbereitet",
   "0d6d366bbbfd7ebe": "Unterhaltung wird zurückgespult",
-  "5fe8a6634a3529f6": "Feedback wird gesendet",
   "67a503b54c93e830": "Nachrichten werden geladen",
   "1d71de619ed453a1": "Worktree wird vorbereitet",
   "14e47f82040ceff1": "Die Zwischenablage-API ist beim Kopieren des Befehls nicht verfügbar.",
@@ -9599,7 +9537,7 @@
       "v": "v"
     }
   ],
-  "bb5a5ea74c0d66a4": "Fast und Ultrafast sind mit dieser ChatGPT-Verbindung nicht verfügbar. Verwende ein vorhandenes Codex-CLI-Login für die Geschwindigkeitsoptionen, die dein Konto unterstützt.",
+  "9e88892f4271dd80": "Fast and Ultrafast are unavailable with this ChatGPT connection.",
   "5c0eb4217bb673bd": "ChatGPT-Abo wird verwendet",
   "5ccdfad88d67abce": "Thread-Pfad",
   "e250dd3ecc9f364a": ["Übergeordneten Thread öffnen: ", ["title"]],
@@ -9723,11 +9661,6 @@
   "c073826b4a985c97": "Kein passender Befehl.",
   "4d6e99a8f2d89906": "Anbietereinstellungen öffnen",
   "4a2910e1cc245da8": "Kein Anbieter verfügbar",
-  "bfe31dadc9126bc6": "Die Zwischenablage-API ist beim Kopieren der Codex-Feedback-Thread-ID nicht verfügbar.",
-  "d76cb55304e8b30c": "Die Codex-Feedback-Thread-ID konnte nicht in die Zwischenablage kopiert werden.",
-  "868c5460ca1ae356": "Thread-ID konnte nicht kopiert werden",
-  "134dda79db45a126": "ID kopieren",
-  "faa445c38ffaeb3f": "Feedback-Hinweis schließen",
   "aca49af80df5d1da": ["Berechtigungen: ", ["mode"], ". ", ["description"]],
   "a780c1b51c861343": ["Berechtigungen: ", ["mode"]],
   "77a5a402f217da4b": "Berechtigungen",
@@ -11654,8 +11587,6 @@
   "7c4076aaba473d60": "Mehrere Modelle brauchen einen neuen Thread in einem Git-Projekt. Jedes erhält einen eigenen Worktree.",
   "84c79b5ed7054100": "Nachricht in der Warteschlange nicht aktualisiert",
   "e18c29458a24c692": "Eine eingereihte Nachricht kann nicht in einen Nebenchat verschoben werden. Entferne /side oder /btw, um sie zu speichern.",
-  "592397da9be96acd": "Starte zuerst einen Codex-Thread",
-  "bae08e8a0a01c39a": "Sende eine Nachricht, bevor du Feedback gibst.",
   "7d90f8c7db46c3e9": "Wähle zuerst ein Projekt",
   "b9d6cc05ed639b3c": "Dieser Entwurf verweist nicht mehr auf ein verfügbares Projekt.",
   "6526628c1a28d2a6": "Der Entwurf hat sich während der Vorbereitung dieser Nachricht geändert. Prüfe ihn und sende erneut.",
@@ -13264,7 +13195,6 @@
   "245104e37f2b1ee4": "Melde dich hier in einem Terminal an. Diese Seite aktualisiert sich, wenn du fertig bist.",
   "6a33b3b66c6e7b3a": "Neu starten",
   "9f273d9038db2df4": "Erneut öffnen",
-  "5925b078f4b29d31": "Zum ersten Mal? Aktiviere die Anmeldung per Gerätecode in den ChatGPT-Sicherheitseinstellungen.",
   "be77eeb30301c795": "Code kopieren",
   "334f545e31230af8": "Andere Anmeldewege",
   "082d6b5048cbd8b4": "Terminal verwenden",
@@ -15878,14 +15808,14 @@
     },
     " abrufen."
   ],
-  "f371e2fcc7fad6bc": [
-    "Zeige das Kontingent jedes Codex-, Claude- und Grok-Kontos, das der Hub bündelt, neben den Anbietern auf",
+  "6681a1ed3eee912c": [
+    "Show the quota of every Grok account the hub pools, next to the providers on",
     " ",
     {
       "i": 1,
       "v": "v"
     },
-    ". Der Schlüssel bleibt auf diesem Server."
+    ". The key stays on that server."
   ],
   "2324770ba91371ac": "Endpunkt-URL",
   "556a695b117565ac": "Hub-URL",
@@ -16443,6 +16373,7 @@
     " verwenden"
   ],
   "a875ca0320fde4a2": "ChatGPT-Konto",
+  "569ab4bcf3b1cbfe": "agents cli cursor grok fx kiro opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
   "f2acf239c3e064d4": [["downloaded"], " MB werden heruntergeladen."],
   "ba40572040ee5f0f": "Schließe die Anmeldung in deinem Browser ab.",
   "ed66a38561f3551f": "Sichtbarkeit der Konto-E-Mail umschalten",
@@ -16450,8 +16381,6 @@
   "7d0ec1fcdf687fe3": "Klicken, um die E-Mail auszublenden",
   "d5f214a66343da58": "Verbindung wiederholen",
   "9a12ec418f919ea5": "Programmpfad",
-  "9fe8ab688d5a67b8": "CODEX_HOME-Pfad",
-  "1f4893a50a931882": "Schatten-Home-Pfad",
   "90f46dbf8782cfde": "Verbinden",
   "a7c971fa72a5be93": "T3-Connect-Geräte",
   "9cadf972da80c2d7": [["name"], " widerrufen?"],
@@ -17599,6 +17528,7 @@
   "bb45f1f3e73b1a88": "Gemischt",
   "8c876bf61f962449": "Nach einer Runde eine vorhergesagte nächste Nachricht im leeren Eingabefeld anzeigen, sofern der Anbieter das unterstützt. Im Web und auf dem Desktop übernimmt Tab sie, auf Mobilgeräten die Leertaste. Jede ist eine zusätzliche gecachte Anfrage in deinem Tarif. Offene Threads übernehmen eine Änderung eventuell erst nach einem Neustart.",
   "ab8c13ed56c1c28b": "Nächsten Prompt vorschlagen",
+  "31dc1ef89f4f4d89": "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each provider can override this.",
   "bfe8496c33b2169d": "Komprimierung im Hintergrund",
   "4674823505f89562": "Agenten erreichen HTTP-MCP-Server über T3 Code, das sie anmeldet und die Anmeldung aus der Konfiguration des Agenten heraushält. Anderswo angemeldete Server werden hier neu angemeldet. Offene Threads wechseln, sobald ihr Agent neu startet.",
   "889c35cc22f62748": "MCP-Gateway",
@@ -17862,20 +17792,6 @@
   "9c44d877725e13a7": "Verbinde dich von deinem Smartphone oder Tablet mit deinem Server.",
   "a70037f5ab490816": [["store"], "-Link"],
   "cdcdc54a444a3636": "Mit der Kamera deines Smartphones scannen.",
-  "3f2d35c74165d3fb": [
-    "Wir raten davon ab, mehrere ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "-Konten in T3 Code zu verwalten.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "Mehr Infos"
-    }
-  ],
   "b98758fde5f1896b": "Systembenachrichtigungen, wenn ein Thread fertig ist, fehlschlägt oder auf Eingabe oder Genehmigung wartet. Gilt für dieses Gerät, solange T3 Code geöffnet ist.",
   "8f3543ce0f2efc8f": "Benachrichtigungen erfordern einen unterstützten Browser über HTTPS oder die Desktop-App. Nur Ton ist weiterhin verfügbar.",
   "ef17f1556922239b": "Benachrichtigungen sind in diesem Browser nicht verfügbar. Nur Ton ist weiterhin verfügbar.",
@@ -18302,8 +18218,6 @@
   "b6ad307ba765d6f4": "Name und Optionen bearbeiten",
   "082c6baa31baf1c7": "Benutzerdefiniertes Modell entfernen",
   "6dd647ab5f06aad0": "Startargumente",
-  "1133859d617c8eea": "CLAUDE_CONFIG_DIR-Pfad",
-  "edc61db5a86061b3": "Automatisch komprimieren nach",
   "7fd508716da071e1": "Inaktive Threads komprimieren",
   "5c23fb5b38762b09": "GCP-Projekt",
   "fddda8ab066bb6b8": "GCP-Standort",
@@ -18317,14 +18231,7 @@
   "2d451f6a5f3aa80f": "E-Mail des Atlassian-Kontos",
   "c70da95957fbc4d7": "API-Token",
   "1d089571ab447acf": "Token",
-  "e38cfe6e90541f57": "Pfad zur Codex-Binärdatei dieser Instanz.",
-  "54d4c057eb766ef7": "Eigenes Codex-Home- und Konfigurationsverzeichnis.",
-  "2e4a6392eaf22792": "Kontospezifisches Codex-Home. Hält auth.json getrennt und teilt den Zustand aus CODEX_HOME.",
-  "3942eafaea191250": "Zusätzliche CLI-Argumente, die beim Sitzungsstart an codex app-server übergeben werden.",
-  "ceb988ed045d885d": "Pfad zur Claude-Binärdatei dieser Instanz.",
-  "64c54bc5fecc68d1": "Eigenes Claude-Home- und Konfigurationsverzeichnis. Hält .claude.json und .claude getrennt.",
   "a3b693fb7ca3174e": "Zusätzliche CLI-Argumente, die beim Sitzungsstart übergeben werden.",
-  "551d98dc74df638a": "Nach 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um den Standard von Claude zu verwenden.",
   "82b13c46005c2eab": "Wann ein inaktiver Thread mit über 200.000 Tokens komprimiert wird: nachdem du zurückkommst, kurz bevor sein Prompt-Cache abläuft, oder nie. Überschreibt den Standard unter Anbieter > Erweitert.",
   "64565bcf0b25ff9e": "Google-Konto und Gemini Enterprise nutzen deinen bestehenden Tarif. Gemini-API-Schlüssel und Agent Platform rechnen pro Nutzung über deinen Schlüssel oder dein Google-Cloud-Projekt ab.",
   "d7577da004121503": "Express-Schlüssel für Gemini oder Vertex AI. Wird separat auf dem Host gespeichert.",
@@ -18634,10 +18541,7 @@
   "217b8df0fc8e3f8c": "Die Zwischenablage-API ist beim Kopieren der MCP-URL nicht verfügbar.",
   "1cd9f4b9279781b9": "Die MCP-URL konnte nicht in die Zwischenablage kopiert werden.",
   "874677ba5dd6e121": "MCP-URL kopiert",
-  "1c2db511899e1153": [
-    "Füge sie zu einem Agenten hinzu, z. B. claude mcp add --transport http t3 ",
-    ["url"]
-  ],
+  "aae2ef520bdd305e": "Add it to your agent's MCP settings.",
   "2fb402f2177b704f": "MCP-URL konnte nicht kopiert werden",
   "98bf1d8f67015315": "Trace-ID konnte nicht kopiert werden",
   "5e7f506d8ccf54bb": "Wird neu gestartet",
@@ -19259,7 +19163,6 @@
   "2af9803f8d97f2e2": "Eingeklappt",
   "0f2f621b14cb9594": "Ausgeklappt",
   "04f0afcb696860e0": "Proaktive Panels auf Standard zurücksetzen",
-  "d0f59e3bd18a620a": "Wann ein inaktiver Claude-Thread über 200.000 Tokens komprimiert wird: nach deiner Rückkehr, kurz bevor sein Prompt-Cache abläuft, oder nie. Jeder Claude-Anbieter kann das überschreiben.",
   "c4187917b1a58a7f": "Inaktive Threads komprimieren auf Standard zurücksetzen",
   "e4ca6af30278cfd4": "Neue Projekte",
   "684552d8719c3a60": "Leer lassen, um „~/“ zu verwenden, wenn sich der Dialog „Projekt hinzufügen“ öffnet.",
@@ -20120,7 +20023,7 @@
   "d368f8bcfca38fdd": "Eigene Anweisungen für Commits und Pull Requests",
   "dbfe853f1c951250": "Pull Requests einen Leitfaden-Tab hinzufügen. Ein Agent erklärt die Änderungen und weist auf Entscheidungen hin, die ein Review brauchen.",
   "1376d0133ea47960": "Review-Leitfäden",
-  "d5369c73812d6bce": "Muss ein Coding-Agent sein: Er liest den Pull Request in vielen Schritten. „Aus“ verwendet das Schreibmodell oder Codex bzw. Claude, falls dieses Modell ein Textgenerator ist.",
+  "1768fa4ca33501ee": "Must be a coding agent: it reads the pull request over many steps. Off uses the writer model, or any coding agent if that model is a text generator.",
   "dec43e2a35a7a286": "Modell für Review-Leitfäden",
   "6250776b73dd2d26": "Modell für Review-Leitfäden nicht gespeichert",
   "74892f6cb1b355a4": "Separates Modell für Review-Leitfäden verwenden",
@@ -20801,7 +20704,7 @@
   "7d15dc75ec276b91": "Konfigurationen deiner Agenten werden gelesen …",
   "14f96c8b70800339": "Konfigurationen deiner Agenten konnten nicht gelesen werden",
   "afa0931235ed3081": "Keine MCP-Server gefunden",
-  "4002187b09b9de57": "Weder Claude, Codex, Grok Build, Kiro, Antigravity noch fx nennt einen in seiner Konfiguration.",
+  "4fd199b46df38d5e": "None of the configured agents names one in its config.",
   "3a47c1420ef44a91": "Alle Agenten",
   "e9f4c03a60bb16e0": "Von",
   "1c5d25b5c3efcf91": "SSE-Transport",
@@ -21076,9 +20979,6 @@
   "bba997742bff6876": "Mittel",
   "822b2e379e3b5146": "Hoch",
   "e2e8d16bb34d30c9": "Sehr hoch",
-  "e3b9b812bf577bde": "Geschwindigkeit",
-  "cbe8fe54536d2f1a": "Standard",
-  "b708198b57dd1531": "Schnell",
   "a2095e1dd5ceb0a2": "Max",
   "21c4783f565470ea": "Schnellmodus",
   "6c454ad3dfb0f8f3": "Denkmodus",
@@ -21263,10 +21163,9 @@
   "88a0f175a2ee5030": "beta teilen gast einladen link teammitglied zuschauen t3 connect tunnel",
   "250a9fc4b7e8bbda": "beta workflow dauerhafte läufe automatisierung schritte zeitplan webhook ordner",
   "ad9c3407cab83d7a": "workflow verlauf aufbewahrung löschen alte übersprungene läufe webhook history retention skipped runs",
-  "ab8f35e31aabf233": "beta komprimieren komprimierung kontext kontextfenster zusammenfassen pause compact codex claude pi opencode",
-  "d2f2aa0fd4e21fc9": "tab complete autovervollständigung vervollständigung nächsten prompt nächste nachricht vorhersagen claude codex ghost text",
+  "55ebf2ff4448205f": "beta compact compaction context window summarize pause pi opencode",
+  "bb0371b94acad9be": "beta mcp server gateway sign in oauth token connector proxy",
   "c6fcc247fc1ddb08": "„Nächsten Prompt vorschlagen“ auf Standard zurücksetzen",
-  "68cb5aca87d53d1d": "beta mcp server gateway anmelden oauth token claude codex connector proxy",
   "6c09c8eca7fa5da8": "Simlock-Geräte-Hosts (Alpha)",
   "f64cfb78d6194173": "beta alpha simlock callstack simulator emulator ios android pool lease gateway",
   "53893f6abff70b43": "beta schneller worktree checkout klonen apfs copy-on-write cache macos geschwindigkeit",
@@ -21289,7 +21188,7 @@
   "5d7351a5d05c8872": "Modell testen",
   "4ee4305040332225": "spracheingabe testen sprache modell transkription erkennung",
   "6038bf222888a552": "seitenleiste inaktivität tage keine aktivität automatisch",
-  "94f4f71d712505e4": "claude kontext komprimierung inaktiv cache tokens nutzung zusammenfassung fortsetzen",
+  "f326b73fb9258fae": "context compaction idle cache tokens usage summary resume",
   "3792d438dd71b999": "pull request merge geschlossen automatisch seitenleiste",
   "6481013eafb34fdb": "pull request inaktivität automatisch erledigen merge schließen seitenleiste",
   "f1c5283ef348ebb4": "thread zeitlimit aktivität seitenleiste",
@@ -21306,7 +21205,7 @@
   "6aa85bf2d9d5f5e1": "enter return befehl strg ctrl mehrzeilig prompt neue zeile eingabefeld",
   "f4746c09bca05263": "warteschlange einreihen umlenken laufende runde senden standardverhalten eingabefeld",
   "638e14382e89a758": "subagent nebenchat verknüpfter thread klick rechte leiste seitenleiste hauptansicht befehl strg mittelklick",
-  "dc537c6650e2c7b3": "installierte cli versionen neuer verfügbar codex claude cursor grok fx kiro opencode",
+  "6ef6f6dcc4c8f9fe": "installed cli versions newer available cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "fortsetzen laufende aktive unterbrochene arbeit neustart rechner absturz desktop update automatisch",
   "613eaeb9848690c9": "caffeinate ruhezustand verhindern wach bleiben energie laptop deckel inhibit",
   "97da9f198299a802": "ausgewogen leistung akku sparen erweitert git fetch anbieter zustand aktualisieren host energie überwachen inaktiv richtlinie",
@@ -21323,6 +21222,7 @@
   "897996e9c77ad677": "vorher fragen thread chatverlauf",
   "d5a157cc8a5c372f": "bestätigung desktop app beenden direkt halten doppelklick zweimal drücken",
   "2446344cc0192553": "generierte thread-titel versionskontrolle inhalt standard anbieter",
+  "579be5ee580b051d": "tab complete autocomplete completion predict next prompt message ghost text",
   "d503b7b5c884e329": "generierte thread-titel prompt benutzerdefiniert stil benennung umbenennen neu generieren",
   "4a586e2689f2d497": "info nach updates suchen herunterladen installieren upgrade version",
   "44d8a71d6a8af6ff": "release-kanal stabil latest nightly vorabversion",
@@ -21345,7 +21245,6 @@
   "712489f7d888b1d7": "Aufnahmeton",
   "6cd876a197a18762": "Aufblitzen bei Aufnahme",
   "5984818f07f6decd": "Aufnahmeanimationen",
-  "7d8c4fc69eb08bd8": "agenten cli codex claude cursor grok fx kiro opencode antigravity google anmelden abmelden installieren abonnement instanzen authentifizierung api-schlüssel modelle konfiguration binärdatei pfad konfigurationsverzeichnis codex_home shadow home endpunkt argumente umgebungsvariablen anzeigename akzentfarbe benutzerdefiniert favorit ausgeblendet automatisch komprimieren native sitzungen import fortsetzen",
   "c7d523a8080278d1": "Nutzungsanbieter",
   "5adabd515ad931c3": "nutzungsquellen CLIProxyAPI cli proxy hub kontingent abonnement limits verwaltung schlüssel hinzufügen entfernen",
   "9064800223f7e641": "Textgeneratoren",
@@ -21353,7 +21252,7 @@
   "ba742ef27be1950e": "Intervall der Zustandsprüfung",
   "17705d2a5c2f4986": "aktualisieren verfügbarkeit versionen anmeldestatus modelle hintergrund prüfungen sekunden aus",
   "d0a704131bf21945": "werkzeuge tools mcp server hinzufügen bearbeiten entfernen anmelden abmelden oauth gateway connector token widerrufen",
-  "152ac21fae301582": "importieren übernehmen mcp server claude codex grok cursor kiro antigravity konfiguration",
+  "f651525c91c9bb81": "import mcp servers grok cursor kiro antigravity config",
   "9218dce2812c9f0d": "erlauben deaktivieren aktivieren öffnen steuern vorschau tools sitzungen projekt überschreiben",
   "81aca3de1b2118ca": "gerät hosts ssh remote mac mini identität schlüssel verbindung eas expo cloud simlock pool gateway lokale simulatoren",
   "13af20be1cca2a7e": "Agenten können Geräte nutzen",
@@ -22138,7 +22037,6 @@
   "7722abfa18e471c0": "T3 Code liest das systemweit von jedem Agenten. Wähle, welche Agenten du erlaubst.",
   "d0eb90f0a42166b7": "Nicht erlauben",
   "c23c1f8ee3808edb": "Erlauben",
-  "bdce0ad68690fdc1": "Liest den Sitzungsverlauf und die Anmeldung, um Limits deinem Konto zuzuordnen und bei Anthropic deine Reset-Guthaben abzufragen.",
   "693a46777fff9c2c": "Liest die Nutzungsdatenbank und den Go-Schlüssel, um bei OpenCode deine Go-Limits abzufragen.",
   "642b2fc0473884a4": "Liest den Gesprächsverlauf und die Anmeldung, um bei Google deine Limits abzufragen.",
   "c28218a21b0c1bc4": "Fragt bei Grok Build die Nutzung deines Kontos ab, mit dem API-Schlüssel, den du T3 Code gegeben hast.",
@@ -22212,8 +22110,8 @@
       "v": "v"
     }
   ],
+  "f8b3ac51c6ff2b2b": "T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT.",
   "8bd6f07136317c8f": "Kein Anbieter in den ausgewählten Umgebungen meldet Abo-Limits.",
-  "2bebb2c9c65ced7b": "T3 Code kann für ChatGPT-Verbindungen keine Limits anzeigen. Sieh dir deine Nutzung in ChatGPT an oder verwende ein Codex-CLI-Abo-Login, um die Limits hier zu sehen.",
   "d57eef71f53204b9": "Kosten",
   "794c799ae95f95cd": "Ohne Preis",
   "f22f04439026c7a9": "Tokens",

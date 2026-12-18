@@ -38,7 +38,7 @@ interface ProviderSetupSectionProps {
   readonly enabled: boolean;
   readonly readOnly: boolean;
   readonly onEnable: () => void;
-  // The name the user sees, such as "Antigravity" or "Claude Code".
+  // The name the user sees, such as "Antigravity" or "OpenCode".
   readonly displayName: string;
   // Antigravity can also download a runtime T3 Code manages, next to a CLI on PATH.
   readonly managedRuntime?: boolean;
@@ -296,13 +296,7 @@ function ProviderSetupActions({
                 ) : !installActive &&
                   provider.setup?.canInstall &&
                   !usesCustomBinary &&
-                  (managedRuntime ||
-                    !installed ||
-                    // The vendor scripts (Claude Code, and Codex outside ChatGPT account mode)
-                    // stop at an installed CLI, so they cannot reinstall it.
-                    (installation?.installedVersion &&
-                      provider.driver !== "claudeAgent" &&
-                      provider.driver !== "codex")) ? (
+                  (managedRuntime || !installed || installation?.installedVersion) ? (
                   <Button
                     size="sm"
                     variant="outline"

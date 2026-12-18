@@ -218,15 +218,13 @@ describe("instance-scoped model selection", () => {
     expect(dispatch.modelOptionsForDispatch).toBeUndefined();
   });
 
-  it("keeps a Codex thread's stored model when a catalog refresh omits it", () => {
-    const instanceId = ProviderInstanceId.make("codex");
-    const driver = ProviderDriverKind.make("codex");
-    const stored = createModelSelection(instanceId, "gpt-6.2-sol", [
-      { id: "effort", value: "high" },
-    ]);
-    const codex = provider({ provider: driver, instanceId, models: ["gpt-6-astra"] });
+  it("keeps a Pi thread's stored model when a catalog refresh omits it", () => {
+    const instanceId = ProviderInstanceId.make("pi");
+    const driver = ProviderDriverKind.make("pi");
+    const stored = createModelSelection(instanceId, "pi-pro", [{ id: "effort", value: "high" }]);
+    const pi = provider({ provider: driver, instanceId, models: ["pi-lite"] });
     const providers = [
-      { ...codex, models: codex.models.map((model) => ({ ...model, isDefault: true })) },
+      { ...pi, models: pi.models.map((model) => ({ ...model, isDefault: true })) },
     ];
     const state = deriveEffectiveComposerModelState({
       threadStarted: true,
@@ -239,7 +237,7 @@ describe("instance-scoped model selection", () => {
       settings: settingsWithProviderInstances(),
     });
 
-    expect(state.selectedModel).toBe("gpt-6.2-sol");
+    expect(state.selectedModel).toBe("pi-pro");
   });
 
   it("keeps a started thread's saved model after the user hides it", () => {

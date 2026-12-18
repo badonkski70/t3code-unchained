@@ -326,8 +326,8 @@ export function useWelcomeSetup({
       if (step === "turnOn") {
         if (!(await turnOn(provider))) return;
       } else if (step === "install") {
-        // The server picks an install stream when it is subscribed, and Set up can have moved
-        // Codex from its ChatGPT account installer to the CLI's since then.
+        // The server picks an install stream when it is subscribed, and Set up can have moved an
+        // agent to the CLI's installer since then.
         appAtomRegistry.refresh(installAtom(instanceId));
         if (!(await install(provider, signal))) return;
         void refreshProviders({ environmentId, input: { instanceId } });
@@ -1201,12 +1201,6 @@ function StepBody({
               ? gt`Finish at ${{ host }}. This page updates when you are done.`
               : gt`This opens ${{ host }} in a new tab. Paste your code there.`}
           </StepText>
-          {/* The one place the Welcome page names ChatGPT: Codex's device code needs this setting. */}
-          {provider.driver === "codex" ? (
-            <p className="mt-1 text-xs text-muted-foreground">
-              <T>First time? Turn on device code sign-in in ChatGPT security settings.</T>
-            </p>
-          ) : null}
           <StepActions>
             {marks.opened ? (
               <InlineButton tone="muted" onClick={() => openPage(step.url)}>

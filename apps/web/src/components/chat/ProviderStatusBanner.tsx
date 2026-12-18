@@ -65,7 +65,7 @@ export function shouldShowProviderStatusBanner(
   return getProviderStatusBannerKey(status) !== null && !isDismissed;
 }
 
-// Built-in instance ids such as `codex` repeat across environments.
+// Built-in instance ids such as `pi` repeat across environments.
 export function getProviderStatusDismissalKey(
   environmentId: string | undefined,
   status: ServerProvider | null,

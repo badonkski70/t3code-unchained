@@ -43,7 +43,7 @@ export function ChatGptWelcomeCoordinator() {
               provider.auth.profileId ?? provider.auth.email ?? "default",
             ]),
             environmentLabel: presentation.entry.target.label,
-            providerName: provider.displayName ?? "Codex",
+            providerName: provider.displayName ?? "ChatGPT",
           })),
   );
   const next = profiles.find((profile) => !acknowledged.includes(profile.key));

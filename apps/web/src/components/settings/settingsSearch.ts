@@ -657,16 +657,14 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Background compaction"),
     to: "/settings/labs",
     scope: "environment-defaults",
-    searchTerms: [
-      msg("beta compact compaction context window summarize pause codex claude pi opencode"),
-    ],
+    searchTerms: [msg("beta compact compaction context window summarize pause pi opencode")],
   },
   {
     id: "mcp-gateway-beta",
     title: msg("MCP gateway"),
     to: "/settings/labs",
     scope: "environment-defaults",
-    searchTerms: [msg("beta mcp server gateway sign in oauth token claude codex connector proxy")],
+    searchTerms: [msg("beta mcp server gateway sign in oauth token connector proxy")],
   },
   {
     id: "simlock-hosts",
@@ -831,7 +829,7 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Compact idle threads"),
     to: "/settings/providers",
     scope: "environment-defaults",
-    searchTerms: [msg("claude context compaction idle cache tokens usage summary resume")],
+    searchTerms: [msg("context compaction idle cache tokens usage summary resume")],
   },
   {
     id: "auto-settle-merged-threads",
@@ -977,9 +975,7 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "provider-update-checks",
     title: msg("Provider update checks"),
     to: "/settings/maintenance",
-    searchTerms: [
-      msg("installed cli versions newer available codex claude cursor grok fx kiro opencode"),
-    ],
+    searchTerms: [msg("installed cli versions newer available cursor grok fx kiro opencode")],
     scope: "environment-defaults",
   },
   {
@@ -1102,9 +1098,7 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/threads",
     scope: "environment-defaults",
     searchTerms: [
-      msg(
-        "tab complete autocomplete completion predict next prompt message claude codex ghost text",
-      ),
+      msg("tab complete autocomplete completion predict next prompt message ghost text"),
     ],
   },
   {
@@ -1248,7 +1242,7 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [
       msg("ChatGPT account"),
       msg(
-        "agents cli codex claude cursor grok fx kiro opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
+        "agents cli cursor grok fx kiro opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
       ),
     ],
   },
@@ -1304,7 +1298,7 @@ const SETTINGS_SEARCH_ITEMS = [
     // One entry: Found in your agents is hidden from connections that can't add servers.
     searchTerms: [
       msg("tools mcp server add edit remove sign in sign out oauth gateway connector token revoke"),
-      msg("import mcp servers claude codex grok cursor kiro antigravity config"),
+      msg("import mcp servers grok cursor kiro antigravity config"),
     ],
   },
   {
