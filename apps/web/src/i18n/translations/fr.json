@@ -6162,9 +6162,6 @@
   "55f0ea2207e185b2": "Pieuvre",
   "cef63eba7dc7839b": "Pousse",
   "cac09e9841b2fb51": "Aperçu du plan indisponible.",
-  "16a8f79402aa42c5": "La connexion à ChatGPT n’a pas pu aboutir",
-  "c1301f048c3acc87": "L’environnement auquel elle était destinée n’est pas disponible sur cet appareil.",
-  "6e4e458bf87aab2f": "Revenez chez le fournisseur et réessayez.",
   "6201064c845571c1": "Reconnectez-vous à l’environnement et réessayez.",
   "973ddef4f49f2163": "Appareil",
   "8d7d4c2cb1e435e6": ["Nouvelle tentative auprès du fournisseur (", ["progress"], ")"],
@@ -8447,7 +8444,11 @@
           [
             "term",
             "select",
-            { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "demande de modification",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8456,7 +8457,11 @@
           [
             "term",
             "select",
-            { "cr": "demandes de modification", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -13077,9 +13082,6 @@
   "bf753d700be48474": "Le code a expiré.",
   "1b5edbe56e62bc2c": "Ouvrez poke.com/integrations/new.",
   "e9c8f29623ca868e": "Collez l’URL et ajoutez l’intégration.",
-  "bf3820a32b27b806": "Dans Claude, ouvrez Customize, puis Connectors.",
-  "1c4f80ecded69e28": "Choisissez Add custom connector et collez l’URL.",
-  "da6544f1b2a5ff37": "L’offre gratuite permet un seul connecteur personnalisé.",
   "3e471b43f85cfdd0": "Ouvrez chatgpt.com/plugins sur le web, puis + et Add custom MCP server.",
   "70ede01e8b33908a": "Collez l’URL. Choisissez OAuth.",
   "1584ac6104a32261": "Créez-le en tant que plugin, puis installez-le.",
@@ -13690,7 +13692,17 @@
   "ec4bf0bce12d6b9c": "Association...",
   "3e42814d5a07cf27": "Associer",
   "2fa87a620c5db1e0": "Associer une pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " veut fusionner dans ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " veut fusionner dans ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Impossible d’enregistrer l’accès des mainteneurs",
   "0132728080519974": [
     "Impossible de copier le lien de la ",
@@ -15342,7 +15354,14 @@
   "90084d8fffa782d8": "Associée par vous",
   "d7ed527e069220cf": "Créée depuis ce fil",
   "8f6d43742110dd63": "Associée par l’agent",
-  "a3d03da7c8b9912e": ["associée", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "associée",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Trouvée dans la pile",
   "edd5611a96a67013": "Écartée",
   "3d6039f3e56f6448": "En attente de l’état de l’hôte",
@@ -15375,10 +15394,24 @@
   "5f029a6440de2840": "Éléments associés indisponibles",
   "f4c3f09d10b451b3": "L’environnement du fil n’est pas disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " associée"], "other": [["count"], " associées"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " associée"],
+        "other": [["count"], " associées"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " ouverte"], "other": [["count"], " ouvertes"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ouverte"],
+        "other": [["count"], " ouvertes"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Surveillance : l’agent se réveille quand les checks se terminent, que quelqu’un commente ou que la branche entre en conflit",
   "15a560968264b0ed": "Ouvrir",
@@ -15761,16 +15794,6 @@
   "357990deea2bcf58": "Fournisseurs d’agents",
   "615119bd425385a3": "Configurez le routage non secret. Les en-têtes sont en écriture seule.",
   "ab5a2a5731282a75": "Désactiver",
-  "6a2ffa44596f88ca": "Personnel",
-  "ec1861cb511607a6": "Ajouter un compte ChatGPT",
-  "2586a4f199e1b2ab": "Chaque compte a sa propre instance Codex et sa propre connexion. Choisissez l’autre compte sur la page de connexion.",
-  "0708395b968a9c69": "Runtime Codex",
-  "67aa733858141cde": "Préparation de la configuration gérée.",
-  "9c239cd8bbce4799": "Nom du compte",
-  "e15b371d6fbeeadd": "Affiché dans la liste des fournisseurs et dans le sélecteur de modèle.",
-  "47ccc853f0820a36": "ex. Personnel ou Travail",
-  "512373bedfc9726f": "Ajout du compte…",
-  "dcd0fc3afe1b15d5": "Terminer plus tard",
   "05c20e07375e8110": "Route ajoutée",
   "ecf6d25bd856417f": "Environnement connecté",
   "3b10ff2dab001152": [["environment"], " est maintenant joignable via SSH ", ["host"], "."],
@@ -15840,7 +15863,6 @@
   "92dc35c84197a455": "Couleur d’accent",
   "a32bedfa7112003e": "Repère facultatif affiché dans le sélecteur.",
   "a48b34d1adb829b6": "Ajout...",
-  "2d83ef9a9653d5cc": "Se connecter à Codex",
   "90678cefd1e1704a": "Continuer vers la connexion",
   "8e7ed4a9fd24edb6": "Ajouter une instance",
   "7d7b55d8d56519b0": [
@@ -15851,7 +15873,6 @@
     },
     "."
   ],
-  "ad7e13b5449c0e58": "Connecter plutôt un compte ChatGPT",
   "87885e38700e366f": "Ou choisissez dans l’ACP Registry",
   "2b69552f9e747c4e": "Rechercher dans le registre",
   "9588289bb956e0d6": "Documentation",
@@ -15859,7 +15880,6 @@
   "e628a0c1626b11b1": "ID d’instance",
   "dc87902396b8ade4": "Lettres, chiffres, '-' ou '_'.",
   "251dfec07b7c3612": "Ce driver n’a aucune configuration requise. Vous pouvez ajouter l’instance maintenant.",
-  "08fe32f007e788f1": "Configurer manuellement",
   "bc6f486ec0d07be1": "Jeton Bearer (facultatif)",
   "31effb8eda96d61c": "Clé de gestion",
   "3c5d56cf95f2d856": "Par défaut, le nom d’hôte du hub",
@@ -16071,7 +16091,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -16423,71 +16452,16 @@
     }
   ],
   "a875ca0320fde4a2": "Compte ChatGPT",
-  "96e0b0d8c9ffbc58": "Préparation de la connexion.",
-  "94906bc2c1703d86": "Échec de la configuration de Codex. Réessayez.",
-  "e063e74c0a8849b2": "La connexion à ChatGPT n’a pas pu aboutir. Réessayez.",
-  "8c93ad0dee246874": "La connexion à ChatGPT sur l’environnement principal a été interrompue. Réessayez.",
-  "b249c84b9e937927": "Impossible de terminer la connexion sur cet ordinateur. Réessayez.",
   "f2acf239c3e064d4": ["Téléchargement : ", ["downloaded"], " Mo."],
-  "370ab0d10ab2b0a8": ["Téléchargement : ", ["downloaded"], " Mo sur ", ["total"], "."],
-  "73e395d4cb08ad28": "Installation de Codex.",
-  "2d911c334e9f2a0d": "Vérification de Codex.",
-  "cbbe7293960a5d6f": ["Utilise votre Codex installé · v", ["version"], "."],
-  "8ab39dcbb580141d": ["Géré par T3 Code · v", ["version"], "."],
-  "ce84e0c74d921247": "Utilise votre Codex installé.",
-  "971ac9e4c3a1fbad": "Géré par T3 Code.",
-  "76b43259ce12e1d7": "T3 Code télécharge et gère Codex pour vous.",
-  "66f98835467ce801": "Finalisation de la connexion...",
-  "222f13f4adfb81ed": ["Continuez en tant que ", ["email"], " sur OpenAI."],
   "ba40572040ee5f0f": "Terminez la connexion dans votre navigateur.",
   "ed66a38561f3551f": "Afficher/masquer l’adresse e-mail du compte",
   "b7dfcbdfda54b4e4": "Cliquez pour afficher l’adresse e-mail",
   "7d0ec1fcdf687fe3": "Cliquez pour masquer l’adresse e-mail",
-  "41fced39ff944767": "Connecté avec ChatGPT.",
-  "fad27a16da82f2b0": "Utilisez votre abonnement ChatGPT.",
   "d5f214a66343da58": "Réessayer la connexion",
-  "26aca7d6598f91f2": "Ouvrir la connexion ChatGPT",
-  "667cfc8bcb7590ba": "Ouvrir la page de connexion",
-  "1fc22d9ddebdebbc": "Connexion...",
-  "4013359d1e4b68ef": "URL de redirection de la connexion ChatGPT",
-  "7199856a5d1f82f9": "Collez l’URL de l’onglet de connexion",
-  "28b88ea0d7fa181a": "Un problème pour vous connecter ?",
-  "9556324c52e143d4": "Configuration de Codex",
-  "e9f0097131f9f67a": "Configuration...",
-  "06356117a40f80ea": "Reconnecter le compte",
-  "564d9e9e3de4ea8d": "Impossible de lire l’état de la configuration de Codex. Reconnectez-vous et réessayez.",
   "9a12ec418f919ea5": "Chemin du binaire",
-  "1e1898a41b16669f": "Sélectionné par T3 Code.",
-  "5154ad8f04662671": "Chemin du binaire Codex",
-  "3dade534f028d632": "Impossible de lire le chemin du runtime",
   "9fe8ab688d5a67b8": "Chemin CODEX_HOME",
-  "4992466c2c61f2c6": "Configuration, sessions et état Codex partagés.",
-  "cf362bc1264f9954": "Chemin du dossier Codex home",
-  "8ab5d91052fe32ad": "Indisponible",
   "1f4893a50a931882": "Chemin du dossier home fantôme",
-  "2974e73ecd67808c": "Dossier home propre au compte, partageant l’état Codex ci-dessus.",
-  "35bde43752e9bb65": "Cette instance utilise directement le dossier Codex home partagé.",
-  "d384ffb94a5cd878": "Chemin du dossier home fantôme de Codex",
-  "9f8126f4ba0d14c7": "Non utilisé",
-  "cf752b8679a723c4": "Terminez la connexion dans votre navigateur.",
-  "2c2643bd8741ad26": [
-    "Connecté en tant que",
-    " ",
-    {
-      "t": "RedactedSensitiveText",
-      "i": 1
-    },
-    "."
-  ],
-  "631ca7968ee42f73": "Si la connexion ne revient pas à T3 Code, collez l’URL de la dernière page localhost.",
   "90f46dbf8782cfde": "Se connecter",
-  "2c2103f711ffceb5": "Essayer la connexion dans votre navigateur",
-  "f2400365e53495c3": "Autres moyens de connexion",
-  "90ad13e5c4703e22": "Utilisez T3 desktop pour un retour automatique",
-  "ee07cdc25d1562d0": "Mettre à jour Codex",
-  "c4e68ca143d1cb28": "Changer de compte",
-  "d356add77d113720": "Déconnecter",
-  "ad6392ce4488c5dc": "Utiliser la CLI existante",
   "a7c971fa72a5be93": "Appareils T3 Connect",
   "9cadf972da80c2d7": ["Révoquer ", ["name"], " ?"],
   "495adccdce09ec07": "Impossible de révoquer l’appareil",
@@ -23784,8 +23758,21 @@
   "a0a40e4f3b7652dd": ["Entrées du ", ["label"]],
   "6bfbb7478e35f0f6": "dictionnaire",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "215ec8bfe5df602c": "Insertion des instructions de la compétence dans ce message en cours.",

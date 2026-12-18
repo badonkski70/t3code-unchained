@@ -47,7 +47,7 @@ body:
     attributes:
       label: Environment
       description: OS, Node version, agent CLI versions if relevant.
-      placeholder: macOS 15.3, Node 22.6, claude 2.1.0
+      placeholder: macOS 15.3, Node 22.6, opencode 1.4.0
     validations:
       required: true
 
@@ -75,4 +75,4 @@ body:
     attributes:
       label: Filed by
       description: Which agent and model produced this report.
-      placeholder: claude (opus-5) via t3 triage
+      placeholder: opencode (grok-4) via t3 triage

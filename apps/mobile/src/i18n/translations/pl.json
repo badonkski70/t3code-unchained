@@ -2408,41 +2408,12 @@
   "e15dec65e9af7991": "Brak zarchiwizowanych wątków",
   "51be347f869ce7c8": "Spróbuj innego wyszukiwania albo środowiska.",
   "4763a31cc2958f08": "Wątki, które zarchiwizujesz, pojawią się tutaj.",
-  "14e2cedff2cdec36": ["Nie udało się zapisać konta ", ["provider"], "."],
   "2b2a670d42a82cb0": "Wyłączone",
   "2c5ad3233c3687d6": "Zalogowano",
   "2da10feda785e931": "Nie zalogowano",
   "0ff2465b58b32b0c": "Niezainstalowane",
-  "9b8cb359d2026cd5": ["Usunąć ", ["account"], "?"],
-  "bf97ec2bcc7c633a": [
-    "Pozostawia to selektor modeli na ",
-    ["environment"],
-    ". Folder konfiguracji i jego logowanie pozostają na serwerze."
-  ],
   "795f6b613f378165": "Usuń",
-  "9b65a664cac0ff3b": "Domyślny folder konfiguracji",
-  "01b8416f538d6481": ["Opcje ", ["account"]],
   "be53fcb88a74fd09": "Edytuj",
-  "0ed4879986a0ea7c": ["Dodaj konto ", ["provider"]],
-  "b44ae3182f1aa316": [
-    "Użyj folderu konfiguracji ",
-    ["provider"],
-    ", który jest już zalogowany na tym serwerze."
-  ],
-  "f86c9de8d9bae612": [
-    "Wskaż folder ",
-    ["variable"],
-    " na ",
-    ["environment"],
-    ", w którym ",
-    ["product"],
-    " jest już zalogowany. Najpierw zaloguj się tam za pomocą ",
-    ["cli"],
-    "."
-  ],
-  "a68b246164e32833": "Nazwa, np. Praca",
-  "4453bd64f3953ed4": ["Folder konfiguracji, np. ", ["path"]],
-  "200b118f02777c45": "Dodaj",
   "a7ddc2e3231f2462": "Odśwież środowiska",
   "b7a9f45c51f95881": ["Zaloguj się do swojego konta T3, aby skonfigurować ", ["product"], "."],
   "ec88a8212d95fe67": "Nie pokazuj tego ponownie",
@@ -3440,12 +3411,6 @@
     " miejsca. Ponowne użycie modelu będzie wymagało ponownego pobrania."
   ],
   "3a77f85dc1edd82f": ["Usuń ", ["model"]],
-  "1fb72ef67210fc7b": "Wprowadź nazwę dla tego konta.",
-  "a51bc05af73b61af": [
-    "Wprowadź folder konfiguracji ",
-    ["provider"],
-    ", z którym to konto jest zalogowane."
-  ],
   "5b811fe10c8da6b8": "Not available yet",
   "fc230b458d2e6847": ["Nie znaleziono wydania ", ["channel"], "."],
   "eef2e73fa6620cea": "pinned by the markdown fork",
@@ -8828,7 +8793,13 @@
   "82aeb2358dc16045": ["Oczekiwanie na ", ["groups"]],
   "1bd9dfcadea4c554": ["Uruchomiono ", ["groups"]],
   "5caab9cd43475707": ["Czeka na ciebie · ", ["kind"]],
-  "ece450a743ee54dc": ["Czeka na ciebie · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Czeka na ciebie · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Czeka na ciebie",
   "94d9357656f20c22": ["Czeka na ciebie · ", ["tasks"]],
   "d0a56145cb89b208": "Oczekiwanie na subagenta",
@@ -13000,8 +12971,6 @@
   "2c5bf0d0534bc852": "Nie udało się wczytać diffu. Zaznacz plik, aby spróbować ponownie.",
   "8787cd7cbc42d9c9": "Wybierz diff",
   "96e7eff0afd7ffac": "Odśwież bieżący diff",
-  "9c239cd8bbce4799": "Nazwa konta",
-  "58e26374ba52ebca": ["Folder konfiguracji ", ["provider"]],
   "2ba0f280f63fb82d": ["Szukaj modeli ", ["provider"]],
   "37f9b68c26ad0411": ["Nazwa klucza API ", ["provider"]],
   "3f8f50ccfe32de0f": "Zapisany klucz · wprowadź nowy, aby zastąpić",

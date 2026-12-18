@@ -2283,41 +2283,12 @@
   "e15dec65e9af7991": "Inga arkiverade trådar",
   "51be347f869ce7c8": "Prova en annan sökning eller miljö.",
   "4763a31cc2958f08": "Trådar du arkiverar visas här.",
-  "14e2cedff2cdec36": ["Kunde inte spara ", ["provider"], "-kontot."],
   "2b2a670d42a82cb0": "Avstängd",
   "2c5ad3233c3687d6": "Inloggad",
   "2da10feda785e931": "Inte inloggad",
   "0ff2465b58b32b0c": "Inte installerad",
-  "9b8cb359d2026cd5": ["Ta bort ", ["account"], "?"],
-  "bf97ec2bcc7c633a": [
-    "Det försvinner från modellväljaren på ",
-    ["environment"],
-    ". Konfigurationsmappen och dess inloggning finns kvar på servern."
-  ],
   "795f6b613f378165": "Ta bort",
-  "9b65a664cac0ff3b": "Standardmapp för konfiguration",
-  "01b8416f538d6481": ["Alternativ för ", ["account"]],
   "be53fcb88a74fd09": "Redigera",
-  "0ed4879986a0ea7c": ["Lägg till ", ["provider"], "-konto"],
-  "b44ae3182f1aa316": [
-    "Använd en ",
-    ["provider"],
-    "-konfigurationsmapp som redan är inloggad på den här servern."
-  ],
-  "f86c9de8d9bae612": [
-    "Peka på en ",
-    ["variable"],
-    "-mapp på ",
-    ["environment"],
-    " där ",
-    ["product"],
-    " redan är inloggad. Logga in där med ",
-    ["cli"],
-    " först."
-  ],
-  "a68b246164e32833": "Namn, t.ex. Jobb",
-  "4453bd64f3953ed4": ["Konfigurationsmapp, t.ex. ", ["path"]],
-  "200b118f02777c45": "Lägg till",
   "a7ddc2e3231f2462": "Uppdatera miljöer",
   "b7a9f45c51f95881": ["Logga in på ditt T3-konto för att konfigurera ", ["product"], "."],
   "ec88a8212d95fe67": "Visa inte det här igen",
@@ -3306,8 +3277,6 @@
     ". Modellen måste hämtas igen för att kunna användas."
   ],
   "3a77f85dc1edd82f": ["Ta bort ", ["model"]],
-  "1fb72ef67210fc7b": "Ange ett namn för kontot.",
-  "a51bc05af73b61af": ["Ange ", ["provider"], "-konfigurationsmappen som kontot är inloggat med."],
   "5b811fe10c8da6b8": "Inte tillgängligt än",
   "fc230b458d2e6847": ["Ingen ", ["channel"], "-version hittades."],
   "eef2e73fa6620cea": "fäst av markdown-forken",
@@ -8011,7 +7980,13 @@
   "82aeb2358dc16045": ["Väntar på ", ["groups"]],
   "1bd9dfcadea4c554": ["Kör ", ["groups"]],
   "5caab9cd43475707": ["Väntar på dig · ", ["kind"]],
-  "ece450a743ee54dc": ["Väntar på dig · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Väntar på dig · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Behöver dig",
   "94d9357656f20c22": ["Väntar på dig · ", ["tasks"]],
   "d0a56145cb89b208": "Väntar på en subagent",
@@ -11882,8 +11857,6 @@
   "2c5bf0d0534bc852": "Kunde inte läsa in diffen. Välj filen för att försöka igen.",
   "8787cd7cbc42d9c9": "Välj en diff",
   "96e7eff0afd7ffac": "Uppdatera aktuell diff",
-  "9c239cd8bbce4799": "Kontonamn",
-  "58e26374ba52ebca": [["provider"], "-konfigurationsmapp"],
   "2ba0f280f63fb82d": ["Sök ", ["provider"], "-modeller"],
   "37f9b68c26ad0411": ["Referens till ", ["provider"], "-API-nyckel"],
   "3f8f50ccfe32de0f": "Sparad nyckel · ange en ny för att ersätta den",
@@ -13520,7 +13493,14 @@
   "9f93cd2411723c4a": "Tryck länge på en tråd. Välj ”Mer” → ”Lägg till i grupp” eller ”Mer” → ”Grupp” om tråden redan ingår i en grupp. Förgreningar och trådar som agenten startar läggs till automatiskt. Subagenter hålls åtskilda.",
   "3842b7c563d94e76": "Tryck länge på en tråd. Öppna ”Mer” och sedan ”Organisera” om det visas. Välj ”Lägg till i grupp” eller ”Flytta till grupp”. Förgreningar och trådar som agenten startar läggs till automatiskt. Subagenter hålls åtskilda.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " tråd"], "other": [["shown"], " trådar"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " tråd"],
+        "other": [["shown"], " trådar"]
+      }
+    ]
   ],
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Visar gruppens trådar.",
