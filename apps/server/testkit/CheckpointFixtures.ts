@@ -22,7 +22,7 @@ import * as Stream from "effect/Stream";
 
 import * as CheckpointStore from "../src/checkpointing/CheckpointStore.ts";
 import * as WorkspaceFolders from "../src/workspace/WorkspaceFolders.ts";
-import { CodexProviderCapabilities } from "../src/orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "./providerCapabilities.ts";
 import { TEST_PROVIDER_DRIVER, TEST_PROVIDER_INSTANCE_ID } from "./PersistenceFixtures.ts";
 
 export function makeCheckpointScope(
@@ -187,7 +187,7 @@ export function makeRollbackAdapter(options: {
   ) => Effect.Effect<void>;
 }): ProviderAdapter.ProviderAdapter["Service"] {
   const driver = options.driver ?? ProviderDriverKind.make("codex");
-  const capabilities = options.capabilities ?? CodexProviderCapabilities;
+  const capabilities = options.capabilities ?? TestProviderCapabilities;
   return {
     instanceId: options.instanceId,
     driver,

@@ -33,7 +33,7 @@ import * as AssetSigner from "./AssetSigner.ts";
 import * as WorkspacePreviewRevisions from "./WorkspacePreviewRevisions.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";
-import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
@@ -140,7 +140,7 @@ const codexInstanceId = ProviderInstanceId.make("codex");
 const stubCodexAdapter = {
   instanceId: codexInstanceId,
   driver: ProviderDriverKind.make("codex"),
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
   openSession: () => Effect.die("No provider process needed for asset access tests"),
 } satisfies ProviderAdapter.ProviderAdapter["Service"];

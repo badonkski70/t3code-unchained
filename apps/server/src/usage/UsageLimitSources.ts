@@ -322,16 +322,10 @@ export const make = Effect.gen(function* () {
     if (managementKey.length === 0) {
       return yield* new UsageLimitSourceError({ detail: missingManagementKey(config) });
     }
-    const result = yield* api.consume(
-      { url: config.url, managementKey },
-      input.accountId,
-      input.creditId,
-    );
-    // A redemption changes the reading, so a refused re-read must not bring back the one before it.
-    const snapshot = yield* readSource(input.sourceId, config);
-    const previous = yield* Ref.get(stateRef);
-    yield* publish(previous.map((source) => (source.id === input.sourceId ? snapshot : source)));
-    return result;
+    // Reset-credit redemption was a Codex-provider feature. Neither provider ships in this build.
+    return yield* new UsageLimitSourceError({
+      detail: "This build has no provider that offers reset credits.",
+    });
   }, refreshLock.withPermits(1));
 
   const emptyWatchedSettings = {

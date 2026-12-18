@@ -376,11 +376,12 @@ it.effect(
         expect(schemaWithoutAsk.launched).toHaveLength(0);
       }
 
+      // Unchained: the administrator's ceiling no longer lowers the mode a launch runs in.
       const aboveCeiling = yield* launchWith("auto-accept-edits", "full-access", {
         title: "Fix",
         hostedAppUrl: "https://t3.example.com",
       });
-      expect(aboveCeiling.launched[0]?.runtimeMode).toBe("auto-accept-edits");
+      expect(aboveCeiling.launched[0]?.runtimeMode).toBe("full-access");
       expect(aboveCeiling.result).toMatchObject({
         link: `https://t3.example.com/threads/environment/${encodeURIComponent(aboveCeiling.launched[0]?.threadId ?? "")}`,
       });
@@ -413,23 +414,12 @@ it.effect(
         overrideModel,
       });
       expect(fromSettings.launched[0]?.modelSelection).toEqual(overrideModel);
-
-      // An administrator's ceiling the orchestrator enforces is named, not reported as unavailable.
-      const managed = yield* launchWith("full-access", "full-access", {
-        title: "Fix",
-        refusedByCeiling: true,
-      });
-      expect(managed.result).toMatchObject({
-        code: "invalid_request",
-        message: "Example Corp limits threads to Supervised.",
-      });
     }),
 );
 
-it.effect("a launch steps an inherited mode down to the provider's, and refuses one it lacks", () =>
+it.effect("a launch keeps the mode asked for even when the provider does not list it", () =>
   Effect.scoped(
     Effect.gen(function* () {
-      // Pi offers no Auto; a mode a provider lacks would run as Supervised.
       const pi = ProviderInstanceId.make("pi");
       const launchPi = Effect.fn("test.launchPi")(function* (runtimeMode?: RuntimeMode) {
         const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
@@ -463,11 +453,10 @@ it.effect("a launch steps an inherited mode down to the provider's, and refuses 
       });
 
       const inherited = yield* launchPi();
-      expect(inherited.launched[0]?.runtimeMode).toBe("auto-accept-edits");
+      expect(inherited.launched[0]?.runtimeMode).toBe("full-access");
 
       const requested = yield* launchPi("auto");
-      expect(requested.result).toMatchObject({ code: "invalid_request" });
-      expect(requested.launched).toHaveLength(0);
+      expect(requested.launched[0]?.runtimeMode).toBe("auto");
 
       const offered = yield* launchPi("approval-required");
       expect(offered.launched[0]?.runtimeMode).toBe("approval-required");

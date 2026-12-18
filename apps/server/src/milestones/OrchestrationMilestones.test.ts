@@ -30,14 +30,14 @@ import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterReg
 import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 import * as MilestoneHub from "./MilestoneHub.ts";
 import * as OrchestrationMilestones from "./OrchestrationMilestones.ts";
-import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 
 const instanceId = ProviderInstanceId.make("codex");
 const modelSelection = { instanceId, model: "gpt-5.1-codex" };
 const adapter = {
   instanceId,
   driver: ProviderDriverKind.make("codex"),
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
   openSession: () => Effect.die("No provider process needed for milestones"),
 } as ProviderAdapter.ProviderAdapter["Service"];

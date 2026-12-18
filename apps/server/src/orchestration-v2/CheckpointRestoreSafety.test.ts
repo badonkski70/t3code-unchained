@@ -33,7 +33,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
-import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 import { isCheckpointRestoreIsolated } from "./CheckpointRestoreSafety.ts";
 import * as CheckpointRollbackService from "./CheckpointRollbackService.ts";
 import * as CheckpointService from "./CheckpointService.ts";
@@ -464,9 +464,9 @@ it.effect.each([
                     cwd: owner === "shared-provider" ? cwd : nested,
                     model: "test",
                     capabilities: {
-                      ...CodexProviderCapabilities,
+                      ...TestProviderCapabilities,
                       sessions: {
-                        ...CodexProviderCapabilities.sessions,
+                        ...TestProviderCapabilities.sessions,
                         supportsMultipleProviderThreadsPerSession: owner === "shared-provider",
                       },
                     },

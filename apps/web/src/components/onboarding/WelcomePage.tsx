@@ -896,10 +896,9 @@ function AgentsSection({
               environmentLabel={label}
               showMoreProviders
               onOpenChange={setAddingProvider}
-              offerChatGptAccount={false}
               onCreated={(_instanceId, driver) => {
                 void refreshProviders({ environmentId, input: {} });
-                // A new Claude Code, Codex, or Pi instance can bring more history to import.
+                // A new Pi or OpenCode instance can bring more history to import.
                 if (isImportSource(driver)) onImportSourceEnabled();
               }}
             />

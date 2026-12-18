@@ -52,7 +52,7 @@ import { projectThreadAwarenessV2 } from "@t3tools/shared/agentAwareness";
 import { MCP_APP_OUTPUT_KEY } from "@t3tools/shared/mcpApp";
 
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
-import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ContextHandoffService from "./ContextHandoffService.ts";
 import {
@@ -3056,7 +3056,7 @@ it.effect("stopping a settled thread's idle provider session keeps its updatedAt
       status: "ready" as const,
       cwd: "/workspace",
       model: modelSelection.model,
-      capabilities: CodexProviderCapabilities,
+      capabilities: TestProviderCapabilities,
       createdAt,
       updatedAt: createdAt,
       lastError: null,
@@ -8391,7 +8391,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
             status: "running",
             cwd: "/workspace",
             model: modelSelection.model,
-            capabilities: CodexProviderCapabilities,
+            capabilities: TestProviderCapabilities,
             createdAt: now,
             updatedAt: now,
             lastError: null,
@@ -10507,7 +10507,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
         status: "ready" as const,
         cwd: "/workspace",
         model: modelSelection.model,
-        capabilities: CodexProviderCapabilities,
+        capabilities: TestProviderCapabilities,
         createdAt: now,
         updatedAt: now,
         lastError: null,
@@ -10626,7 +10626,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
         status: "error" as const,
         cwd: "/workspace",
         model: modelSelection.model,
-        capabilities: CodexProviderCapabilities,
+        capabilities: TestProviderCapabilities,
         createdAt: now,
         updatedAt: now,
         lastError: "provider process exited",

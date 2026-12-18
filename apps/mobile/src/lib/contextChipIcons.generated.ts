@@ -27,15 +27,6 @@ export const PROVIDER_CHIP_ICONS: Readonly<
     }
   >
 > = {
-  claudeAgent: {
-    source: require("../../assets/context-chip-icons/provider-claudeAgent.png"),
-    tintsIcon: false,
-    accent: "#D97757",
-  },
-  codex: {
-    source: require("../../assets/context-chip-icons/provider-codex.png"),
-    tintsIcon: true,
-  },
   cursor: {
     source: require("../../assets/context-chip-icons/provider-cursor.png"),
     tintsIcon: true,

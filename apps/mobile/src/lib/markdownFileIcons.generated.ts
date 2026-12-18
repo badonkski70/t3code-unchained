@@ -10,7 +10,6 @@ export const MARKDOWN_FILE_ICON_SOURCES = {
   browserslist: require("../../assets/file-icons/pierre_browserslist.png"),
   bun: require("../../assets/file-icons/pierre_bun.png"),
   c: require("../../assets/file-icons/pierre_c.png"),
-  claude: require("../../assets/file-icons/pierre_claude.png"),
   cpp: require("../../assets/file-icons/pierre_cpp.png"),
   csharp: require("../../assets/file-icons/pierre_csharp.png"),
   css: require("../../assets/file-icons/pierre_css.png"),

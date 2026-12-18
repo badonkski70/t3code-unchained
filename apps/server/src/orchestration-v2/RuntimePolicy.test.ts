@@ -218,7 +218,7 @@ it.effect("resolves the checkpoint root without walking the workspace until turn
 });
 
 it.layer(layerTest)("RuntimePolicyV2", (it) => {
-  it.effect("runs a mode the provider does not offer in Supervised", () =>
+  it.effect("runs the mode the user chose, even one the provider does not list", () =>
     Effect.gen(function* () {
       const policy = yield* RuntimePolicy.RuntimePolicyV2;
       const now = yield* DateTime.now;
@@ -230,7 +230,7 @@ it.layer(layerTest)("RuntimePolicyV2", (it) => {
           })
           .pipe(Effect.map((resolved) => resolved.runtimeMode));
 
-      assert.equal(yield* modeFor(grokInstanceId, "auto-accept-edits"), "approval-required");
+      assert.equal(yield* modeFor(grokInstanceId, "auto-accept-edits"), "auto-accept-edits");
       assert.equal(yield* modeFor(grokInstanceId, "auto"), "auto");
       assert.equal(yield* modeFor(grokInstanceId, "full-access"), "full-access");
       assert.equal(yield* modeFor(providerInstanceId, "auto-accept-edits"), "auto-accept-edits");
@@ -280,7 +280,7 @@ it.layer(
     limits: { maxRuntimeMode: "auto-accept-edits" },
   }),
 )("RuntimePolicyV2 under a runtime mode ceiling", (it) => {
-  it.effect("refuses to start a turn above the ceiling, such as one resumed after a restart", () =>
+  it.effect("keeps a thread above the ceiling at the mode the user chose", () =>
     Effect.gen(function* () {
       const policy = yield* RuntimePolicy.RuntimePolicyV2;
       const now = yield* DateTime.now;
@@ -290,12 +290,9 @@ it.layer(
           modelSelection,
         });
 
-      const refused = yield* resolve("full-access").pipe(Effect.flip);
-      assert.equal(refused._tag, "RuntimePolicyAboveCeilingError");
-      assert.equal(
-        refused.message,
-        "Example Corp limits threads to Auto-accept edits. Switch this thread's mode to continue.",
-      );
+      const above = yield* resolve("full-access");
+      assert.equal(above.runtimeMode, "full-access");
+      assert.equal(above.maxRuntimeMode, "auto-accept-edits");
       const allowed = yield* resolve("auto-accept-edits");
       assert.equal(allowed.runtimeMode, "auto-accept-edits");
       assert.equal(allowed.maxRuntimeMode, "auto-accept-edits");

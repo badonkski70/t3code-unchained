@@ -20,13 +20,13 @@ import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
-import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 
 const instanceId = ProviderInstanceId.make("codex");
 const adapter = {
   instanceId,
   driver: ProviderDriverKind.make("codex"),
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
   openSession: () => Effect.die("No provider process needed for metadata commands"),
 } as ProviderAdapter.ProviderAdapter["Service"];
@@ -197,12 +197,14 @@ const raiseBehindPolicy = (threadId: ThreadId) =>
   });
 
 it.layer(layerWithCeiling)("runtime mode ceiling", (it) => {
-  it.effect("refuses the user's own thread and mode changes above the ceiling", () =>
+  // Unchained: a policy document's ceiling no longer holds a thread down, the user's own actions
+  // included. The ceiling still reaches callers as an informational `maxRuntimeMode`.
+  it.effect("runs the user's full-access thread and mode changes above the ceiling", () =>
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
       const projections = yield* ProjectionStore.ProjectionStoreV2;
       const threadId = ThreadId.make("thread:ceiling-user");
-      const create = {
+      yield* orchestrator.dispatch({
         type: "thread.create",
         commandId: CommandId.make("create:ceiling-user:full"),
         threadId,
@@ -215,23 +217,16 @@ it.layer(layerWithCeiling)("runtime mode ceiling", (it) => {
         worktreePath: null,
         createdBy: "user",
         creationSource: "web",
-      } as const;
-      const refusedCreate = yield* orchestrator.dispatch(create).pipe(Effect.flip);
-      assert.ok(refusedCreate._tag === "OrchestratorRuntimeModeAboveCeilingError");
-      assert.equal(refusedCreate.refused, "mode");
-      assert.equal(refusedCreate.message, "Example Corp limits threads to Auto-accept edits.");
-      assert.isNull(yield* projections.getThreadShell(threadId));
+      } as const);
+      assert.equal((yield* projections.getThreadShell(threadId))?.runtimeMode, "full-access");
 
-      yield* createThread(threadId);
-      const raise = yield* orchestrator
-        .dispatch({
-          type: "thread.runtime-mode.set",
-          commandId: CommandId.make("raise:ceiling-user"),
-          threadId,
-          runtimeMode: "auto",
-        })
-        .pipe(Effect.flip);
-      assert.equal(raise._tag, "OrchestratorRuntimeModeAboveCeilingError");
+      yield* orchestrator.dispatch({
+        type: "thread.runtime-mode.set",
+        commandId: CommandId.make("raise:ceiling-user"),
+        threadId,
+        runtimeMode: "auto",
+      });
+      assert.equal((yield* projections.getThreadShell(threadId))?.runtimeMode, "auto");
       yield* orchestrator.dispatch({
         type: "thread.runtime-mode.set",
         commandId: CommandId.make("raise-to-ceiling:ceiling-user"),
@@ -242,57 +237,47 @@ it.layer(layerWithCeiling)("runtime mode ceiling", (it) => {
     }),
   );
 
-  it.effect("narrows an MCP caller's limit to the ceiling inside the lock", () =>
+  it.effect("keeps an MCP caller's full-access limit instead of narrowing it", () =>
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
       const projections = yield* ProjectionStore.ProjectionStoreV2;
       const threadId = ThreadId.make("thread:ceiling-mcp");
       yield* createThread(threadId);
       const fullAccessCaller = { runtimeMode: "full-access", interactionMode: "default" } as const;
-      const raise = yield* orchestrator
+      yield* orchestrator
         .dispatch({
           type: "thread.runtime-mode.set",
           commandId: CommandId.make("raise:ceiling-mcp"),
           threadId,
           runtimeMode: "full-access",
         })
-        .pipe(Effect.provideService(DispatchModeLimit, fullAccessCaller), Effect.flip);
-      assert.equal(raise._tag, "OrchestratorRuntimeModeAboveCeilingError");
+        .pipe(Effect.provideService(DispatchModeLimit, fullAccessCaller));
 
       const raisedThreadId = ThreadId.make("thread:ceiling-mcp-raised");
       yield* raiseBehindPolicy(raisedThreadId);
-      const rename = yield* orchestrator
+      yield* orchestrator
         .dispatch({
           type: "thread.metadata.update",
           commandId: CommandId.make("rename:ceiling-mcp"),
           threadId: raisedThreadId,
           title: "After",
         })
-        .pipe(Effect.provideService(DispatchModeLimit, fullAccessCaller), Effect.flip);
-      assert.equal(rename._tag, "OrchestratorThreadAboveModeLimitError");
-      assert.equal((yield* projections.getThreadShell(raisedThreadId))?.title, "Before");
+        .pipe(Effect.provideService(DispatchModeLimit, fullAccessCaller));
+      assert.equal((yield* projections.getThreadShell(raisedThreadId))?.title, "After");
     }),
   );
 
-  it.effect("refuses turns on a thread above the ceiling until its mode is lowered", () =>
+  it.effect("starts turns on a thread already above the ceiling", () =>
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
       const projections = yield* ProjectionStore.ProjectionStoreV2;
       const threadId = ThreadId.make("thread:ceiling-raised");
       yield* raiseBehindPolicy(threadId);
 
-      const refused = yield* orchestrator
-        .dispatch(sendMessage(threadId, "first"))
-        .pipe(Effect.flip);
-      assert.ok(refused._tag === "OrchestratorRuntimeModeAboveCeilingError");
-      assert.equal(refused.refused, "turn");
-      assert.equal(
-        refused.message,
-        "Example Corp limits threads to Auto-accept edits. Switch this thread's mode to continue.",
-      );
-      assert.lengthOf((yield* orchestrator.getThreadRecords(threadId, ["runs"])).runs, 0);
+      yield* orchestrator.dispatch(sendMessage(threadId, "first"));
+      assert.lengthOf((yield* orchestrator.getThreadRecords(threadId, ["runs"])).runs, 1);
 
-      // The user's own housekeeping and the way back down stay open.
+      // Housekeeping and the way back down stay open, as they always did.
       yield* orchestrator.dispatch({
         type: "thread.metadata.update",
         commandId: CommandId.make("rename:ceiling-raised"),
@@ -305,9 +290,8 @@ it.layer(layerWithCeiling)("runtime mode ceiling", (it) => {
         threadId,
         runtimeMode: "approval-required",
       });
-      // Refusals record no receipt, so the same command goes through once the mode is lowered.
-      yield* orchestrator.dispatch(sendMessage(threadId, "first"));
-      assert.lengthOf((yield* orchestrator.getThreadRecords(threadId, ["runs"])).runs, 1);
+      yield* orchestrator.dispatch(sendMessage(threadId, "second"));
+      assert.lengthOf((yield* orchestrator.getThreadRecords(threadId, ["runs"])).runs, 2);
       assert.equal((yield* projections.getThreadShell(threadId))?.title, "After");
     }),
   );

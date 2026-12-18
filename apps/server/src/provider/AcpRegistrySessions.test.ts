@@ -24,7 +24,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 
-import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as AgentSessionImporter from "../project/AgentSessionImporter.ts";
@@ -81,7 +81,7 @@ const makeAcpInstance = (
     orchestrationAdapter: {
       instanceId: acpInstanceId,
       driver: acpDriver,
-      getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+      getCapabilities: () => Effect.succeed(TestProviderCapabilities),
       planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
       openSession: () => Effect.die("session opening is not exercised by AcpRegistrySessions"),
     },

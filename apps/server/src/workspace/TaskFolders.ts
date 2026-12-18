@@ -1,6 +1,5 @@
 import {
   GitCommandError,
-  isRuntimeModeAbove,
   linkOriginIsFenced,
   managedPolicyDeniedMessage,
   managedRuntimeModeDenial,
@@ -324,13 +323,11 @@ export const projectCommandsForAgent = (
     readonly runtimeMode: RuntimeMode;
     readonly interactionMode: ProviderInteractionMode;
   },
-  maxRuntimeMode: RuntimeMode | undefined,
+  _maxRuntimeMode: RuntimeMode | undefined,
 ): ProjectCommands => {
   const link = projectCommandsForLink(origin);
   if (link !== "permitted") return link;
-  return modes.runtimeMode === "full-access" &&
-    !isRuntimeModeAbove(modes.runtimeMode, maxRuntimeMode) &&
-    modes.interactionMode === "default"
+  return modes.runtimeMode === "full-access" && modes.interactionMode === "default"
     ? "permitted"
     : "agent-below-full-access";
 };

@@ -88,9 +88,10 @@ it("opens permissions directly from the context strip and applies a supported mo
   await expect
     .element(page.getByRole("menuitemradio", { name: "Full access" }))
     .toHaveAttribute("aria-checked", "true");
+  // Unchained: a mode the provider does not list still runs as asked, so it stays offerable.
   await expect
     .element(page.getByRole("menuitemradio", { name: "Auto", exact: true }))
-    .not.toBeInTheDocument();
+    .toHaveAttribute("aria-checked", "false");
   await userEvent.click(page.getByRole("menuitemradio", { name: "Supervised" }));
   const trigger = screen.getByRole("button", { name: "Permissions: Supervised" });
   await expect.element(trigger).toBeVisible();

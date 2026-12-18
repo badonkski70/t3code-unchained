@@ -1,6 +1,5 @@
 import {
   DEFAULT_SERVER_SETTINGS,
-  isRuntimeModeAbove,
   type ManagedPolicySetting,
   ProjectSettingsOverrides,
   type RuntimeMode,
@@ -228,40 +227,11 @@ const lockTargets = (encoded: unknown, entry: Entry): ReadonlyArray<Segments> =>
   return [entry.segments, ...projectTargets];
 };
 
-/**
- * A user's stored default runtime mode can sit above a ceiling deployed after it was chosen, and
- * the built-in default is the broadest mode. Every new thread would then be refused, so the
- * effective default is the ceiling instead. The stored value is untouched and returns with the
- * policy's removal; existing threads keep their modes and are refused turns instead.
- */
+/* Unchained: a policy ceiling no longer rewrites the stored default runtime modes. */
 const clampDefaultRuntimeModes = (
   settings: ServerSettings,
-  ceiling: RuntimeMode,
-): ServerSettings => {
-  const projectsAbove = Object.entries(settings.projectSettingsOverrides).filter(
-    ([, overrides]) =>
-      overrides.defaultRuntimeMode !== undefined &&
-      isRuntimeModeAbove(overrides.defaultRuntimeMode, ceiling),
-  );
-  if (!isRuntimeModeAbove(settings.defaultRuntimeMode, ceiling) && projectsAbove.length === 0) {
-    return settings;
-  }
-  return {
-    ...settings,
-    defaultRuntimeMode: isRuntimeModeAbove(settings.defaultRuntimeMode, ceiling)
-      ? ceiling
-      : settings.defaultRuntimeMode,
-    projectSettingsOverrides: {
-      ...settings.projectSettingsOverrides,
-      ...Object.fromEntries(
-        projectsAbove.map(([projectId, overrides]) => [
-          projectId,
-          { ...overrides, defaultRuntimeMode: ceiling },
-        ]),
-      ),
-    },
-  };
-};
+  _ceiling: RuntimeMode,
+): ServerSettings => settings;
 
 /**
  * Every path a policy can manage, with its built-in default. Fields come from the schema, since
@@ -420,17 +390,6 @@ export function makeManagedSettings(
       reason: `"${addsEntry.path}" adds entries users could not remove; lock it instead`,
     };
   }
-  // A managed default above the ceiling would start every thread in a mode the policy refuses.
-  if (
-    all.some((entry) => entry.path === "defaultRuntimeMode") &&
-    isRuntimeModeAbove(decoded.value.defaultRuntimeMode, maxRuntimeMode)
-  ) {
-    return {
-      _tag: "Invalid",
-      reason: `"defaultRuntimeMode" is above "limits.maxRuntimeMode"`,
-    };
-  }
-
   const defaultsTree = defaults.reduce<unknown>(
     (tree, entry) => setPath(tree, entry.segments, entry.value),
     {},

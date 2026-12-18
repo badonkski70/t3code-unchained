@@ -21,7 +21,7 @@ import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 
 import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
-import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 import * as CommandReceiptStore from "../orchestration-v2/CommandReceiptStore.ts";
 import * as LegacyV1ThreadImporter from "../orchestration-v2/legacy/LegacyV1ThreadImporter.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
@@ -124,7 +124,7 @@ const makeAdapter = (
 ): ProviderAdapter.ProviderAdapter["Service"] => ({
   instanceId,
   driver,
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
   openSession: (input) => {
     const unsupported = () => Effect.die("unused in McpAppRequests.test");
@@ -139,7 +139,7 @@ const makeAdapter = (
         status: "ready",
         cwd: input.runtimePolicy.cwd ?? process.cwd(),
         model: input.modelSelection.model,
-        capabilities: CodexProviderCapabilities,
+        capabilities: TestProviderCapabilities,
         createdAt: now,
         updatedAt: now,
         lastError: null,

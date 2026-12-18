@@ -30,14 +30,14 @@ import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
-import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 
 const instanceId = ProviderInstanceId.make("codex");
 const modelSelection = { instanceId, model: "gpt-5.1-codex" };
 const adapter = {
   instanceId,
   driver: ProviderDriverKind.make("codex"),
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
   openSession: (input) =>
     Effect.succeed({
@@ -51,7 +51,7 @@ const adapter = {
         status: "ready",
         cwd: input.runtimePolicy.cwd,
         model: modelSelection.model,
-        capabilities: CodexProviderCapabilities,
+        capabilities: TestProviderCapabilities,
         createdAt: now,
         updatedAt: now,
         lastError: null,
@@ -136,7 +136,7 @@ const seedRunningTurn = Effect.fn("seedRunningTurn")(function* (
       status: "ready",
       cwd: "/repo",
       model: modelSelection.model,
-      capabilities: CodexProviderCapabilities,
+      capabilities: TestProviderCapabilities,
       createdAt: now,
       updatedAt: now,
       lastError: null,

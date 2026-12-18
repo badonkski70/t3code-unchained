@@ -7,7 +7,6 @@ import {
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";
 import * as Quiescence from "@t3tools/shared/Quiescence";
 import * as Effect from "effect/Effect";
-import { CodexAppServerRequestError } from "effect-codex-app-server/errors";
 import { vi } from "vite-plus/test";
 import * as McpAppModelContext from "../src/mcpApps/McpAppModelContext.ts";
 
@@ -459,16 +458,7 @@ describe("Regressions: Run Execution", () => {
         Story.when(Thread.create(t1)),
         Story.when(Thread.send(t1, "set a long goal")),
         Story.call(Provider.startTurn, { threadId: t1 }),
-        Story.fail(
-          Provider.startTurn,
-          Provider.startError(
-            new CodexAppServerRequestError({
-              code: -32600,
-              errorMessage: rejection,
-              method: "thread/goal/set",
-            }),
-          ),
-        ),
+        Story.fail(Provider.startTurn, Provider.startError(new Error(rejection))),
         Story.runs(t1, ["failed"]),
         Story.projection(t1, (p) => {
           assert.isTrue(errorText(p).some((message) => message.includes(rejection)));

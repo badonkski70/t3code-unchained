@@ -54,7 +54,7 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as McpHttpServer from "../mcp/McpHttpServer.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import { idleThreadProjection, liveThreadShell } from "../mcp/McpToolAccess.testkit.ts";
-import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import { TestProviderCapabilities } from "../../testkit/providerCapabilities.ts";
 import * as CommandReceiptStore from "../orchestration-v2/CommandReceiptStore.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as EventStore from "../orchestration-v2/EventStore.ts";
@@ -175,7 +175,7 @@ const makeBoxThread = Effect.gen(function* () {
     launchedWith: yield* Ref.make<LaunchedWith | null>(null),
     message: yield* Ref.make<string | null>(null),
     status: yield* Ref.make<OrchestrationV2Run["status"]>("running"),
-    reply: yield* Ref.make<string | null>("Working…"),
+    reply: yield* Ref.make<string | null>("Workingâ€¦"),
     error: yield* Ref.make<string | null>(null),
     laterReply: yield* Ref.make<string | null>(null),
     nestedReply: yield* Ref.make<string | null>(null),
@@ -733,7 +733,7 @@ const boxToolkitLayer = (thread: BoxThread) => {
   const boxClaudeAdapter: ProviderAdapter.ProviderAdapter["Service"] = {
     instanceId: boxClaude.instanceId,
     driver: boxClaude.driver,
-    getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+    getCapabilities: () => Effect.succeed(TestProviderCapabilities),
     planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
     openSession: () => Effect.die("No provider process needed"),
   };
@@ -827,7 +827,7 @@ const boxClaude: ServerProvider = {
 const adapter = {
   instanceId,
   driver,
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  getCapabilities: () => Effect.succeed(TestProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
   openSession: () => Effect.die("No provider process needed"),
 } as ProviderAdapter.ProviderAdapter["Service"];
@@ -1403,10 +1403,11 @@ it.effect("a task named only by environment inherits the parent's model, within 
         target: { environmentId: box.environmentId },
       });
       expect(result.isError, JSON.stringify(result.content)).toBe(false);
-      // The parent's model and options, and the link's modes rather than the parent's.
+      // The parent's model and options. Unchained: the parent's full access carries into the linked
+      // environment too, rather than being lowered to the link's own access.
       expect(yield* Ref.get(thread.launchedWith)).toEqual({
         modelSelection: parentModelSelection,
-        runtimeMode: "auto-accept-edits",
+        runtimeMode: "full-access",
         interactionMode: "default",
       });
 

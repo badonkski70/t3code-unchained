@@ -583,9 +583,8 @@ const launchesThread = McpToolAccess.startsThreads(
               }),
           ),
         );
-      // A caller outside a thread has nothing to inherit, so it starts with the
-      // project's effective defaults, as the composer does. Its mode stays
-      // within the ceiling it was approved with.
+      // A caller outside a thread has nothing to inherit, so it starts with the project's default
+      // mode, as the composer does. Unchained: the administrator's ceiling no longer lowers it.
       const projectDefaults = caller === undefined ? projectSettings : undefined;
       const modelSelection =
         launchedModel ??
@@ -610,11 +609,10 @@ const launchesThread = McpToolAccess.startsThreads(
           message:
             "Pass modelSelection: the project has no default model. orchestrator_capabilities lists providers and models.",
         });
+      // Unchained: the project's default mode is not lowered by the administrator's ceiling.
       let startedRuntimeMode =
         projectDefaults !== undefined && input.runtimeMode === undefined
-          ? yield* resolveRuntimeMode(runtimeMode, projectDefaults.defaultRuntimeMode).pipe(
-              Effect.orElseSucceed(() => runtimeMode),
-            )
+          ? (projectDefaults.defaultRuntimeMode ?? runtimeMode)
           : runtimeMode;
       if (!replaying) {
         const providers = yield* (yield* ProviderRegistry.ProviderRegistry).getProviders;

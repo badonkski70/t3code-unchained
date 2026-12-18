@@ -3,10 +3,6 @@ import type { ImageLoader } from "nitro-ui-renderer/hybrids";
 
 import acpRegistryLight from "./acpRegistry-light.svg";
 import acpRegistryDark from "./acpRegistry-dark.svg";
-import claudeAgentLight from "./claudeAgent-light.svg";
-import claudeAgentDark from "./claudeAgent-dark.svg";
-import codexLight from "./codex-light.svg";
-import codexDark from "./codex-dark.svg";
 import cursorLight from "./cursor-light.svg";
 import cursorDark from "./cursor-dark.svg";
 import fxLight from "./fx-light.svg";
@@ -27,8 +23,6 @@ import antigravity from "./antigravity.png";
 
 export const providerIcons: Record<string, { light: ImageLoader; dark: ImageLoader }> = {
   acpRegistry: { light: acpRegistryLight, dark: acpRegistryDark },
-  claudeAgent: { light: claudeAgentLight, dark: claudeAgentDark },
-  codex: { light: codexLight, dark: codexDark },
   cursor: { light: cursorLight, dark: cursorDark },
   fx: { light: fxLight, dark: fxDark },
   grok: { light: grokLight, dark: grokDark },

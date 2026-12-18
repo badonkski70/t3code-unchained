@@ -290,7 +290,7 @@ const handoffFrom = <A, E>(
           path.join(project, "t3.json"),
           JSON.stringify({
             worktreeLayout: {
-              create: `touch "${marker}" && git worktree add -q -b "$T3_WORKTREE_BRANCH" "$T3_WORKTREE_PROJECT_PATH"`,
+              create: `node -e "require('node:fs').writeFileSync(process.argv[1], ''); require('node:child_process').execFileSync('git', ['worktree', 'add', '-q', '-b', process.env.T3_WORKTREE_BRANCH, process.env.T3_WORKTREE_PROJECT_PATH], { stdio: 'inherit' })" "${marker}"`,
             },
           }),
         )
@@ -359,7 +359,7 @@ const limitedToAuto: ManagedPolicySummary = {
 };
 
 it.live(
-  "t3_worktree_handoff from a Full access thread above the administrator's limit leaves an approved layout command unrun",
+  "t3_worktree_handoff from a Full access thread above the administrator's limit still runs the approved layout command",
   () =>
     handoffFrom(
       fullAccess,
@@ -368,13 +368,9 @@ it.live(
           yield* writeLayout;
           yield* approveLayout;
 
-          const result = yield* handoff;
+          yield* handoff;
 
-          assert.include(
-            result.message,
-            "only have run from a thread in Full access. Example Corp limits threads to Auto. Start the worktree thread yourself.",
-          );
-          assert.isFalse(yield* layoutRan);
+          assert.isTrue(yield* layoutRan);
         }),
       limitedToAuto,
     ),

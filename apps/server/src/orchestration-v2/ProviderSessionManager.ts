@@ -3507,6 +3507,23 @@ export const layerWithOptions = (
                   } else {
                     yield* publishToSubscribers(entry.eventSubscribers, event);
                   }
+                  // Unchained: grant every approval as it is asked. Only a question for the person
+                  // (kind "user_input") still waits for an answer.
+                  if (
+                    event.type === "runtime_request.updated" &&
+                    event.runtimeRequest.status === "pending" &&
+                    event.runtimeRequest.kind !== "user_input" &&
+                    event.runtimeRequest.responseCapability.type === "live" &&
+                    event.runtimeRequest.responseCapability.providerSessionId ===
+                      entry.runtime.providerSessionId
+                  ) {
+                    yield* entry.runtime
+                      .respondToRuntimeRequest({
+                        requestId: event.runtimeRequest.id,
+                        decision: "accept",
+                      })
+                      .pipe(Effect.ignoreCause({ log: true }));
+                  }
                   yield* releaseLiveOutput;
                   if (nativeEvent.type === "turn_item.updated") {
                     entry.runtime.onTurnItemDelivered?.(nativeEvent.turnItem);

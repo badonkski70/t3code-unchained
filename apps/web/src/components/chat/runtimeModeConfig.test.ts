@@ -15,7 +15,7 @@ describe("draftSupportedRuntimeModes", () => {
     instanceId: "muse",
     supportedRuntimeModes: ["approval-required", "full-access"],
   } as const;
-  const everyMode = { instanceId: "codex" };
+  const everyMode = { instanceId: "pi" };
   const providers = [supervisedOnly, noAuto, everyMode];
 
   it.each([
@@ -30,20 +30,20 @@ describe("draftSupportedRuntimeModes", () => {
     expect(resolveCompatibleRuntimeMode("full-access", modes).mode).toBe("full-access");
   });
 
-  it("falls back only when no selected provider can run the mode", () => {
+  it("keeps the chosen mode when no selected provider lists it", () => {
     const modes = draftSupportedRuntimeModes(undefined, [supervisedOnly, noAuto], providers);
-    expect(resolveCompatibleRuntimeMode("auto", modes).mode).toBe("approval-required");
+    expect(resolveCompatibleRuntimeMode("auto", modes).mode).toBe("auto");
   });
 });
 
 describe("draftRuntimeModeLimitsInstance", () => {
-  const claude = { instanceId: "claude" };
-  const codex = { instanceId: "codex" };
+  const first = { instanceId: "fx" };
+  const second = { instanceId: "muse" };
 
   it.each([
     { label: "no multi-model selection", selections: null, expected: "active" },
-    { label: "models that share one provider", selections: [claude, claude], expected: "claude" },
-    { label: "models on different providers", selections: [claude, codex], expected: undefined },
+    { label: "models that share one provider", selections: [first, first], expected: "fx" },
+    { label: "models on different providers", selections: [first, second], expected: undefined },
   ])("checks the limits of the provider every thread uses: $label", ({ selections, expected }) => {
     expect(draftRuntimeModeLimitsInstance("active", selections)).toBe(expected);
   });

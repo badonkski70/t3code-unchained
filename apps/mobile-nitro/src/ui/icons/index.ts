@@ -21,7 +21,6 @@ import file_bootstrap from "./files/bootstrap.svg";
 import file_browserslist from "./files/browserslist.svg";
 import file_bun from "./files/bun.svg";
 import file_c from "./files/c.svg";
-import file_claude from "./files/claude.svg";
 import file_cpp from "./files/cpp.svg";
 import file_csharp from "./files/csharp.svg";
 import file_css from "./files/css.svg";
@@ -104,7 +103,6 @@ export const fileIcons: Record<string, ImageLoader> = {
   browserslist: file_browserslist,
   bun: file_bun,
   c: file_c,
-  claude: file_claude,
   cpp: file_cpp,
   csharp: file_csharp,
   css: file_css,

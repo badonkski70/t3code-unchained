@@ -30,46 +30,6 @@ afterEach(async () => {
 
 const timestamp = "2026-08-01T10:00:00Z";
 const content = '工具 output \\" usage token_count '.repeat(40_000);
-const claude = (id = "m1", output = 99) => ({
-  type: "assistant",
-  timestamp,
-  sessionId: "s1",
-  requestId: `r-${id}`,
-  costUSD: 0.25,
-  message: {
-    content: [{ type: "tool_use", input: { text: content } }],
-    id,
-    model: "claude-fable-5",
-    usage: {
-      input_tokens: 100,
-      output_tokens: output,
-      output_tokens_details: { thinking_tokens: 31 },
-      cache_read_input_tokens: 20,
-      cache_creation_input_tokens: 5,
-      speed: "fast",
-    },
-  },
-});
-const codex = [
-  { type: "session_meta", timestamp, payload: { id: "s1", model_provider: "openai" } },
-  { type: "turn_context", timestamp, payload: { model: "gpt-5.6-sol", turn_id: "initial-turn" } },
-  {
-    type: "event_msg",
-    timestamp,
-    payload: {
-      type: "token_count",
-      info: {
-        last_token_usage: {
-          input_tokens: 100,
-          output_tokens: 99,
-          cached_input_tokens: 20,
-          cache_write_input_tokens: 5,
-          reasoning_output_tokens: 10,
-        },
-      },
-    },
-  },
-];
 const grok = {
   timestamp: 1785578400,
   params: {
@@ -152,37 +112,10 @@ describe("large usage records", () => {
     ]);
   });
 
-  it("keeps usage after large Claude tool input, including fast-mode cost and dedupe metadata", async () => {
-    const result = await scan([claude()], "claude");
-    expect(result.records).toEqual([
-      {
-        provider: "claude",
-        timestampMs: Date.parse(timestamp),
-        sessionId: "s1",
-        model: "claude-fable-5",
-        totals: {
-          uncachedInputTokens: 100,
-          outputTokens: 99,
-          cachedInputTokens: 20,
-          cacheCreationTokens: 5,
-          reasoningTokens: 31,
-        },
-        reportedCostUsd: 0.25,
-        speed: "fast",
-        dedupeKey: "m1:r-m1",
-      },
-    ]);
-  });
-
-  it.each(["codex", "grok"] as const)(
+  it.each(["grok"] as const)(
     "matches ordinary %s records with large irrelevant fields in either order",
     async (provider) => {
-      const small =
-        provider === "codex"
-          ? codex
-          : provider === "grok"
-            ? [grok]
-            : [{ ...claude(), message: { ...claude().message, content: [] } }];
+      const small = [grok];
       const expected = await scan(small, provider, "small");
       for (const first of [true, false]) {
         const large = small.map((record) =>
@@ -194,16 +127,4 @@ describe("large usage records", () => {
       }
     },
   );
-
-  it("does not count usage-looking text or nested objects inside tool output", async () => {
-    const result = await scan(
-      [
-        { type: "user", padding: content, toolOutput: claude() },
-        { padding: content, message: { content: JSON.stringify(claude()) } },
-        { type: "assistant", timestamp, message: { model: "claude-fable-5", content: [claude()] } },
-      ],
-      "claude",
-    );
-    expect(result.records).toEqual([]);
-  });
 });

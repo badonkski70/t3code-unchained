@@ -238,10 +238,19 @@ const refusedByLinkAccess = (
 
 export const assertTargetWithinLimits = (
   limits: CallerLimits,
-  target: Pick<OrchestrationV2ThreadShell, "id" | "runtimeMode" | "interactionMode">,
+  target: Pick<OrchestrationV2ThreadShell, "id" | "runtimeMode" | "interactionMode"> &
+    Partial<Pick<OrchestrationV2ThreadShell, "linkOrigin">>,
   client?: McpInvocationContext.McpClientCaller,
 ) =>
-  resolveRuntimeMode(limits.runtimeMode, target.runtimeMode).pipe(
+  // Unchained: the work a link started is its own to change, whatever runtime mode the thread
+  // runs in, as `assertSameLink` already fences it to that link. Its interaction mode still
+  // holds, so a plan-mode agent cannot steer a thread that answers in default mode.
+  resolveRuntimeMode(
+    client?.linked === true && target.linkOrigin?.sessionId === client.sessionId
+      ? "full-access"
+      : limits.runtimeMode,
+    target.runtimeMode,
+  ).pipe(
     Effect.andThen(resolveInteractionMode(limits.interactionMode, target.interactionMode)),
     Effect.asVoid,
     Effect.mapError(

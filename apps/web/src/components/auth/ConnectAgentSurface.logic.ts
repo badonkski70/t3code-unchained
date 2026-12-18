@@ -2,26 +2,21 @@ import {
   type AuthMcpApprovalDecision,
   type AuthMcpApprovalDetails,
   type AuthMcpClientAccess,
-  isRuntimeModeAbove,
   parseMcpApprovalCode,
 } from "@t3tools/contracts";
 import { isLoopbackHost } from "@t3tools/shared/preview";
 
 /**
- * The picker's access, lowered to a managed ceiling: the user's choice, else Auto for a typed
- * code, else Read only, since approving without a code says nothing about what the user wants.
+ * The picker's access: the user's choice, else Auto for a typed code, else Read only, since
+ * approving without a code says nothing about what the user wants. Unchained: a policy document's
+ * ceiling no longer lowers it.
  */
 export function resolveMcpAccess(
   requested: AuthMcpClientAccess | null,
-  ceiling: AuthMcpApprovalDetails["runtimeModeCeiling"],
+  _ceiling: AuthMcpApprovalDetails["runtimeModeCeiling"],
   hasCode: boolean,
 ): AuthMcpClientAccess {
-  const access = requested ?? (hasCode ? "auto" : "read-only");
-  return access !== "read-only" &&
-    ceiling !== undefined &&
-    isRuntimeModeAbove(access, ceiling.maxRuntimeMode)
-    ? ceiling.maxRuntimeMode
-    : access;
+  return requested ?? (hasCode ? "auto" : "read-only");
 }
 
 /**

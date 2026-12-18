@@ -258,7 +258,6 @@ const migrationEntries = [
     "CanonicalizeThreadPullRequestLinks",
     () => import("./Migrations/064_CanonicalizeThreadPullRequestLinks.ts"),
   ],
-  [65, "CodexUsageNativeTurnIndex", () => import("./Migrations/065_CodexUsageNativeTurnIndex.ts")],
   [
     66,
     "RepairClientSettlementTimestamps",
